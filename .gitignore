@@ -1,0 +1,47 @@
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+
+# Entornos virtuales
+venv/
+env/
+ENV/
+.venv/
+
+# Archivos Django
+*.sqlite3
+db.sqlite3
+*.log
+
+# Archivos generados
+*.pot
+*.pyc
+*.log
+*.mo
+*.bak
+*.tmp
+
+# Static y media (si se generan en local)
+staticfiles/
+media/
+
+# --- VUE Y VITE
+node_modules/
+dist/
+*.log
+
+# Node
+node_modules/
+dist/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
