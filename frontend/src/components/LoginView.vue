@@ -57,7 +57,6 @@ async function handleLogin() {
         })
         const token = response.data.token
         if (!token) {
-            mensaje.value = 'No se recibió un token válido'
             return
         }
         localStorage.setItem('token', token)
@@ -86,7 +85,7 @@ async function handleLogin() {
 
 <template>
     <div class="flex flex-col items-center bg-blanco rounded-md shadow-2xl shadow-black/40
-        px-5 py-3 md:px-10 md:py-8 w-4/5 md:w-2/5">
+        px-5 py-3 md:px-10 md:py-8  md:w-2/5 mt-16 md:mt-0">
         <h1 class="base-h1">Bienvenido</h1>
         <p class="info-text base-p mt-1 lg:mt-2">Inicie sesión para comenzar</p>
         <form class="mt-3 md:mt-5 base-flex-col" @submit.prevent="handleLogin">
