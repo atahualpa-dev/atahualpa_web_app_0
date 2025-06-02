@@ -33,7 +33,6 @@ import { useRouter } from 'vue-router'
 import { ref, onMounted } from 'vue'
 import hiddenIco from '../assets/icons/hidden-icon.ico'
 import visibleIco from '../assets/icons/visible-icon.ico'
-
 const router = useRouter()
 const username = ref('')
 const password = ref('')
@@ -98,15 +97,18 @@ onMounted(() => {
 async function handleLogin() {
     if (botonBloqueado.value) return
     try {
-        const response = await api.post('usuarios/login/', {
+        const response = await api.post('usuarios/auth/login/', {
             username: username.value,
             password: password.value
         })
-        const token = response.data.token
-        if (!token) {
+        const access_token = response.data.access
+        const refresh_token = response.data.refresh
+        if (!access_token || !refresh_token) {
             return
         }
-        localStorage.setItem('token', token)
+        localStorage.setItem('access_token', access_token)
+        localStorage.setItem('refresh_token', refresh_token)
+        api.defaults.headers.common['Authorization'] = `Bearer ${access_token}`
         localStorage.removeItem('login_intentos')
         localStorage.removeItem('login_bloqueado_hasta')
         router.push({ name: 'dashboard' })
