@@ -1,49 +1,7 @@
-<script setup>
-import { ref } from 'vue';
-import LogoImg from '../assets/logo.jpg';
-import MenuIcon from '../assets/icons/menu-icon.ico';
-import DropdownIcon from '../assets/icons/dropdown-icon.ico';
-const logoImage = ref(LogoImg);
-const menuIconImage = ref(MenuIcon);
-const dropdownIcon = ref(DropdownIcon);
-const menuOpen = ref(false);
-const menuItems = ref([
-    {
-        title: "Super Usuario",
-        items: [
-            "Usuarios",
-            "Accesos al sistema",
-            "Periodos lectivos"
-        ]
-    },
-    {
-        title: "Administrativo",
-        items: [
-            "Registro de información",
-            "Horarios distributivos",
-            "Solicitudes de permisos de docentes",
-            "Justificaciones de asistencia"
-        ]
-    },
-    {
-        title: "Docente",
-        items: [
-            "Asistencia estudiantil",
-            "Consulta de horarios",
-            "Solicitudes de permiso"
-        ]
-    },
-    {
-        title: "General",
-        items: ["Notificaciones"]
-    }
-]);
-</script>
-
 <template>
     <div>
         <aside class="hidden md:flex fixed top-0 left-0 h-full md:w-2/6 lg:w-1/5 bg-sky-800 rounded-r-xl
-           text-white flex-col px-4 py-6 shadow-lg z-10 overflow-y-auto transition-all duration-300 ease-in"
+            text-white flex-col px-4 py-6 shadow-lg z-10 overflow-y-auto transition-all duration-300 ease-in"
             aria-label="Menú principal">
             <header class="flex flex-col items-center mb-8">
                 <img :src="logoImage" alt="Escudo Unidad Educativa Fiscal Atahualpa"
@@ -122,6 +80,47 @@ const menuItems = ref([
         </div>
     </div>
 </template>
+<script setup>
+import { ref } from 'vue';
+import LogoImg from '../assets/logo.jpg';
+import MenuIcon from '../assets/icons/menu-icon.ico';
+import DropdownIcon from '../assets/icons/dropdown-icon.ico';
+const logoImage = ref(LogoImg);
+const menuIconImage = ref(MenuIcon);
+const dropdownIcon = ref(DropdownIcon);
+const menuOpen = ref(false);
+const menuItems = ref([
+    {
+        title: "Super Usuario",
+        items: [
+            "Usuarios",
+            "Accesos al sistema",
+            "Periodos lectivos"
+        ]
+    },
+    {
+        title: "Administrativo",
+        items: [
+            "Registro de información",
+            "Horarios distributivos",
+            "Solicitudes de permisos de docentes",
+            "Justificaciones de asistencia"
+        ]
+    },
+    {
+        title: "Docente",
+        items: [
+            "Asistencia estudiantil",
+            "Consulta de horarios",
+            "Solicitudes de permiso"
+        ]
+    },
+    {
+        title: "General",
+        items: ["Notificaciones"]
+    }
+]);
+</script>
 
 <style scoped>
 .details-summary {
