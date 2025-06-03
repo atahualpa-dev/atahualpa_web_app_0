@@ -1,5 +1,5 @@
 <template>
-    <div>
+    
         <aside class="hidden md:flex fixed top-0 left-0 h-full md:w-2/6 lg:w-1/5 bg-sky-800 rounded-r-xl
             text-white flex-col px-4 py-6 shadow-lg z-10 overflow-y-auto transition-all duration-300 ease-in"
             aria-label="Menú principal">
@@ -78,7 +78,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    
 </template>
 <script setup>
 import { computed, watchEffect, ref } from 'vue';

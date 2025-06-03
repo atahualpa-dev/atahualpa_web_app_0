@@ -16,10 +16,7 @@
                 </button>
             </div>
             <button
-                :class="['base-p base-button mt-3',
-                    botonBloqueado ?
-                        'bg-gray-400 cursor-not-allowed hover:bg-gray-600 hover:scale-100' : 'bg-azul-claro hover:bg-azul-oscuro']"
-                :disabled="botonBloqueado" type="submit">Iniciar sesión</button>
+                class="base-p base-button mt-3" :disabled="botonBloqueado" type="submit">Iniciar sesión</button>
 
         </form>
         <p class="base-p mt-3 md:mt-5 font-semibold text-center mx-auto w-2/3 text-red-600"
@@ -119,7 +116,6 @@ async function handleLogin() {
         intentos.value--;
         guardarEstado();
         if (intentos.value === 0) {
-            mensaje.value = `Has agotado tus intentos, espere 1 minuto`
             botonBloqueado.value = true
             guardarEstado()
             iniciarCuentaRegresiva(segundosEspera)

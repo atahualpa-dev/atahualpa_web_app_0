@@ -11,35 +11,38 @@
 }
 
 @layer components{
+  /*Encabezados*/
   .base-h1{
     @apply text-xl md:text-3xl lg:text-4xl font-bold text-letra-primario tracking-wide;
   }
-
   .base-h2{
     @apply text-lg md:text-xl lg:text-2xl font-bold text-letra-primario tracking-wide;
   }
 
+  /* Texto */
   .info-text{
     @apply text-letra-secundario font-medium;
   }
-
   .base-p{
     @apply text-sm md:text-base 2xl:text-lg;
   }
 
+  /*Inputs*/
     .base-input{
     @apply text-sm  border-2 rounded-md outline-none text-letra-primario py-1 px-2 md:py-2 md:px-3
     focus:border-l-4 focus:border-l-azul-claro transition-all duration-100 ease-in focus:bg-fondo-gris
     placeholder:text-gray-500;
   }
 
+  /*flex-col*/
   .base-flex-col{
     @apply flex flex-col gap-2 md:gap-3;
   }
 
+  /*Botones*/
   .base-button{
     @apply bg-azul-claro text-white font-medium rounded-md px-3 md:px-16 py-1 text-sm md:text-base
-    hover:bg-azul-oscuro hover:scale-105 transition-all duration-100 ease-in;
+    hover:bg-azul-oscuro hover:scale-105 transition-all duration-100 ease-in disabled:bg-gray-400 disabled:cursor-not-allowed;
   }
 }
 
