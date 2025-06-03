@@ -13,10 +13,10 @@
 @layer components{
   /*Encabezados*/
   .base-h1{
-    @apply text-xl md:text-3xl lg:text-4xl font-bold text-letra-primario tracking-wide;
+    @apply text-lg md:text-3xl lg:text-4xl font-bold text-letra-primario tracking-wide;
   }
   .base-h2{
-    @apply text-lg md:text-xl lg:text-2xl font-bold text-letra-primario tracking-wide;
+    @apply text-sm sm:text-base md:text-xl lg:text-2xl font-bold text-letra-primario tracking-wide;
   }
 
   /* Texto */

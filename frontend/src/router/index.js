@@ -1,12 +1,14 @@
 import { createRouter, createWebHistory } from "vue-router";
 import DashboardView from "../views/DashboardView.vue";
 import LoginView from "../views/LoginView.vue";
+import GestionUsuariosView from "../views/GestionUsuariosView.vue";
 import api from '../axios.js'
 
 const routes = [
     { path: '/', redirect: '/login' },
     { path: '/login', name: 'login', component: LoginView },
     { path: '/dashboard', name: 'dashboard', component: DashboardView, meta: { requiresAuth: true } },
+    {path:'/gestion-usuarios', name:'gestion', component: GestionUsuariosView, meta: { requiresAuth: true }},
 ]
 
 const router = createRouter({
