@@ -1,7 +1,7 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from . import serializers
-from django.contrib.auth.models import User
+from django.contrib.auth.models import (User,Group)
 from rest_framework.authtoken.models import Token
 from rest_framework import status
 from django.shortcuts import get_object_or_404
@@ -11,6 +11,7 @@ from rest_framework.authentication import TokenAuthentication
 
 from rest_framework_simplejwt.views import TokenObtainPairView
 from .serializers import CustomTokenObtainPairSerializer
+from rest_framework import viewsets
 
 """"@api_view(['POST'])
 def login(request):
@@ -25,3 +26,18 @@ def login(request):
                         
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
+    
+class UserViewSet(viewsets.ModelViewSet):
+    queryset = User.objects.all().order_by('username')
+    serializer_class = serializers.UserSerializer
+    permission_classes = [IsAuthenticated]
+    
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def groups(request):
+    groups_db = Group.objects.all().order_by('id')
+    if not groups_db:
+        return Response({'error':'No hay grupos'}, status=status.HTTP_204_NO_CONTENT)
+    serializer = serializers.GroupSerializer(instance=groups_db, many=True)
+    return Response(serializer.data, status=status.HTTP_200_OK)
