@@ -6,12 +6,12 @@
             <header class="flex flex-col items-center mb-8">
                 <img :src="logoImage" alt="Escudo Unidad Educativa Fiscal Atahualpa"
                     class="w-24 h-24 rounded-xl object-cover p-1" />
-                <h1 class="mt-4 text-xl font-semibold text-center">Atahualpa System</h1>
+                <h1 class="mt-4 text-xl font-medium tracking-wide text-center">Atahualpa System</h1>
             </header>
 
             <nav class="flex-1">
                 <ul class="space-y-6">
-                    <li v-for="(menu, index) in menuItems" :key="index">
+                    <li v-for="(menu, index) in menusActivos" :key="index">
                         <details open>
                             <summary class="details-summary relative min-w-4/5 text-lg">
                                 <img :src="dropdownIcon" alt="icono desplegable"
@@ -53,12 +53,12 @@
                 <div class="p-4 border-b border-sky-700 flex items-center gap-3">
                     <img :src="logoImage" alt="Escudo Unidad Educativa Fiscal Atahualpa"
                         class="w-10 h-10 object-cover rounded-lg border" />
-                    <h2 class="text-lg font-semibold">Atahualpa System</h2>
+                    <h2 class="text-lg font-medium tracking-wide">Atahualpa System</h2>
                 </div>
 
                 <div class="overflow-y-auto h-[calc(100%-60px)]">
                     <ul class="space-y-1 p-2">
-                        <li v-for="(menu, index) in menuItems" :key="index" class="mb-2">
+                        <li v-for="(menu, index) in menusActivos" :key="index" class="mb-2">
                             <details class="group">
                                 <summary class="details-summary-mobile flex justify-between items-center px-3 py-3">
                                     <span>{{ menu.title }}</span>
@@ -81,14 +81,17 @@
     </div>
 </template>
 <script setup>
-import { ref } from 'vue';
+import { computed, watchEffect, ref } from 'vue';
 import LogoImg from '../assets/logo.jpg';
 import MenuIcon from '../assets/icons/menu-icon.ico';
 import DropdownIcon from '../assets/icons/dropdown-icon.ico';
+import { useUserStore } from '../stores/userStore.js';
+const userStore = useUserStore();
 const logoImage = ref(LogoImg);
 const menuIconImage = ref(MenuIcon);
 const dropdownIcon = ref(DropdownIcon);
 const menuOpen = ref(false);
+
 const menuItems = ref([
     {
         title: "Super Usuario",
@@ -96,7 +99,8 @@ const menuItems = ref([
             "Usuarios",
             "Accesos al sistema",
             "Periodos lectivos"
-        ]
+        ],
+        activo: false
     },
     {
         title: "Administrativo",
@@ -105,7 +109,8 @@ const menuItems = ref([
             "Horarios distributivos",
             "Solicitudes de permisos de docentes",
             "Justificaciones de asistencia"
-        ]
+        ],
+        activo: false
     },
     {
         title: "Docente",
@@ -113,13 +118,22 @@ const menuItems = ref([
             "Asistencia estudiantil",
             "Consulta de horarios",
             "Solicitudes de permiso"
-        ]
+        ],
+        activo: false
     },
     {
         title: "General",
-        items: ["Notificaciones"]
+        items: ["Notificaciones"],
+        activo: false
     }
 ]);
+
+const menusActivos = computed(() => {
+    return menuItems.value.map(menu => {
+        const esActivo = userStore.groups.includes(menu.title.toLowerCase());
+        return { ...menu, activo: esActivo };
+    }).filter(menu => menu.activo);
+});
 </script>
 
 <style scoped>
@@ -144,7 +158,7 @@ details[open] summary {
 }
 
 aside::-webkit-scrollbar {
-    width: 6px;
+    width: 7px;
 }
 
 aside::-webkit-scrollbar-thumb {

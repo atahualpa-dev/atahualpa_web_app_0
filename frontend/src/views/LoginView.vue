@@ -33,6 +33,8 @@ import { useRouter } from 'vue-router'
 import { ref, onMounted } from 'vue'
 import hiddenIco from '../assets/icons/hidden-icon.ico'
 import visibleIco from '../assets/icons/visible-icon.ico'
+import { useUserStore } from '../stores/userStore.js'
+const userStore = useUserStore()
 const router = useRouter()
 const username = ref('')
 const password = ref('')
@@ -111,6 +113,7 @@ async function handleLogin() {
         api.defaults.headers.common['Authorization'] = `Bearer ${access_token}`
         localStorage.removeItem('login_intentos')
         localStorage.removeItem('login_bloqueado_hasta')
+        userStore.setUserData(response.data)
         router.push({ name: 'dashboard' })
     } catch (error) {
         intentos.value--;

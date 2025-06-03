@@ -9,7 +9,10 @@ from rest_framework.decorators import authentication_classes, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.authentication import TokenAuthentication
 
-@api_view(['POST'])
+from rest_framework_simplejwt.views import TokenObtainPairView
+from .serializers import CustomTokenObtainPairSerializer
+
+""""@api_view(['POST'])
 def login(request):
     user = get_object_or_404(User, username=request.data['username'])
     if not user.check_password(request.data['password']):
@@ -18,4 +21,7 @@ def login(request):
     serializer = serializers.UserSerializer(instance=user)
     return Response({'token':token.key, 
                         'user':serializer.data}, 
-                        status=status.HTTP_200_OK)
+                        status=status.HTTP_200_OK)"""
+                        
+class CustomTokenObtainPairView(TokenObtainPairView):
+    serializer_class = CustomTokenObtainPairSerializer
