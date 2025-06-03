@@ -15,7 +15,7 @@ api.interceptors.response.use(
             originalRequest._retry = true;
             try {
                 const refreshToken = localStorage.getItem("refresh_token");
-                const refreshResponse = await axios.post("/usuarios/auth/token/refresh/", {
+                const refreshResponse = await axios.post("api/usuarios/auth/refresh/", {
                     refresh: refreshToken,
                 });
                 const newAccess = refreshResponse.data.access;
