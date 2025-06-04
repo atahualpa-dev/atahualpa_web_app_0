@@ -1,54 +1,122 @@
 <template>
     <div class="w-full h-full mx-auto m-0 p-0 justify-center">
-        <div class="fixed inset-0 bg-black opacity-50 z-20"
-            @click="formularioActivo = false" 
-            v-if="formularioActivo">
+        <div class="fixed inset-0 bg-black opacity-50 z-20" @click="closeForm" v-if="formularioActivo">
         </div> <!--Overlay-->
-        <div id="formulario-usuario" class="fixed z-30 bg-white border rounded-lg 
-                shadow-lg p-4 w-full max-w-md top-1/3 text-sm
-                left-1/2 transform -translate-x-1/2 -translate-y-1/3" v-if="formularioActivo">
-            
-            <form class="mt-3 base-flex-col items-start gap-3">
-                <h3 class="base-h3">Datos de usuario:</h3>
-                <div class="flex flex-wrap items-center gap-2">
-                    <label class="info-text text-sm ml-3 obligatorio">Username: </label>
-                    <input type="text" class="base-p base-input px-3 py-1">
+
+        <div id="formulario-usuario"
+            class="fixed inset-0 z-30 bg-black bg-opacity-50 flex items-center justify-center p-4"
+            v-if="formularioActivo">
+            <div 
+                class="bg-white border border-gray-200 rounded-xl shadow-xl w-full max-w-md
+                    max-h-[90vh] overflow-y-auto">
+                <div
+                    class="sticky top-0 bg-white z-10 border-b border-gray-200 px-6 py-4 flex justify-between items-center">
+                    <h3 class="text-xl font-bold text-gray-800">Registro de Usuario</h3>
+                    <button @click="closeForm" class="text-gray-500 hover:text-gray-700 focus:outline-none text-lg font-bold">
+                        X
+                    </button>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <label class="info-text text-sm ml-3 obligatorio">Constraseña: </label>
-                    <input type="password" class="base-p base-input px-3 py-1">
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <label class="info-text text-sm ml-3 obligatorio">Nombre: </label>
-                    <input type="text" class="base-p base-input px-3 py-1">
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <label class="info-text text-sm ml-3">Apellido: </label>
-                    <input type="text" class="base-p base-input px-3 py-1">
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <label class="info-text text-sm ml-3 obligatorio">Correo electrónico: </label>
-                    <input type="email" class="base-p base-input px-3 py-1">
-                </div>
-                <hr>
-                <!--Selector de múltiples roles-->
-                <h3 class="base-h3 text-center">Roles:</h3>
-                <div class="flex flex-wrap items-center gap-2 ml-3">
-                    <label class="info-text text-sm font-medium">Seleccione uno o más roles: </label>
-                    <select class="base-p base-input px-3 py-1" v-model="selectedGroups">
-                        <option v-for="group in groups" :key="group.id" :value="group.id">
-                            {{ group.name }}
-                        </option>
-                    </select>
-                </div>
-                <div id="grupos-seleccionados" class="bg-blanco mt-3 p-2 w-100" v-if="selectedGroups.length > 0">
-                    
-                </div>
-            </form>
+
+                <form class="space-y-4 p-6">
+                    <p class="text-xs text-gray-500 -mt-3 obligatorio">Campos requeridos</p>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Username <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" v-model="dataForm.username" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none 
+                        focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Contraseña <span class="text-red-500">*</span>
+                            </label>
+                            <input type="password" v-model="dataForm.password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none 
+                        focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Nombre <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" v-model="dataForm.name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none 
+                        focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Apellido
+                            </label>
+                            <input type="text" v-model="dataForm.lastname" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none 
+                        focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Correo electrónico <span class="text-red-500">*</span>
+                            </label>
+                            <input type="email" v-model="dataForm.email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none 
+                        focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all">
+                        </div>
+
+                        <div class="flex gap-2 flex-wrap">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Usuario activo: </label>
+                            <input type="checkbox" v-model="dataForm.active" class="w-5 h-5 text-lg">
+                        </div>
+
+                        <div class="pt-4 border-t border-gray-100">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-3">Asignación de Roles</h3>
+
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Seleccione roles
+                                </label>
+                                <select v-model="selectedGroup" @change="addGroup" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none 
+                            focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all">
+                                    <option value="" disabled selected>Seleccione un rol...</option>
+                                    <option v-for="group in groups" :key="group.id" :value="group">
+                                        {{ group.name }}
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div v-if="selectedGroups.length > 0"
+                                class="bg-amber-50 border border-amber-100 rounded-xl p-4">
+                                <h4 class="text-sm font-medium text-gray-700 mb-3">Roles asignados:</h4>
+                                <ul class="flex flex-wrap gap-2">
+                                    <li v-for="group in selectedGroups" :key="group.id" class="relative pl-3 pr-8 py-1.5 bg-white border border-amber-200 
+                                rounded-full text-sm text-gray-700 shadow-sm">
+                                        {{ group.name }}
+                                        <button @click.stop.prevent="removeGroup(group.id)" class="absolute -top-2 -right-2 w-5 h-5 flex items-center justify-center 
+                                    bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors
+                                    focus:outline-none focus:ring-2 focus:ring-red-300">
+                                            x
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div
+                        class="flex justify-end gap-3 pt-4 sticky bottom-0 bg-white  -mx-6 px-6 border-t border-gray-200">
+                        <button type="button" @click="closeForm" class="px-4 py-1.5 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 
+                    focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="px-4 py-1.5 bg-amber-500 text-white rounded-lg hover:bg-amber-600 
+                    focus:outline-none focus:ring-2 focus:ring-amber-300 transition-colors">
+                            Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
 
         <div>
-            <SideBarView/>
+            <SideBarView />
         </div>
 
         <div id="content" class="md:fixed inset-0 md:ml-[35%] lg:ml-[20%] p-4">
@@ -67,17 +135,27 @@
         </div>
     </div>
 </template>
+
 <script setup>
 import SideBarView from '../components/SideBarView.vue';
 import { useUserStore } from '../stores/userStore.js';
-import { ref, onMounted, watch } from 'vue';
+import { ref, onMounted, watch, computed } from 'vue';
 import api from '../axios.js';
 const userStore = useUserStore();
 const formularioActivo = ref(false);
 const groups = ref([]);
+const dataForm = ref({
+    username: '',
+    password: '',
+    name: '',
+    last_name: '',
+    email: '',
+    is_active: true
+});
+const selectedGroup = ref(null);
 const selectedGroups = ref([]);
-
-onMounted(async () => {
+const mode = ref('create'); //it could be create or update
+onMounted(async () => { //Cargar todos los datos necesarios
     try {
         const response = await api.get('usuarios/groups')
         if (response.data) {
@@ -88,10 +166,38 @@ onMounted(async () => {
     }
 })
 
-</script>
-
-<style scoped>
-.obligatorio {
-    @apply after:content-['*'] after:text-red-600;
+const addGroup = () => {
+    if (selectedGroup.value && !groupAdded(selectedGroup.value)) {
+        selectedGroups.value.push(selectedGroup.value);
+        selectedGroup.value = null;
+    };
 }
-</style>
+
+const groupAdded = (group) => {
+    return selectedGroups.value.includes(group);
+}
+
+const removeGroup = (id) => {
+    selectedGroups.value = selectedGroups.value.filter(group => group.id !== id);
+}
+
+const clearForm = () => {
+    dataForm.value = {
+        username: '',
+        password: '',
+        name: '',
+        last_name: '',
+        email: '',
+        is_active: true
+    }
+    selectedGroups.value = []
+    selectedGroup.value = null
+}
+
+const closeForm = () => {
+    formularioActivo.value = false;
+    clearForm()
+}
+
+
+</script>

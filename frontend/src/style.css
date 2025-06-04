@@ -47,5 +47,10 @@
     @apply bg-azul-claro text-white font-medium rounded-md px-3 md:px-16 py-1 text-sm md:text-base
     hover:bg-azul-oscuro hover:scale-105 transition-all duration-100 ease-in disabled:bg-gray-400 disabled:cursor-not-allowed;
   }
+
+  /*Para campos obligatorios*/
+  .obligatorio {
+    @apply after:content-['*'] after:text-red-600;
+}
 }
 
