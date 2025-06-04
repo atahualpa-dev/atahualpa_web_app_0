@@ -4,7 +4,7 @@
 
 @layer base {
   body {
-    @apply bg-fondo grid;
+    @apply bg-fondo grid accent-amber-200;
     font-family: Poppins;
   }
 
