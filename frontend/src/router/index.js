@@ -17,56 +17,56 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to, from, next) => {
-    const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
-    const accessToken = localStorage.getItem('access_token')
-    const refreshToken = localStorage.getItem('refresh_token')
+    const requiresAuth = to.matched.some(record => record.meta.requiresAuth);
+    const accessToken = localStorage.getItem('access_token');
+    const refreshToken = localStorage.getItem('refresh_token');
+
     if (to.name === 'login') {
-        const accessToken = localStorage.getItem('access_token')
         if (accessToken) {
             try {
-                await api.post('usuarios/auth/verify/', { token: accessToken })
-                return next({ name: 'dashboard' }) // Redirige si ya está autenticado
+                await api.post('usuarios/auth/verify/', { token: accessToken });
+                return next({ name: 'dashboard' });
             } catch (error) {
-                // Access inválido, intenta con refresh
-                const refreshToken = localStorage.getItem('refresh_token')
-                if (refreshToken) {
-                    try {
-                        const response = await api.post('usuarios/auth/refresh/', { refresh: refreshToken })
-                        const newAccess = response.data.access
-                        localStorage.setItem('access_token', newAccess)
-                        api.defaults.headers.common['Authorization'] = `Bearer ${newAccess}`
-                        return next({ name: 'dashboard' })
-                    } catch (refreshError) {
-                        localStorage.removeItem('access_token')
-                        localStorage.removeItem('refresh_token')
-                    }
-                }
+                localStorage.clear();
+                return next();
             }
         }
+        return next();
     }
+
     if (requiresAuth) {
         if (!accessToken) {
-            return next({ name: 'login' })
+            return next({ name: 'login' });
         }
+        
         try {
-            await api.post('usuarios/auth/verify/', { token: accessToken })
-            return next()
+            await api.post('usuarios/auth/verify/', { token: accessToken });
+            return next();
         } catch (error) {
-            try {
-                const response = await api.post('usuarios/auth/refresh/', { refresh: refreshToken })
-                const newAccess = response.data.access
-                localStorage.setItem('access_token', newAccess)
-                api.defaults.headers.common['Authorization'] = `Bearer ${newAccess}`
-                return next()
-            } catch (refreshError) {
-                localStorage.removeItem('access_token')
-                localStorage.removeItem('refresh_token')
-                return next({ name: 'login' })
+            if (refreshToken) {
+                try {
+                    delete api.defaults.headers.common['Authorization'];
+                    const response = await api.post('usuarios/auth/refresh/', { 
+                        refresh: refreshToken 
+                    });
+                    
+                    const newAccess = response.data.access;
+                    localStorage.setItem('access_token', newAccess);
+                    api.defaults.headers.common['Authorization'] = `Bearer ${newAccess}`;
+                    return next();
+                } catch (refreshError) {
+                    localStorage.clear();
+                    return next({ name: 'login' });
+                }
+            } else {
+                localStorage.clear();
+                return next({ name: 'login' });
             }
         }
-    } else {
-        return next()
     }
-})
+    
+    return next();
+});
+
 
 export default router

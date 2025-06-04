@@ -101,7 +101,7 @@ const menuItems = ref([
         title: "Super Usuario",
         items: [
             {name:"Usuarios", url:"/gestion-usuarios"},
-            "Periodos lectivos"
+            {name:"Periodos lectivos", url:"/"},
         ],
         activo: false,
     },

@@ -18,6 +18,9 @@
   .base-h2{
     @apply text-sm sm:text-base md:text-xl lg:text-2xl font-bold text-letra-primario tracking-wide;
   }
+  .base-h3{
+    @apply text-sm md:text-base lg:text-lg font-bold text-letra-primario tracking-wide;
+  }
 
   /* Texto */
   .info-text{
