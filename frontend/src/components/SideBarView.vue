@@ -6,7 +6,7 @@
             <router-link to="/dashboard"><img :src="logoImage" alt="Escudo Unidad Educativa Fiscal Atahualpa"
                 class="w-24 h-24 rounded-xl object-cover p-1"/>
             </router-link>
-            <h1 class="mt-4 text-xl font-medium tracking-wide text-center">Atahualpa System</h1>
+            <router-link to="/dashboard"><h1 class="mt-4 text-xl font-medium tracking-wide text-center">Atahualpa System</h1></router-link> 
         </header>
 
         <nav class="flex-1">
@@ -14,7 +14,6 @@
                 <li v-for="(menu, index) in menusActivos" :key="index">
                     <details open>
                         <summary class="details-summary relative min-w-4/5 text-lg">
-                            <router-link to="/dashboard"></router-link>
                             <img :src="dropdownIcon" alt="icono desplegable"
                                 class="w-6 h-6 object-contain absolute right-0 top-1/2 transform -translate-y-1/2">
                             {{ menu.title }}
@@ -89,7 +88,6 @@ import LogoImg from '../assets/logo.jpg';
 import MenuIcon from '../assets/icons/menu-icon.ico';
 import DropdownIcon from '../assets/icons/dropdown-icon.ico';
 import { useUserStore } from '../stores/userStore.js';
-import router from '../router/index.js';
 const userStore = useUserStore();
 const logoImage = ref(LogoImg);
 const menuIconImage = ref(MenuIcon);
@@ -109,8 +107,7 @@ const menuItems = ref([
         title: "Administrativo",
         items: [
             {name:"Registro de información", url:"/"}, 
-            {name:"Horarios distributivos", url:"/"}, 
-            {name:"Solicitudes de permisos de docentes", url:"/"}, 
+            {name:"Horarios distributivos", url:"/"},
             {name:"Justificaciones de asistencia", url:"/"}, 
         ],
         activo: false
@@ -119,8 +116,7 @@ const menuItems = ref([
         title: "Docente",
         items: [
             {name:"Asistencia estudiantil", url:"/"}, 
-            {name:"Consulta de horarios", url:"/"}, 
-            {name:"Solicitudes de permiso", url:"/"}, 
+            {name:"Consulta de horarios", url:"/"},
         ],
         activo: false
     },
