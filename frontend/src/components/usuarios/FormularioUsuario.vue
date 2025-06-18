@@ -1,4 +1,5 @@
 <template>
+    
     <div class="bg-white border border-gray-200 rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
         <div class="sticky top-0 bg-white z-10 border-b border-gray-200 px-6 py-4 flex justify-between items-center">
             <h3 class="text-xl font-bold text-gray-800">Registro de Usuario</h3>
@@ -31,7 +32,7 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">
                         Nombre <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" v-model="dataForm.name"
+                    <input type="text" v-model="dataForm.first_name"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all" />
                 </div>
 
@@ -39,7 +40,7 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">
                         Apellido
                     </label>
-                    <input type="text" v-model="dataForm.lastname"
+                    <input type="text" v-model="dataForm.last_name"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all" />
                 </div>
 
@@ -54,7 +55,7 @@
                 <div class="flex gap-2 flex-wrap">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Usuario activo:
                     </label>
-                    <input type="checkbox" v-model="dataForm.active" class="w-5 h-5 text-lg" />
+                    <input type="checkbox" v-model="dataForm.is_active" class="w-5 h-5 text-lg" />
                 </div>
 
                 <div class="pt-4 border-t border-gray-100">
@@ -97,7 +98,13 @@
                 <button type="button" @click="closeForm" class="px-4 py-1.5 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors">
                     Cancelar
                 </button>
-                <button type="submit" class="px-4 py-1.5 bg-amber-500 text-white rounded-lg hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-300 transition-colors">
+                <button type="submit"
+                    :disabled="isSaveButtonDisabled"
+                     class="px-4 py-1.5 bg-amber-500 text-white rounded-lg
+                      hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-300 
+                      transition-colors" 
+                    :class="{ 'opacity-50 cursor-not-allowed': isSaveButtonDisabled }"
+                    @click.prevent="saveData">
                     Guardar
                 </button>
             </div>
@@ -105,16 +112,18 @@
     </div>
 </template>
 <script setup>
-import { ref, onMounted } from 'vue';
-import api from '../../axios.js'; 
+import { ref, onMounted, computed } from 'vue';
+import userService from '../../services/userService.js';
+import api from '../../axios.js';
 const groups = ref([]);
 const dataForm = ref({
     username: '',
     password: '',
-    name: '',
+    first_name: '',
     last_name: '',
     email: '',
-    is_active: true
+    is_active: false,
+    groups: []
 });
 const selectedGroup = ref(null);
 const selectedGroups = ref([]);
@@ -126,7 +135,7 @@ const props = defineProps({
         default: 'create' 
     }
 })
-const emit = defineEmits(['formularioActivo',]);
+const emit = defineEmits(['closeForm', 'formResult']);
 
 onMounted(async () => {
     try {
@@ -138,6 +147,37 @@ onMounted(async () => {
         console.error('Error al cargar los grupos:', error)
     }
 });
+
+async function saveData (){
+    const selectedGroupIds = selectedGroups.value.map(group => group.id);
+    dataForm.value.groups = selectedGroupIds;
+    let result = false;
+    switch (props.mode){
+        case 'create':
+            result = await userService.createUser(dataForm.value);
+            break;
+        case 'update':
+            //Pendiente de implementar
+            break;
+    }
+    if (result){
+        emit('formResult', { success: true, color:'green', message: 'Usuario guardado exitosamente.' });
+    } else {
+        emit('formResult', { success: false, color:'red', message: 'Error al guardar el usuario.' });
+    }
+    closeForm();
+}
+
+const isSaveButtonDisabled = computed(() => {
+    const requiredFields = ['username', 'password', 'first_name', 'email'];
+    for (const field of requiredFields) {
+        if (!dataForm.value[field]) {
+            return true; 
+        }
+    }
+    return false;
+});
+
 
 const addGroup = () => {
     if (selectedGroup.value && !groupAdded(selectedGroup.value)) {
@@ -168,7 +208,7 @@ const clearForm = () => {
 }
 
 const closeForm = () => {
-    emit('closeForm'); //para enviar datos emit('nombre', 'valor')
     clearForm();
+    emit('closeForm'); 
 }
 </script>
