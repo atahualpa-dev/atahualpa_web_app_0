@@ -57,6 +57,7 @@ REST_FRAMEWORK = {
     'PAGE_SIZE': 20,
 }
 
+AUTH_USER_MODEL = 'api_usuarios.CustomUser'
 
 ROOT_URLCONF = 'api.urls'
 

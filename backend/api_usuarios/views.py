@@ -12,6 +12,7 @@ from rest_framework.authentication import TokenAuthentication
 from rest_framework_simplejwt.views import TokenObtainPairView
 from .serializers import CustomTokenObtainPairSerializer
 from rest_framework import viewsets
+from . models import CustomUser
 
 """"@api_view(['POST'])
 def login(request):
@@ -28,7 +29,7 @@ class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
     
 class UserViewSet(viewsets.ModelViewSet):
-    queryset = User.objects.all().order_by('username')
+    queryset = CustomUser.objects.all().order_by('username')
     serializer_class = serializers.UserSerializer
     permission_classes = [IsAuthenticated]
     
