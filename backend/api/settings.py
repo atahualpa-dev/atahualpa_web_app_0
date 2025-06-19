@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     'rest_framework.authtoken',
     'corsheaders',
     'api_usuarios',
+    'api_academico'
 ]
 
 MIDDLEWARE = [
