@@ -8,6 +8,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework.decorators import authentication_classes, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.authentication import TokenAuthentication
+from rest_framework.decorators import action
 
 from rest_framework_simplejwt.views import TokenObtainPairView
 from .serializers import CustomTokenObtainPairSerializer
@@ -47,6 +48,14 @@ class UserViewSet(viewsets.ModelViewSet):
         if int(kwargs['pk']) == request.user.id:
             return Response({'detail': 'No puedes eliminar tu propio usuario.'}, status=status.HTTP_403_FORBIDDEN)
         return super().destroy(request, *args, **kwargs)
+
+    @action(detail=False, methods=['POST'])
+    def existe(self, request):
+        username = request.data.get('username')
+        if not username:
+            return Response({'error': 'El nombre de usuario es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
+        exists = CustomUser.objects.filter(username=username).exists()
+        return Response({'exists': exists}, status=status.HTTP_200_OK)
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])

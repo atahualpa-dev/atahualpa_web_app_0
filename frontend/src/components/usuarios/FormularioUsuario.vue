@@ -8,15 +8,16 @@
             </button>
         </div>
 
-        <form class="space-y-4 p-6">
+        <form class="space-y-4 p-6" @submit.prevent="saveData" @keydown.enter.prevent>
             <p class="text-xs text-gray-500 -mt-3 obligatorio">Campos requeridos</p>
 
             <div class="space-y-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">
-                        Username <span class="text-red-500">*</span>
+                        Username <span class="text-red-500">*</span> 
+                        <span v-show="userExists" class="text-gray-500 text-sm"> (Usuario ya existe)</span>
                     </label>
-                    <input type="text" v-model="dataForm.username"
+                    <input type="text" required v-model="dataForm.username"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all" />
                 </div>
 
@@ -24,7 +25,7 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">
                         Contraseña <span class="text-red-500">*</span>
                     </label>
-                    <input type="password" v-model="dataForm.password"
+                    <input type="password" required v-model="dataForm.password"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all" />
                 </div>
 
@@ -32,7 +33,7 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">
                         Nombre <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" v-model="dataForm.first_name"
+                    <input type="text" required v-model="dataForm.first_name"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all" />
                 </div>
 
@@ -48,7 +49,7 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1">
                         Correo electrónico <span class="text-red-500">*</span>
                     </label>
-                    <input type="email" v-model="dataForm.email"
+                    <input type="email" required v-model="dataForm.email"
                         class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all" />
                 </div>
 
@@ -112,7 +113,7 @@
     </div>
 </template>
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import userService from '../../services/userService.js';
 import api from '../../axios.js';
 const groups = ref([]);
@@ -127,6 +128,7 @@ const dataForm = ref({
 });
 const selectedGroup = ref(null);
 const selectedGroups = ref([]);
+const userExists = ref(false);
 
 const props = defineProps({ 
     formularioActivo: Boolean,
@@ -168,7 +170,22 @@ async function saveData (){
     closeForm();
 }
 
+watch (() => dataForm.value.username, 
+    (newValue) =>{
+    if (!newValue) {
+        userExists.value = false;
+        return;
+    }
+    setTimeout( async () =>{
+        const result = await userService.existsUser(newValue);
+        userExists.value = result;
+    }, 500);
+});
+
 const isSaveButtonDisabled = computed(() => {
+    if (userExists.value) {
+        return true; 
+    }
     const requiredFields = ['username', 'password', 'first_name', 'email'];
     for (const field of requiredFields) {
         if (!dataForm.value[field]) {

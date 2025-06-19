@@ -14,8 +14,24 @@ const createUser = async (userData) => {
   return result;
 };
 
+const existsUser = async (username) =>{
+  let result = false;
+  try{
+    const response = await api.post("usuarios/existe/", {username})
+    if (response.status === 200) {
+      result = response.data.exists;
+    } else {
+      throw new Error("Fallo al verificar la existencia del usuario");
+    }
+  }catch(error){
+    console.error("Fallo al verificar la existencia del usuario:", error);
+  }
+  return result;
+}
+
 const userService = {
   createUser,
+  existsUser
 };
 
 export default userService;
