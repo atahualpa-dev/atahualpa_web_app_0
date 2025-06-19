@@ -14,7 +14,8 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         data.update({
             'user_id': self.user.id,
             'username': self.user.username,
-            'groups': self.user.groups.values_list('name', flat=True)
+            'groups': list(self.user.groups.values_list('name', flat=True)),
+            'permissions': list(self.user.get_all_permissions())
         })
         return data
     

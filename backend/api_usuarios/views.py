@@ -32,7 +32,21 @@ class UserViewSet(viewsets.ModelViewSet):
     queryset = CustomUser.objects.all().order_by('username')
     serializer_class = serializers.UserSerializer
     permission_classes = [IsAuthenticated]
-    
+
+    def update(self, request, *args, **kwargs):
+        if int(kwargs['pk']) == request.user.id:
+            return Response({'detail': 'No puedes editar tus propios roles o privilegios.'}, status=status.HTTP_403_FORBIDDEN)
+        return super().update(request, *args, **kwargs)
+
+    def partial_update(self, request, *args, **kwargs):
+        if int(kwargs['pk']) == request.user.id:
+            return Response({'detail': 'No puedes editar tus propios roles o privilegios.'}, status=status.HTTP_403_FORBIDDEN)
+        return super().partial_update(request, *args, **kwargs)
+
+    def destroy(self, request, *args, **kwargs):
+        if int(kwargs['pk']) == request.user.id:
+            return Response({'detail': 'No puedes eliminar tu propio usuario.'}, status=status.HTTP_403_FORBIDDEN)
+        return super().destroy(request, *args, **kwargs)
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
