@@ -1,7 +1,13 @@
 <template>
     <div class="w-full h-full mx-auto m-0 p-0 justify-center">
-        <div v-show="notificacionActiva" id="notificacion" class=" bg-white border-l-4 p-4 absolute right-0 top-3">
+        <div v-show="notificacionActiva" id="notificacion" 
+            class=" bg-white z-40 px-4 py-3 absolute right-3 top-3 border-l-4 border-l-amber-500
+                text-sm text-gray-800 shadow-lg rounded-md transition-all duration-200 ease-in-out">
             <p>{{ mensajeNotificacion }}</p>
+            <button class="mt-1 bg-amber-100 px-2 py-1 rounded text-amber-600 hover:text-amber-700 focus:outline-none"
+                @click="notificacionActiva = false">
+                Ok
+            </button>
         </div>
         <div class="fixed inset-0 bg-black opacity-50 z-20" @click="closeForm" v-if="formularioActivo"></div> <!--Overlay-->
 
@@ -42,14 +48,15 @@ import FormularioUsuario from '../components/usuarios/FormularioUsuario.vue';
 const userStore = useUserStore();
 const formularioActivo = ref(false);
 const notificacionActiva = ref(false);
-const mensajeNotificacion = ref('');
+const mensajeNotificacion = ref('Mensaje de prueba aaaaaaa');
 const mode = ref('create');
 
 function showNotification(result){
-    const notification = document.getElementById('notificacion');
     notificacionActiva.value = true;
-    notification.classList.add(`border-l-${result.color}-500`);
     mensajeNotificacion.value = result.message;
+    setTimeout(() => {
+        notificacionActiva.value = false;
+    }, 5000);
 }
 
 </script>

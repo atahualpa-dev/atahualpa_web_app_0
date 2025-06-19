@@ -163,9 +163,9 @@ async function saveData (){
             break;
     }
     if (result){
-        emit('formResult', { success: true, color:'green', message: 'Usuario guardado exitosamente.' });
+        emit('formResult', { success: true, message: 'Usuario guardado exitosamente.' });
     } else {
-        emit('formResult', { success: false, color:'red', message: 'Error al guardar el usuario.' });
+        emit('formResult', { success: false,  message: 'Error al guardar el usuario.' });
     }
     closeForm();
 }
