@@ -178,9 +178,6 @@ class Asignatura(models.Model):
         NINGUNO = 'NINGUNO', 'NINGUNO'
     tipo = models.CharField(max_length=50, choices=Tipo.choices, default=Tipo.NINGUNO)
     activo = models.BooleanField(default=True)
-    
-    #Relacion muchos a muchos
-    planes_estudio = models.ManyToManyField('PlanEstudio', through='DetallePlanEstudio', related_name='asignaturas')
     class Meta:
         db_table = 'asignaturas'
     def __str__(self):
@@ -190,7 +187,8 @@ class PlanEstudio(models.Model):
     curso = models.OneToOneField(Curso, on_delete=models.PROTECT)
     periodos_pedagogicos_requeridos = models.IntegerField(default=0)
     horas_complementarias = models.IntegerField(default = 0)
-    
+    #Relacion muchos a muchos
+    asignaturas = models.ManyToManyField('Asignatura', through='DetallePlanEstudio', related_name='planes_estudio')
     class Meta:
         db_table = 'planes_estudio'
     def __str__(self):
