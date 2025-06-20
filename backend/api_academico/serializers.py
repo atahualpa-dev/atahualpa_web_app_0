@@ -1,11 +1,20 @@
 from rest_framework import serializers
-import models as academico_models
+from . import models as academico_models
 from api_usuarios.models import CustomUser
 
 class RelacionLaboralSerializer(serializers.ModelSerializer):
     class Meta:
         model = academico_models.RelacionLaboral
         fields = '__all__'
+    
+    def validate(self, attrs):
+        nombre = attrs.get('nombre')
+        qs = academico_models.RelacionLaboral.objects.filter(nombre=nombre, activo=True)
+        if self.instance:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise serializers.ValidationError({'error': 'La relación laboral ya existe.'})
+        return attrs
     
 class FuncionSerializer(serializers.ModelSerializer):
     class Meta:
