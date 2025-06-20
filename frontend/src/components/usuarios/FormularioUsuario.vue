@@ -1,55 +1,59 @@
 <template>
     <div class="bg-white border border-gray-200 rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
         <div class="sticky top-0 bg-white z-10 border-b border-gray-200 px-6 py-4 flex justify-between items-center">
-            <h3 class="text-xl font-bold text-gray-800">
-                {{ props.mode === 'create' ? 'Registro de Usuario' : 'Editar Usuario' }}
-            </h3>
-            <button @click="closeForm" class="text-gray-500 hover:text-gray-700 focus:outline-none text-lg font-bold">×</button>
+            <h3 class="text-lg font-semibold">{{ props.mode === 'update' ? 'Editar Usuario' : 'Nuevo Usuario' }}</h3>
+            <button @click="closeForm" class="text-gray-500 hover:text-gray-700">&times;</button>
         </div>
         <form class="space-y-4 p-6" @submit.prevent="saveData" @keydown.enter.prevent>
-            <p class="text-xs text-gray-500 -mt-3 obligatorio">Campos requeridos</p>
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-sm">Usuario *</label>
-                    <input v-model="dataForm.username" :disabled="props.mode === 'update'" class="border rounded w-full px-2 py-1" required />
-                </div>
-                <div v-if="props.mode === 'create'">
-                    <label class="block text-sm">Contraseña *</label>
-                    <input v-model="dataForm.password" type="password" class="border rounded w-full px-2 py-1" required />
-                </div>
-                <div>
-                    <label class="block text-sm">Nombre *</label>
-                    <input v-model="dataForm.first_name" class="border rounded w-full px-2 py-1" required />
-                </div>
-                <div>
-                    <label class="block text-sm">Apellido *</label>
-                    <input v-model="dataForm.last_name" class="border rounded w-full px-2 py-1" required />
-                </div>
-                <div>
-                    <label class="block text-sm">Email *</label>
-                    <input v-model="dataForm.email" type="email" class="border rounded w-full px-2 py-1" required />
-                </div>
-                <div>
-                    <label class="block text-sm">Roles</label>
-                    <select v-model="selectedGroup" class="border rounded w-full px-2 py-1">
-                        <option :value="null">Selecciona un rol</option>
-                        <option v-for="group in groups" :key="group.id" :value="group">
-                            {{ group.name }}
-                        </option>
+            <div>
+                <label class="block text-sm font-medium">Usuario</label>
+                <input v-model="dataForm.username" :readonly="props.mode === 'update'" class="base-input w-full" maxlength="150" required />
+                <span v-if="userExists" class="text-red-500 text-xs">El usuario ya existe</span>
+            </div>
+            <div v-if="props.mode === 'create'">
+                <label class="block text-sm font-medium">Contraseña</label>
+                <input v-model="dataForm.password" type="password" class="base-input w-full" maxlength="128" required />
+            </div>
+            <div v-else>
+                <label class="block text-sm font-medium">Contraseña (dejar vacío para no cambiar)</label>
+                <input v-model="dataForm.password" type="password" class="base-input w-full" maxlength="128" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium">Nombres</label>
+                <input v-model="dataForm.first_name" class="base-input w-full" maxlength="150" required />
+            </div>
+            <div>
+                <label class="block text-sm font-medium">Apellidos</label>
+                <input v-model="dataForm.last_name" class="base-input w-full" maxlength="150" />
+            </div>
+            <div>
+                <label class="block text-sm font-medium">Email</label>
+                <input v-model="dataForm.email" class="base-input w-full" maxlength="254" required />
+            </div>
+            <div>
+                <label class="block text-sm font-medium">Roles</label>
+                <div class="flex gap-2">
+                    <select v-model="selectedGroup" class="base-input flex-1">
+                        <option :value="null" disabled>Selecciona un rol</option>
+                        <option v-for="group in groups" :key="group.id" :value="group">{{ group.name }}</option>
                     </select>
-                    <div class="flex flex-wrap gap-2 mt-2">
-                        <span v-for="group in selectedGroups" :key="group.id" class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs flex items-center">
-                            {{ group.name }}
-                            <button type="button" @click="removeGroup(group.id)" class="ml-1 text-red-500 font-bold">×</button>
-                        </span>
-                    </div>
-                    <button type="button" @click="addGroup" class="mt-2 text-xs bg-blue-500 text-white px-2 py-1 rounded">Agregar rol</button>
+                    <button type="button" class="bg-blue-500 text-white px-2 py-1 rounded" @click="addGroup">Agregar</button>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    <span v-for="group in selectedGroups" :key="group.id" class="bg-blue-100 text-blue-800 px-2 py-1 rounded flex items-center">
+                        {{ group.name }}
+                        <button type="button" class="ml-1 text-red-500" @click="removeGroup(group.id)">&times;</button>
+                    </span>
                 </div>
             </div>
-            <div class="flex justify-end gap-2 mt-4">
-                <button type="button" @click="closeForm" class="px-3 py-1 rounded bg-gray-200">Cancelar</button>
-                <button type="submit" :disabled="isSaveButtonDisabled" class="px-3 py-1 rounded bg-green-500 text-white">
-                    {{ props.mode === 'create' ? 'Crear' : 'Guardar' }}
+            <div class="flex items-center gap-2">
+                <input type="checkbox" v-model="dataForm.is_active" id="activo" />
+                <label for="activo" class="text-sm">Activo</label>
+            </div>
+            <div class="flex justify-end gap-2 pt-4">
+                <button type="button" class="base-button bg-gray-300 text-gray-700" @click="closeForm">Cancelar</button>
+                <button type="submit" class="base-button bg-blue-600 text-white" :disabled="isSaveButtonDisabled">
+                    {{ props.mode === 'update' ? 'Guardar Cambios' : 'Crear Usuario' }}
                 </button>
             </div>
         </form>
@@ -81,33 +85,47 @@ const props = defineProps({
         type: String,
         default: 'create' 
     },
-    usuarioEditar: {
+    usuario: { // <-- Prop correcta
         type: Object,
         default: null
     }
 })
 const emit = defineEmits(['closeForm', 'formResult']);
 
+// Cargar grupos al montar
 onMounted(async () => {
     try {
         const response = await api.get('usuarios/groups')
         if (response.data) {
             groups.value = response.data
         }
-        // Si es modo update, rellenar datos
-        if (props.mode === 'update' && props.usuarioEditar) {
-            dataForm.value = {
-                ...props.usuarioEditar,
-                password: '', // No mostrar la contraseña
-                groups: props.usuarioEditar.groups || []
-            }
-            // Mapear los IDs de grupos a objetos grupo
-            selectedGroups.value = groups.value.filter(g => dataForm.value.groups.includes(g.id))
-        }
     } catch (error) {
         console.error('Error al cargar los grupos:', error)
     }
 });
+
+// Observa cambios en usuario y mode para rellenar el formulario
+watch(
+    [() => props.usuario, () => props.mode, () => groups.value],
+    ([nuevoUsuario, modo]) => {
+        if (modo === 'update' && nuevoUsuario) {
+            dataForm.value = {
+                username: nuevoUsuario.username || '',
+                password: '',
+                first_name: nuevoUsuario.first_name || '',
+                last_name: nuevoUsuario.last_name || '',
+                email: nuevoUsuario.email || '',
+                is_active: nuevoUsuario.is_active ?? true,
+                groups: nuevoUsuario.groups ? [...nuevoUsuario.groups] : []
+            }
+            // Mapear los IDs de grupos a objetos grupo
+            selectedGroups.value = groups.value.filter(g => dataForm.value.groups.includes(g.id))
+        } else if (modo === 'create') {
+            clearForm();
+        }
+    },
+    { immediate: true }
+);
 
 async function saveData (){
     const selectedGroupIds = selectedGroups.value.map(group => group.id);
@@ -119,13 +137,16 @@ async function saveData (){
     }
 
     let result = false;
-    switch (props.mode){
-        case 'create':
-            result = await userService.createUser(dataForm.value);
-            break;
-        case 'update':
-            result = await userService.updateUser(props.usuarioEditar.id, dataForm.value);
-            break;
+    try {
+        if (props.mode === 'create') {
+            await api.post('usuarios/', dataForm.value);
+            result = true;
+        } else if (props.mode === 'update' && props.usuario) {
+            await api.put(`usuarios/${props.usuario.id}/`, dataForm.value);
+            result = true;
+        }
+    } catch (e) {
+        result = false;
     }
     if (result){
         emit('formResult', { success: true, message: 'Usuario guardado exitosamente.' });
