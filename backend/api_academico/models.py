@@ -74,7 +74,9 @@ class PeriodoLectivo(models.Model):
     nombre = models.CharField(max_length=50)
     inicio = models.DateField()
     finalizacion = models.DateField()
-    activo = models.BooleanField(default=True)
+    eliminado = models.BooleanField(default=False)
+    en_curso = models.BooleanField(default=False)
+    
     class Meta: 
         db_table = 'periodos_lectivos'
     def __str__(self):
