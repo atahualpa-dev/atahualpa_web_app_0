@@ -14,24 +14,39 @@ const createUser = async (userData) => {
   return result;
 };
 
-const existsUser = async (username) =>{
+const existsUser = async (username) => {
   let result = false;
-  try{
-    const response = await api.post("usuarios/existe/", {username})
+  try {
+    const response = await api.post("usuarios/existe/", { username });
     if (response.status === 200) {
       result = response.data.exists;
     } else {
       throw new Error("Fallo al verificar la existencia del usuario");
     }
-  }catch(error){
+  } catch (error) {
     console.error("Fallo al verificar la existencia del usuario:", error);
   }
   return result;
-}
+};
+
+const updateUser = async (id, userData) => {
+  let result = false;
+  try {
+    const response = await api.patch(`/usuarios/${id}/`, userData);
+    if (response.status !== 200) {
+      throw new Error("Failed to update user");
+    }
+    result = true;
+  } catch (error) {
+    console.error("Error updating user:", error);
+  }
+  return result;
+};
 
 const userService = {
   createUser,
-  existsUser
+  existsUser,
+  updateUser,
 };
 
 export default userService;

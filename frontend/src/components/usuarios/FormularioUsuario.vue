@@ -1,121 +1,66 @@
 <template>
-    
     <div class="bg-white border border-gray-200 rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
         <div class="sticky top-0 bg-white z-10 border-b border-gray-200 px-6 py-4 flex justify-between items-center">
-            <h3 class="text-xl font-bold text-gray-800">Registro de Usuario</h3>
-            <button @click="closeForm" class="text-gray-500 hover:text-gray-700 focus:outline-none text-lg font-bold">
-                X
-            </button>
+            <h3 class="text-xl font-bold text-gray-800">
+                {{ props.mode === 'create' ? 'Registro de Usuario' : 'Editar Usuario' }}
+            </h3>
+            <button @click="closeForm" class="text-gray-500 hover:text-gray-700 focus:outline-none text-lg font-bold">×</button>
         </div>
-
         <form class="space-y-4 p-6" @submit.prevent="saveData" @keydown.enter.prevent>
             <p class="text-xs text-gray-500 -mt-3 obligatorio">Campos requeridos</p>
-
             <div class="space-y-4">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">
-                        Username <span class="text-red-500">*</span> 
-                        <span v-show="userExists" class="text-gray-500 text-sm"> (Usuario ya existe)</span>
-                    </label>
-                    <input type="text" required v-model="dataForm.username"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all" />
+                    <label class="block text-sm">Usuario *</label>
+                    <input v-model="dataForm.username" :disabled="props.mode === 'update'" class="border rounded w-full px-2 py-1" required />
                 </div>
-
+                <div v-if="props.mode === 'create'">
+                    <label class="block text-sm">Contraseña *</label>
+                    <input v-model="dataForm.password" type="password" class="border rounded w-full px-2 py-1" required />
+                </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">
-                        Contraseña <span class="text-red-500">*</span>
-                    </label>
-                    <input type="password" required v-model="dataForm.password"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all" />
+                    <label class="block text-sm">Nombre *</label>
+                    <input v-model="dataForm.first_name" class="border rounded w-full px-2 py-1" required />
                 </div>
-
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">
-                        Nombre <span class="text-red-500">*</span>
-                    </label>
-                    <input type="text" required v-model="dataForm.first_name"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all" />
+                    <label class="block text-sm">Apellido *</label>
+                    <input v-model="dataForm.last_name" class="border rounded w-full px-2 py-1" required />
                 </div>
-
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">
-                        Apellido
-                    </label>
-                    <input type="text" v-model="dataForm.last_name"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all" />
+                    <label class="block text-sm">Email *</label>
+                    <input v-model="dataForm.email" type="email" class="border rounded w-full px-2 py-1" required />
                 </div>
-
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">
-                        Correo electrónico <span class="text-red-500">*</span>
-                    </label>
-                    <input type="email" required v-model="dataForm.email"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all" />
-                </div>
-
-                <div class="flex gap-2 flex-wrap">
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Usuario activo:
-                    </label>
-                    <input type="checkbox" v-model="dataForm.is_active" class="w-5 h-5 text-lg" />
-                </div>
-
-                <div class="pt-4 border-t border-gray-100">
-                    <h3 class="text-lg font-semibold text-gray-800 mb-3">
-                        Asignación de Roles
-                    </h3>
-
-                    <div class="mb-4">
-                        <label class="block text-sm font-medium text-gray-700 mb-2">
-                            Seleccione roles
-                        </label>
-                        <select v-model="selectedGroup" @change="addGroup"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent transition-all">
-                            <option value="" disabled selected>Seleccione un rol...</option>
-                            <option v-for="group in groups" :key="group.id" :value="group">
-                                {{ group.name }}
-                            </option>
-                        </select>
+                    <label class="block text-sm">Roles</label>
+                    <select v-model="selectedGroup" class="border rounded w-full px-2 py-1">
+                        <option :value="null">Selecciona un rol</option>
+                        <option v-for="group in groups" :key="group.id" :value="group">
+                            {{ group.name }}
+                        </option>
+                    </select>
+                    <div class="flex flex-wrap gap-2 mt-2">
+                        <span v-for="group in selectedGroups" :key="group.id" class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs flex items-center">
+                            {{ group.name }}
+                            <button type="button" @click="removeGroup(group.id)" class="ml-1 text-red-500 font-bold">×</button>
+                        </span>
                     </div>
-
-                    <div v-if="selectedGroups.length > 0" class="bg-amber-50 border border-amber-100 rounded-xl p-4">
-                        <h4 class="text-sm font-medium text-gray-700 mb-3">
-                            Roles asignados:
-                        </h4>
-                        <ul class="flex flex-wrap gap-2">
-                            <li v-for="group in selectedGroups" :key="group.id"
-                                class="relative pl-3 pr-8 py-1.5 bg-white border border-amber-200 rounded-full text-sm text-gray-700 shadow-sm">
-                                {{ group.name }}
-                                <button @click.stop.prevent="removeGroup(group.id)"
-                                    class="absolute -top-2 -right-2 w-5 h-5 flex items-center justify-center bg-red-500 text-white rounded-full hover:bg-red-600 transition-colors focus:outline-none focus:ring-2 focus:ring-red-300">
-                                    x
-                                </button>
-                            </li>
-                        </ul>
-                    </div>
+                    <button type="button" @click="addGroup" class="mt-2 text-xs bg-blue-500 text-white px-2 py-1 rounded">Agregar rol</button>
                 </div>
             </div>
-
-            <div class="flex justify-end gap-3 pt-4 sticky bottom-0 bg-white -mx-6 px-6 border-t border-gray-200">
-                <button type="button" @click="closeForm" class="px-4 py-1.5 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300 transition-colors">
-                    Cancelar
-                </button>
-                <button type="submit"
-                    :disabled="isSaveButtonDisabled"
-                     class="px-4 py-1.5 bg-amber-500 text-white rounded-lg
-                      hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-300 
-                      transition-colors" 
-                    :class="{ 'opacity-50 cursor-not-allowed': isSaveButtonDisabled }"
-                    @click.prevent="saveData">
-                    Guardar
+            <div class="flex justify-end gap-2 mt-4">
+                <button type="button" @click="closeForm" class="px-3 py-1 rounded bg-gray-200">Cancelar</button>
+                <button type="submit" :disabled="isSaveButtonDisabled" class="px-3 py-1 rounded bg-green-500 text-white">
+                    {{ props.mode === 'create' ? 'Crear' : 'Guardar' }}
                 </button>
             </div>
         </form>
     </div>
 </template>
+
 <script setup>
 import { ref, onMounted, computed, watch } from 'vue';
 import userService from '../../services/userService.js';
 import api from '../../axios.js';
+
 const groups = ref([]);
 const dataForm = ref({
     username: '',
@@ -123,7 +68,7 @@ const dataForm = ref({
     first_name: '',
     last_name: '',
     email: '',
-    is_active: false,
+    is_active: true,
     groups: []
 });
 const selectedGroup = ref(null);
@@ -135,6 +80,10 @@ const props = defineProps({
     mode: {
         type: String,
         default: 'create' 
+    },
+    usuarioEditar: {
+        type: Object,
+        default: null
     }
 })
 const emit = defineEmits(['closeForm', 'formResult']);
@@ -145,6 +94,16 @@ onMounted(async () => {
         if (response.data) {
             groups.value = response.data
         }
+        // Si es modo update, rellenar datos
+        if (props.mode === 'update' && props.usuarioEditar) {
+            dataForm.value = {
+                ...props.usuarioEditar,
+                password: '', // No mostrar la contraseña
+                groups: props.usuarioEditar.groups || []
+            }
+            // Mapear los IDs de grupos a objetos grupo
+            selectedGroups.value = groups.value.filter(g => dataForm.value.groups.includes(g.id))
+        }
     } catch (error) {
         console.error('Error al cargar los grupos:', error)
     }
@@ -153,13 +112,19 @@ onMounted(async () => {
 async function saveData (){
     const selectedGroupIds = selectedGroups.value.map(group => group.id);
     dataForm.value.groups = selectedGroupIds;
+
+    // Elimina password si está vacío y es edición
+    if (props.mode === 'update' && !dataForm.value.password) {
+        delete dataForm.value.password;
+    }
+
     let result = false;
     switch (props.mode){
         case 'create':
             result = await userService.createUser(dataForm.value);
             break;
         case 'update':
-            //Pendiente de implementar
+            result = await userService.updateUser(props.usuarioEditar.id, dataForm.value);
             break;
     }
     if (result){
@@ -172,7 +137,7 @@ async function saveData (){
 
 watch (() => dataForm.value.username, 
     (newValue) =>{
-    if (!newValue) {
+    if (!newValue || props.mode === 'update') {
         userExists.value = false;
         return;
     }
@@ -186,15 +151,13 @@ const isSaveButtonDisabled = computed(() => {
     if (userExists.value) {
         return true; 
     }
-    const requiredFields = ['username', 'password', 'first_name', 'email'];
+    const requiredFields = ['username', 'first_name', 'email'];
+    if (props.mode === 'create') requiredFields.push('password');
     for (const field of requiredFields) {
-        if (!dataForm.value[field]) {
-            return true; 
-        }
+        if (!dataForm.value[field]) return true;
     }
     return false;
 });
-
 
 const addGroup = () => {
     if (selectedGroup.value && !groupAdded(selectedGroup.value)) {
@@ -204,7 +167,7 @@ const addGroup = () => {
 }
 
 const groupAdded = (group) => {
-    return selectedGroups.value.includes(group);
+    return selectedGroups.value.some(g => g.id === group.id);
 }
 
 const removeGroup = (id) => {
@@ -215,10 +178,11 @@ const clearForm = () => {
     dataForm.value = {
         username: '',
         password: '',
-        name: '',
+        first_name: '',
         last_name: '',
         email: '',
-        is_active: true
+        is_active: true,
+        groups: []
     }
     selectedGroups.value = []
     selectedGroup.value = null

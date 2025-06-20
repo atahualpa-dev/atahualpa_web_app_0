@@ -60,8 +60,6 @@ class UserViewSet(viewsets.ModelViewSet):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def groups(request):
-    groups_db = Group.objects.all().order_by('id')
-    if not groups_db:
-        return Response({'error':'No hay grupos'}, status=status.HTTP_204_NO_CONTENT)
-    serializer = serializers.GroupSerializer(instance=groups_db, many=True)
+    grupos = Group.objects.all()
+    serializer = serializers.GroupSerializer(instance=grupos, many=True)
     return Response(serializer.data, status=status.HTTP_200_OK)

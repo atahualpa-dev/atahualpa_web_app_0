@@ -26,7 +26,7 @@ class GroupSerializer(serializers.ModelSerializer):
     
 class UserSerializer(serializers.ModelSerializer):
     groups = serializers.PrimaryKeyRelatedField(queryset=Group.objects.all(), many=True, required=False)
-    password = serializers.CharField(write_only=True, required=True)  
+    password = serializers.CharField(write_only=True, required=False)  # Cambia a required=False
 
     class Meta:
         model = CustomUser
