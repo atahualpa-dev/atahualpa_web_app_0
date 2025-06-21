@@ -57,6 +57,18 @@
                 </button>
             </div>
         </form>
+
+        <!-- Modal de confirmación para eliminar rol -->
+        <div v-if="showConfirmRemove" class="fixed inset-0 bg-black bg-opacity-40 z-50 flex items-center justify-center">
+            <div class="bg-white rounded-lg shadow-lg p-6 max-w-xs w-full">
+                <h4 class="font-semibold mb-2">Confirmar acción</h4>
+                <p class="mb-4">¿Estás seguro que deseas quitar el rol <b>{{ groupToRemove?.name }}</b> de este usuario?</p>
+                <div class="flex justify-end gap-2">
+                    <button class="bg-gray-200 px-3 py-1 rounded" @click="cancelRemoveGroup">Cancelar</button>
+                    <button class="bg-red-600 text-white px-3 py-1 rounded" @click="confirmRemoveGroup">Quitar</button>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -79,13 +91,17 @@ const selectedGroup = ref(null);
 const selectedGroups = ref([]);
 const userExists = ref(false);
 
+// Modal de confirmación para quitar rol
+const showConfirmRemove = ref(false)
+const groupToRemove = ref(null)
+
 const props = defineProps({ 
     formularioActivo: Boolean,
     mode: {
         type: String,
         default: 'create' 
     },
-    usuario: { // <-- Prop correcta
+    usuario: {
         type: Object,
         default: null
     }
@@ -103,6 +119,21 @@ onMounted(async () => {
         console.error('Error al cargar los grupos:', error)
     }
 });
+
+// --- Mueve clearForm aquí ---
+const clearForm = () => {
+    dataForm.value = {
+        username: '',
+        password: '',
+        first_name: '',
+        last_name: '',
+        email: '',
+        is_active: true,
+        groups: []
+    }
+    selectedGroups.value = []
+    selectedGroup.value = null
+}
 
 // Observa cambios en usuario y mode para rellenar el formulario
 watch(
@@ -192,21 +223,22 @@ const groupAdded = (group) => {
 }
 
 const removeGroup = (id) => {
-    selectedGroups.value = selectedGroups.value.filter(group => group.id !== id);
+    const group = selectedGroups.value.find(g => g.id === id)
+    groupToRemove.value = group
+    showConfirmRemove.value = true
 }
 
-const clearForm = () => {
-    dataForm.value = {
-        username: '',
-        password: '',
-        first_name: '',
-        last_name: '',
-        email: '',
-        is_active: true,
-        groups: []
+const cancelRemoveGroup = () => {
+    showConfirmRemove.value = false
+    groupToRemove.value = null
+}
+
+const confirmRemoveGroup = () => {
+    if (groupToRemove.value) {
+        selectedGroups.value = selectedGroups.value.filter(group => group.id !== groupToRemove.value.id)
     }
-    selectedGroups.value = []
-    selectedGroup.value = null
+    showConfirmRemove.value = false
+    groupToRemove.value = null
 }
 
 const closeForm = () => {
