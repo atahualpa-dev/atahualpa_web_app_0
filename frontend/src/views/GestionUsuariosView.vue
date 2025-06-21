@@ -27,12 +27,12 @@
             <SideBarView />
         </div>
 
-        <div id="content" class="md:fixed inset-0 md:ml-[35%] lg:ml-[20%] p-4">
+        <div id="content" class="md:fixed inset-0 md:ml-[35%] lg:ml-[20%] p-4 overflow-y-auto">
             <section class="base-flex-col items-center md:mt-2 xl:mt-4 px-5 text-sm">
                 <h2 class="base-h2 text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 lg:w-3/5 rounded-md border-4 border-b-azul-oscuro">Usuarios y accesos al sistema</h2>
                 <div class="w-full mt-5 flex flex-wrap justify-center gap-3 lg:gap-5">
                     <input class="md:w-2/5 base-input border-2 border-gray-400" maxlength="150" type="text"
-                        placeholder="Buscar usuarios..." v-model="busqueda" />
+                        placeholder="Buscar usuarios..." v-model="busqueda" @keyup.enter="buscarUsuarios" />
                     <button class="base-button hover:scale-100" @click="nuevoUsuario">Nuevo usuario</button>
                 </div>
 
@@ -50,7 +50,7 @@
                       </tr>
                     </thead>
                     <tbody>
-                      <tr v-for="usuario in usuariosFiltrados" :key="usuario.id">
+                      <tr v-for="usuario in usuarios" :key="usuario.id">
                         <td class="py-2 px-4">{{ usuario.username }}</td>
                         <td class="py-2 px-4">{{ usuario.first_name }} {{ usuario.last_name }}</td>
                         <td class="py-2 px-4">{{ usuario.email }}</td>
@@ -66,6 +66,24 @@
                       </tr>
                     </tbody>
                   </table>
+                </div>
+                <div v-if="!loading && usuarios.length === 0" class="text-center py-8 text-gray-500">
+                  No hay usuarios para mostrar.
+                </div>
+
+                <!-- Controles de paginación -->
+                <div class="flex justify-center items-center gap-2 mt-4" v-if="totalPages > 1">
+                  <button
+                    class="px-3 py-1 rounded bg-gray-200"
+                    :disabled="currentPage === 1"
+                    @click="prevPage"
+                  >Anterior</button>
+                  <span>Página {{ currentPage }} de {{ totalPages }}</span>
+                  <button
+                    class="px-3 py-1 rounded bg-gray-200"
+                    :disabled="currentPage >= totalPages || usuarios.length === 0"
+                    @click="nextPage"
+                  >Siguiente</button>
                 </div>
 
                 <!-- Feedback -->
@@ -100,17 +118,41 @@ const error = ref('')
 const usuarioEditar = ref(null)
 const busqueda = ref('')
 
+// Paginación
+const currentPage = ref(1)
+const totalPages = ref(1)
+const pageSize = ref(10)
+
 function getGroupName(groupId) {
   const group = grupos.value.find(g => g.id === groupId)
   return group ? group.name : groupId
 }
 
-async function cargarUsuarios() {
+async function cargarUsuarios(page = 1) {
   loading.value = true
+  error.value = ''
   try {
-    const res = await axios.get('usuarios/')
+    let url = `usuarios/?page=${page}&page_size=${pageSize.value}`
+    if (busqueda.value) {
+      url += `&search=${encodeURIComponent(busqueda.value)}`
+    }
+    const res = await axios.get(url)
     usuarios.value = Array.isArray(res.data.results) ? res.data.results.filter(u => u) : []
+    const count = res.data.count || 0
+    totalPages.value = Math.max(1, Math.ceil(count / pageSize.value))
+    // Si la página actual está vacía y no es la primera, retrocede una página
+    if (usuarios.value.length === 0 && page > 1) {
+      // Solo retrocede si hay menos usuarios que antes
+      cargarUsuarios(page - 1)
+      return
+    }
+    currentPage.value = page
   } catch (e) {
+    // Si la API devuelve 404, retrocede una página si es posible
+    if (page > 1) {
+      cargarUsuarios(page - 1)
+      return
+    }
     error.value = 'Error al cargar usuarios'
   }
   loading.value = false
@@ -142,22 +184,16 @@ async function eliminarUsuario(usuario) {
     try {
       await axios.delete(`usuarios/${usuario.id}/`)
       mensaje.value = 'Usuario eliminado correctamente'
-      cargarUsuarios()
+      cargarUsuarios(currentPage.value)
     } catch (e) {
       error.value = e.response?.data?.detail || 'No se pudo eliminar el usuario'
     }
   }
 }
 
-const usuariosFiltrados = computed(() => {
-  if (!busqueda.value) return usuarios.value
-  return usuarios.value.filter(u =>
-    u.username.toLowerCase().includes(busqueda.value.toLowerCase()) ||
-    u.first_name.toLowerCase().includes(busqueda.value.toLowerCase()) ||
-    u.last_name.toLowerCase().includes(busqueda.value.toLowerCase()) ||
-    u.email.toLowerCase().includes(busqueda.value.toLowerCase())
-  )
-})
+function buscarUsuarios() {
+  cargarUsuarios(1)
+}
 
 function showNotification(result){
     notificacionActiva.value = true;
@@ -165,11 +201,23 @@ function showNotification(result){
     setTimeout(() => {
         notificacionActiva.value = false;
     }, 5000);
-    cargarUsuarios()
+    cargarUsuarios(currentPage.value)
+}
+
+// Navegación segura
+function nextPage() {
+  if (currentPage.value < totalPages.value) {
+    cargarUsuarios(currentPage.value + 1)
+  }
+}
+function prevPage() {
+  if (currentPage.value > 1) {
+    cargarUsuarios(currentPage.value - 1)
+  }
 }
 
 onMounted(() => {
-  cargarUsuarios()
+  cargarUsuarios(1)
   cargarGrupos()
 })
 </script>
