@@ -35,44 +35,53 @@
         <!-- Listado de usuarios -->
         <div v-if="loading" class="text-center py-8">Cargando usuarios...</div>
         <div class="mt-2 md:mt-3 w-full" v-else>
-          <div class="overflow-x-auto">
-            <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
-              <thead class="bg-gray-100 text-sm">
-                <tr>
-                  <th class="py-2 px-4">Usuario</th>
-                  <th class="py-2 px-4">Nombre</th>
-                  <th class="py-2 px-4">Email</th>
-                  <th class="py-2 px-4">Roles</th>
-                  <th class="py-2 px-4">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="usuario in usuarios" :key="usuario.id"
-                  class="text-xs text-gray-800 border-b border-gray-300">
-                  <td class="py-2 px-4">{{ usuario.username }}</td>
-                  <td class="py-2 px-4 capitalize">{{ usuario.first_name }} {{ usuario.last_name }}</td>
-                  <td class="py-2 px-4">{{ usuario.email }}</td>
-                  <td class="py-2 px-4">
-                    <span v-for="rolId in usuario.groups" :key="rolId"
-                      class="inline-block capitalize mb-2 bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded mr-1">
-                      {{ getGroupName(rolId) }}
-                    </span>
-                  </td>
-                  <td class="py-2 px-4 flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
-                    <button @click="abrirEditar(usuario)"
-                      class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs">
-                      <img :src="editIcon" class="w-7 h-7" alt="Editar">
-                    </button>
-                    <button @click="eliminarUsuario(usuario)"
-                      class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs">
-                      <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar">
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+  <div class="overflow-x-auto md:overflow-visible">
+    <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
+      <thead class="bg-gray-100 text-sm hidden md:table-header-group">
+        <tr>
+          <th class="py-2 px-4">Usuario</th>
+          <th class="py-2 px-4">Nombre</th>
+          <th class="py-2 px-4">Email</th>
+          <th class="py-2 px-4">Roles</th>
+          <th class="py-2 px-4">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="usuario in usuarios" :key="usuario.id"
+          class="text-xs text-gray-800 border-b border-gray-300 block md:table-row mb-3 md:mb-0">
+          <td class="py-2 px-4 block md:table-cell" data-label="Usuario">
+            {{ usuario.username }}
+          </td>
+          <td class="py-2 px-4 block md:table-cell" data-label="Nombre">
+            {{ usuario.first_name }} {{ usuario.last_name }}
+          </td>
+          <td class="py-2 px-4 block md:table-cell" data-label="Email">
+            {{ usuario.email }}
+          </td>
+          <td class="py-2 px-4 block md:table-cell" data-label="Roles">
+            <span v-for="rolId in usuario.groups" :key="rolId"
+              class="inline-block capitalize mb-2 bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded mr-1">
+              {{ getGroupName(rolId) }}
+            </span>
+          </td>
+          <td class="py-2 px-4 block md:table-cell" data-label="Acciones">
+            <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+              <button @click="abrirEditar(usuario)"
+                class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs">
+                <img :src="editIcon" class="w-7 h-7" alt="Editar">
+              </button>
+              <button @click="eliminarUsuario(usuario)"
+                class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs">
+                <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar">
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
 
         <div v-if="!loading && usuarios.length === 0" class="text-center py-8 text-gray-500">
           No hay usuarios para mostrar.
@@ -231,24 +240,34 @@ onMounted(() => {
 </script>
 
 <style scoped>
-@media (max-width: 640px) {
+@media (max-width: 1024px) {
 
   table,
-  thead,
   tbody,
-  th,
   td,
   tr {
-    display: block;
+    display:inline-block;
+    margin:5px;
   }
 
-  th,
   td {
     padding: 8px 4px;
+    margin-bottom: 5px;
+  }
+  
+
+  th{
+    display: none;
+    margin: 0;
   }
 
-  tr {
-    margin-bottom: 1rem;
+  td[data-label]:before {
+    content: attr(data-label);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.25rem;
   }
 }
+
+
 </style>
