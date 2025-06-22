@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from . import models as academico_models
 from api_usuarios.models import CustomUser
+from . import simple_serializers
 
 class RelacionLaboralSerializer(serializers.ModelSerializer):
     class Meta:
@@ -45,16 +46,21 @@ class EspecialidadSerializer(serializers.ModelSerializer):
         return attrs
 
 class DocenteSerializer(serializers.ModelSerializer):
-    usuario = serializers.PrimaryKeyRelatedField(queryset=CustomUser.objects.all())
+    #PUT Y PATCH
+    usuario = serializers.PrimaryKeyRelatedField(queryset=CustomUser.objects.all(), write_only=True)
     relacion_laboral = serializers.PrimaryKeyRelatedField(queryset=academico_models.RelacionLaboral.objects.filter(
-        activo=True)
+        activo=True), write_only=True
     )
     funciones = serializers.PrimaryKeyRelatedField(queryset=academico_models.Funcion.objects.filter(activo=True)
-        , many=True, required=False
+        , many=True, required=False, write_only=True
     )
     especialidades = serializers.PrimaryKeyRelatedField(queryset=academico_models.Especialidad.objects.filter(activo=True)
-        , many=True, required=False
+        , many=True, required=False, write_only=True
     )
+    #CAMPOS DE LECTURA
+    relacion_laboral_detalle = serializers.SerializerMethodField()
+    funciones_detalle = serializers.SerializerMethodField()
+    especialidades_detalle = serializers.SerializerMethodField()
     class Meta:
         model = academico_models.Docente
         fields = '__all__'
@@ -66,6 +72,34 @@ class DocenteSerializer(serializers.ModelSerializer):
         if qs.exists():
             raise serializers.ValidationError({'error': 'El docente con este nro de cédula ya existe.'})
         return attrs
+    def create(self, validated_data):
+        funciones = validated_data.pop('funciones', [])
+        especialidades = validated_data.pop('especialidades', [])
+        docente = super().create(validated_data)
+        docente.funciones.set(funciones)
+        docente.especialidades.set(especialidades)
+        return docente
+    def update(self, instance, validated_data):
+        funciones = validated_data.pop('funciones', None)
+        especialidades = validated_data.pop('especialidades', None)
+        instance = super().update(instance, validated_data)
+        if funciones is not None:
+            instance.funciones.set(funciones)
+        if especialidades is not None:
+            instance.especialidades.set(especialidades)
+        return instance
+    
+    def get_relacion_laboral_detalle(self, instance):
+        if instance.relacion_laboral and instance.relacion_laboral.activo:
+            return simple_serializers.RelacionLaboralSimpleSerializer(instance.relacion_laboral).data
+        else:
+            return None
+    def get_funciones_detalle(self, instance):
+        funciones_activas = instance.funciones.filter(activo=True)
+        return simple_serializers.FuncionSimpleSerializer(funciones_activas, many=True).data
+    def get_especialidades_detalle(self, instance):
+        especialidades_activas = instance.especialidades.filter(activo=True)
+        return simple_serializers.EspecialidadSimpleSerializer(especialidades_activas, many=True).data
 
 class PeriodoLectivoSerializer(serializers.ModelSerializer):
     class Meta:
