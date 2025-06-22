@@ -14,6 +14,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from .serializers import CustomTokenObtainPairSerializer
 from rest_framework import viewsets
 from . models import CustomUser
+from rest_framework import filters
 
 """"@api_view(['POST'])
 def login(request):
@@ -33,6 +34,8 @@ class UserViewSet(viewsets.ModelViewSet):
     queryset = CustomUser.objects.all().order_by('username')
     serializer_class = serializers.UserSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['username', 'first_name', 'last_name', 'email']
 
     def update(self, request, *args, **kwargs):
         if int(kwargs['pk']) == request.user.id:

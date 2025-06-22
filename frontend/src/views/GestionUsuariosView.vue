@@ -28,59 +28,59 @@
           Usuarios y roles</h2>
         <div class="w-full mt-5 flex flex-wrap justify-center gap-3 lg:gap-5">
           <input class="md:w-2/5 base-input  border-2 border-gray-400" maxlength="150" type="text"
-            placeholder="Buscar usuarios..." v-model="busqueda" @keyup.enter="buscarUsuarios" />
+            placeholder="Buscar usuarios..." v-model="busqueda" @input="buscarUsuarios" />
           <button class="base-button text-sm px-3 hover:scale-100" @click="nuevoUsuario">+ Nuevo usuario</button>
         </div>
 
         <!-- Listado de usuarios -->
         <div v-if="loading" class="text-center py-8">Cargando usuarios...</div>
         <div class="mt-2 md:mt-3 w-full" v-else>
-  <div class="overflow-x-auto md:overflow-visible">
-    <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
-      <thead class="bg-gray-100 text-sm hidden md:table-header-group">
-        <tr>
-          <th class="py-2 px-4">Usuario</th>
-          <th class="py-2 px-4">Nombre</th>
-          <th class="py-2 px-4">Email</th>
-          <th class="py-2 px-4">Roles</th>
-          <th class="py-2 px-4">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="usuario in usuarios" :key="usuario.id"
-          class="text-xs text-gray-800 border-b border-gray-300 block md:table-row mb-3 md:mb-0">
-          <td class="py-2 px-4 block md:table-cell" data-label="Usuario">
-            {{ usuario.username }}
-          </td>
-          <td class="py-2 px-4 block md:table-cell" data-label="Nombre">
-            {{ usuario.first_name }} {{ usuario.last_name }}
-          </td>
-          <td class="py-2 px-4 block md:table-cell" data-label="Email">
-            {{ usuario.email }}
-          </td>
-          <td class="py-2 px-4 block md:table-cell" data-label="Roles">
-            <span v-for="rolId in usuario.groups" :key="rolId"
-              class="inline-block capitalize mb-2 bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded mr-1">
-              {{ getGroupName(rolId) }}
-            </span>
-          </td>
-          <td class="py-2 px-4 block md:table-cell" data-label="Acciones">
-            <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
-              <button @click="abrirEditar(usuario)"
-                class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs">
-                <img :src="editIcon" class="w-7 h-7" alt="Editar">
-              </button>
-              <button @click="eliminarUsuario(usuario)"
-                class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs">
-                <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar">
-              </button>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</div>
+          <div class="overflow-x-auto md:overflow-visible">
+            <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
+              <thead class="bg-gray-100 text-sm hidden md:table-header-group">
+                <tr>
+                  <th class="py-2 px-4">Usuario</th>
+                  <th class="py-2 px-4">Nombre</th>
+                  <th class="py-2 px-4">Email</th>
+                  <th class="py-2 px-4">Roles</th>
+                  <th class="py-2 px-4">Acciones</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="usuario in usuarios" :key="usuario.id"
+                  class="text-xs text-gray-800 border-b border-gray-300 block md:table-row mb-3 md:mb-0">
+                  <td class="py-2 px-4 block md:table-cell" data-label="Usuario">
+                    {{ usuario.username }}
+                  </td>
+                  <td class="py-2 px-4 block md:table-cell" data-label="Nombre">
+                    {{ usuario.first_name }} {{ usuario.last_name }}
+                  </td>
+                  <td class="py-2 px-4 block md:table-cell" data-label="Email">
+                    {{ usuario.email }}
+                  </td>
+                  <td class="py-2 px-4 block md:table-cell" data-label="Roles">
+                    <span v-for="rolId in usuario.groups" :key="rolId"
+                      class="inline-block capitalize mb-2 bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded mr-1">
+                      {{ getGroupName(rolId) }}
+                    </span>
+                  </td>
+                  <td class="py-2 px-4 block md:table-cell" data-label="Acciones">
+                    <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+                      <button @click="abrirEditar(usuario)"
+                        class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs">
+                        <img :src="editIcon" class="w-7 h-7" alt="Editar">
+                      </button>
+                      <button @click="eliminarUsuario(usuario)"
+                        class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs">
+                        <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar">
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
 
         <div v-if="!loading && usuarios.length === 0" class="text-center py-8 text-gray-500">
@@ -146,7 +146,7 @@ async function cargarUsuarios(page = 1) {
   loading.value = true
   error.value = ''
   try {
-    let url = `usuarios/?page=${page}&page_size=${pageSize.value}`
+    let url = `usuarios/?page=${page}`
     if (busqueda.value) {
       url += `&search=${encodeURIComponent(busqueda.value)}`
     }
@@ -208,8 +208,12 @@ async function eliminarUsuario(usuario) {
   }
 }
 
+let debouncerTimer = null;
 function buscarUsuarios() {
-  cargarUsuarios(1)
+  if (debouncerTimer) clearTimeout(debouncerTimer)
+  debouncerTimer = setTimeout(() =>{
+    cargarUsuarios(1)
+  }, 900)
 }
 
 function showNotification(result) {
@@ -246,17 +250,17 @@ onMounted(() => {
   tbody,
   td,
   tr {
-    display:inline-block;
-    margin:5px;
+    display: inline-block;
+    margin: 5px;
   }
 
   td {
     padding: 8px 4px;
     margin-bottom: 5px;
   }
-  
 
-  th{
+
+  th {
     display: none;
     margin: 0;
   }
@@ -268,6 +272,4 @@ onMounted(() => {
     margin-bottom: 0.25rem;
   }
 }
-
-
 </style>
