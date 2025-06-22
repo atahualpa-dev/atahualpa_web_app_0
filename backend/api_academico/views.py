@@ -245,6 +245,13 @@ class PlanEstudioViewSet(viewsets.ModelViewSet):
     queryset = models.PlanEstudio.objects.all()
     serializer_class = serializers.PlanEstudioSerializer
     permission_classes = [IsAuthenticated]
+    def get_queryset(self):
+        return models.PlanEstudio.objects.filter(activo=True)
+    def destroy(self, request, *args, **kwargs):
+        plan = self.get_object()
+        plan.activo = False
+        plan.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)
     
 class DetallePlanEstudioViewSet(viewsets.ModelViewSet):
     queryset = models.DetallePlanEstudio.objects.all()

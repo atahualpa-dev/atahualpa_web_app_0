@@ -46,7 +46,10 @@ class EspecialidadSerializer(serializers.ModelSerializer):
         return attrs
 
 class DocenteSerializer(serializers.ModelSerializer):
-    #PUT Y PATCH
+    class Meta:
+        model = academico_models.Docente
+        fields = '__all__'
+    #POST, PUT Y PATCH
     usuario = serializers.PrimaryKeyRelatedField(queryset=CustomUser.objects.all(), write_only=True)
     relacion_laboral = serializers.PrimaryKeyRelatedField(queryset=academico_models.RelacionLaboral.objects.filter(
         activo=True), write_only=True
@@ -61,9 +64,6 @@ class DocenteSerializer(serializers.ModelSerializer):
     relacion_laboral_detalle = serializers.SerializerMethodField()
     funciones_detalle = serializers.SerializerMethodField()
     especialidades_detalle = serializers.SerializerMethodField()
-    class Meta:
-        model = academico_models.Docente
-        fields = '__all__'
     def validate(self, attrs):
         cedula = attrs.get('cedula')
         qs = academico_models.Docente.objects.filter(cedula=cedula, activo=True)
@@ -141,31 +141,77 @@ class CursoSerializer(serializers.ModelSerializer):
         return attrs
 
 class GradoSerializer(serializers.ModelSerializer):
-    docente = serializers.PrimaryKeyRelatedField(queryset=academico_models.Docente.objects.filter(activo=True), required=False)
-    curso = serializers.PrimaryKeyRelatedField(queryset=academico_models.Curso.objects.filter(activo=True))
-    periodo_lectivo = serializers.PrimaryKeyRelatedField(queryset=academico_models.PeriodoLectivo.objects.filter(eliminado=False))
-    jornada = serializers.PrimaryKeyRelatedField(queryset=academico_models.Jornada.objects.filter(activo=True))
-    estudiantes = serializers.PrimaryKeyRelatedField(queryset=academico_models.Estudiante.objects.filter(activo=True), many=True, required=False)
     class Meta:
         model = academico_models.Grado
         fields = '__all__'
+    #POST, PUT, PATCH
+    docente = serializers.PrimaryKeyRelatedField(queryset=academico_models.Docente.objects.filter(activo=True), required=False, write_only=True)
+    curso = serializers.PrimaryKeyRelatedField(queryset=academico_models.Curso.objects.filter(activo=True), write_only=True)
+    periodo_lectivo = serializers.PrimaryKeyRelatedField(queryset=academico_models.PeriodoLectivo.objects.filter(eliminado=False), write_only=True)
+    jornada = serializers.PrimaryKeyRelatedField(queryset=academico_models.Jornada.objects.filter(activo=True))
+    #CAMPOS DE LECTURA
+    docente_detalle = serializers.SerializerMethodField()
+    curso_detalle = serializers.SerializerMethodField()
+    periodo_lectivo_detalle = serializers.SerializerMethodField()
+    jornada_detalle = serializers.SerializerMethodField()
+    estudiantes_detalle = serializers.SerializerMethodField()
+    def get_docente_detalle(self, instance):
+        if instance.docente and instance.docente.activo:
+            return simple_serializers.DocenteSimpleSerializer(instance.docente).data
+        else:
+            return None
+    def get_curso_detalle(self, instance):
+        if instance.curso and instance.curso.activo:
+            return simple_serializers.CursoSimpleSerializer(instance.curso).data
+        else:
+            return None
+    def get_periodo_lectivo_detalle(self, instance):
+        if instance.periodo_lectivo and instance.periodo_lectivo.eliminado == False:
+            return simple_serializers.PeriodoLectivoSimpleSerializer(instance.periodo_lectivo).data
+        else:
+            return None
+    def get_jornada_detalle(self, instance):
+        if instance.jornada and instance.jornada.activo:
+            return simple_serializers.JornadaSimpleSerializer(instance.jornada).data
+        else:
+            return None
+    def get_estudiantes_detalle(self, instance):
+        detalles = academico_models.DetalleGrado.objects.filter(grado=instance, estudiante__activo=True)
+        return [{
+            'estudiante': simple_serializers.EstudianteSimpleSerializer(detalle.estudiante).data,
+            'aprobado': detalle.aprobado
+        } for detalle in detalles]
 
 class DetalleGradoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = academico_models.DetalleGrado
+        fields = '__all__'
+    #POST, PUT Y PATCH
     grado = serializers.PrimaryKeyRelatedField(
         queryset=academico_models.Grado.objects.filter(
             periodo_lectivo__eliminado=False,
             periodo_lectivo__en_curso=True,
             activo=True
         )
-    )
+    , write_only=True)
     estudiante = serializers.PrimaryKeyRelatedField(
         queryset=academico_models.Estudiante.objects.filter(
             activo = True
         )
-    )
-    class Meta:
-        model = academico_models.DetalleGrado
-        fields = '__all__'
+    , write_only=True)
+    #CAMPOS DE LECTURA
+    grado_detalle = serializers.SerializerMethodField()
+    estudiante_detalle = serializers.SerializerMethodField()
+    def get_grado_detalle(self, instance):
+        if instance.grado and instance.grado.activo:
+            return simple_serializers.GradoSimpleSerializer(instance.grado).data
+        else:
+            return None
+    def get_estudiante_detalle(self, instance):
+        if instance.estudiante and instance.estudiante.activo:
+            return simple_serializers.EstudianteSimpleSerializer(instance.estudiante).data
+        else:
+            return None
         
 class RepresentanteSerializer(serializers.ModelSerializer):
     class Meta:
@@ -181,10 +227,13 @@ class RepresentanteSerializer(serializers.ModelSerializer):
         return attrs
 
 class EstudianteSerializer(serializers.ModelSerializer):
-    representante = serializers.PrimaryKeyRelatedField(queryset=academico_models.Representante.objects.filter(activo=True))
     class Meta:
         model = academico_models.Estudiante
         fields = '__all__'
+    #POST, PUT, PATCH
+    representante = serializers.PrimaryKeyRelatedField(queryset=academico_models.Representante.objects.filter(activo=True), write_only=True)
+    #CAMPOS DE LECTURA
+    representante_detalle = serializers.SerializerMethodField()
     def validate(self, attrs):
         cedula = attrs.get('cedula')
         qs = academico_models.Estudiante.objects.filter(cedula=cedula, activo=True)
@@ -193,12 +242,20 @@ class EstudianteSerializer(serializers.ModelSerializer):
         if qs.exists():
             raise serializers.ValidationError({'error': 'El estudiante con este nro de cédula ya existe.'})
         return attrs
-
+    def get_representante_detalle(self, instance):
+        if instance.representante and instance.representante.activo:
+            return simple_serializers.RepresentanteSimpleSerializer(instance.representante).data
+        else:
+            return None
+    
 class AsignaturaSerializer(serializers.ModelSerializer):
-    especialidad = serializers.PrimaryKeyRelatedField(queryset=academico_models.Especialidad.objects.filter(activo=True))
     class Meta:
         model = academico_models.Asignatura
         fields = '__all__'
+    # POST, PUT Y PATCH
+    especialidad = serializers.PrimaryKeyRelatedField(queryset=academico_models.Especialidad.objects.filter(activo=True), write_only=True)
+    # CAMPOS DE LECTURA
+    especialidad_detalle = serializers.SerializerMethodField()
     def validate(self, attrs):
         nombre = attrs.get('nombre')
         qs = academico_models.Asignatura.objects.filter(nombre=nombre, activo=True)
@@ -207,17 +264,52 @@ class AsignaturaSerializer(serializers.ModelSerializer):
         if qs.exists():
             raise serializers.ValidationError({'error': 'La asignatura ya existe.'})
         return attrs
-    
+    def get_especialidad_detalle(self, instance):
+        if instance.especialidad and instance.especialidad.activo:
+            return simple_serializers.EspecialidadSimpleSerializer(instance.especialidad).data
+        else:
+            return None
 class PlanEstudioSerializer(serializers.ModelSerializer):
-    curso = serializers.PrimaryKeyRelatedField(queryset= academico_models.Curso.objects.filter(activo=True))
     class Meta:
         model = academico_models.PlanEstudio
         fields = '__all__'
+    #POST, PUT Y PATCH
+    curso = serializers.PrimaryKeyRelatedField(queryset= academico_models.Curso.objects.filter(activo=True), write_only=True)
+    #CAMPOS DE LECTURA
+    curso_detalle = serializers.SerializerMethodField()
+    def validate(self, attrs):
+        curso = attrs.get('curso')
+        if curso:
+            qs = academico_models.PlanEstudio.objects.filter(curso=curso, activo=True)
+            if self.instance:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.exists():
+                raise serializers.ValidationError({'error': 'Ya existe un Plan de Estudio para este curso.'})
+        return attrs
+    def get_curso_detalle(self, instance):
+        if instance.curso and instance.curso.activo:
+            return simple_serializers.CursoSimpleSerializer(instance.curso).data
+        else:
+            return None
         
 class DetallePlanEstudioSerializer(serializers.ModelSerializer):
-    plan_estudio = serializers.PrimaryKeyRelatedField(queryset=academico_models.PlanEstudio.objects.all())
-    asignatura = serializers.PrimaryKeyRelatedField(queryset=academico_models.Asignatura.objects.filter(activo=True))
     class Meta:
         model = academico_models.DetallePlanEstudio
         fields = '__all__'
+    #POST, PUT Y PATCH
+    plan_estudio = serializers.PrimaryKeyRelatedField(queryset=academico_models.PlanEstudio.objects.all(), write_only=True)
+    asignatura = serializers.PrimaryKeyRelatedField(queryset=academico_models.Asignatura.objects.filter(activo=True), write_only=True)
+    #CAMPOS DE LECTURA
+    plan_estudio_detalle = serializers.SerializerMethodField()
+    asignatura_detalle = serializers.SerializerMethodField()
+    def get_plan_estudio_detalle(self, instance):
+        if instance.plan_estudio and instance.plan_estudio.activo:
+            return simple_serializers.PlanEstudioSimpleSerializer(instance.plan_estudio).data
+        else:
+            return None
+    def get_asignatura_detalle(self, instance):
+        if instance.asignatura and instance.asignatura.activo:
+            return simple_serializers.AsignaturaSimpleSerializer(instance.asignatura).data
+        else:
+            return None
 
