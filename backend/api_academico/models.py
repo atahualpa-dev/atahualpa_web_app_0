@@ -2,7 +2,7 @@ from django.db import models
 from api_usuarios.models import CustomUser
 
 class RelacionLaboral(models.Model):
-    nombre = models.CharField(max_length=50)
+    nombre = models.CharField(max_length=60, unique=True)
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'relaciones_laborales'
@@ -10,7 +10,7 @@ class RelacionLaboral(models.Model):
         return self.nombre
     
 class Funcion (models.Model):
-    nombre = models.CharField(max_length=50)
+    nombre = models.CharField(max_length=60, unique=True)
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'funciones'
@@ -18,7 +18,7 @@ class Funcion (models.Model):
         return self.nombre
     
 class Especialidad (models.Model):
-    nombre = models.CharField(max_length=50)
+    nombre = models.CharField(max_length=60, unique=True)
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'especialidades'
@@ -26,7 +26,7 @@ class Especialidad (models.Model):
         return self.nombre
 
 class Docente(models.Model):
-    cedula = models.CharField(max_length=15)
+    cedula = models.CharField(max_length=30, unique=True)
     usuario = models.ForeignKey(CustomUser, on_delete=models.PROTECT, related_name='docentes')
     class Categoria(models.TextChoices): 
         A = 'A', 'A'
@@ -50,7 +50,7 @@ class Docente(models.Model):
     fecha_ingreso_magisterio = models.DateField()
     fecha_ingreso_ie = models.DateField()
     direccion = models.CharField(max_length=150)
-    correo_electronico = models.EmailField()
+    correo_electronico = models.EmailField(unique=True)
     telefono = models.CharField(max_length=20, blank=True, null=True)
     class Horario(models.TextChoices):
         AMBOS = 'AMBOS', 'AMBOS'
@@ -71,7 +71,7 @@ class Docente(models.Model):
         return f"{nombres} {apellidos} ({self.cedula})"
 
 class PeriodoLectivo(models.Model):
-    nombre = models.CharField(max_length=50)
+    nombre = models.CharField(max_length=60, unique=True)
     inicio = models.DateField()
     finalizacion = models.DateField()
     eliminado = models.BooleanField(default=False)
@@ -83,7 +83,7 @@ class PeriodoLectivo(models.Model):
         return self.nombre
 
 class Jornada (models.Model):
-    nombre = models.CharField(max_length=50)
+    nombre = models.CharField(max_length=60, unique=True)
     hora_inicio = models.TimeField()
     hora_finalizacion = models.TimeField()
     activo = models.BooleanField(default=True)
@@ -93,7 +93,7 @@ class Jornada (models.Model):
         return f"{self.nombre} ({self.hora_inicio}-{self.hora_finalizacion})"
 
 class Curso(models.Model):
-    nombre = models.CharField(max_length=50)
+    nombre = models.CharField(max_length=60, unique=True)
     class Subnivel(models.TextChoices):
         EGB = 'EGB', 'EGB'
         BGU = 'BGU', 'BGU'
@@ -133,13 +133,13 @@ class DetalleGrado(models.Model):
         return f"{self.estudiante} ({self.grado})"
         
 class Representante(models.Model):
-    cedula = models.CharField(max_length=15)
+    cedula = models.CharField(max_length=30, unique=True)
     primer_nombre = models.CharField(max_length=50)
     segundo_nombre = models.CharField(max_length=50, blank=True, null=True)
     apellido_paterno = models.CharField(max_length=50)
     apellido_materno = models.CharField(max_length=50, blank=True, null=True)
     direccion = models.CharField(max_length=150)
-    correo_electronico = models.EmailField()
+    correo_electronico = models.EmailField(unique=True)
     telefono = models.CharField(max_length=20, blank=True, null=True)
     activo = models.BooleanField(default=True)
     class Meta:
@@ -150,7 +150,7 @@ class Representante(models.Model):
         return f"{nombres} {apellidos} ({self.cedula})"
     
 class Estudiante(models.Model):
-    cedula = models.CharField(max_length=15)
+    cedula = models.CharField(max_length=30, unique=True)
     representante = models.ForeignKey(Representante, on_delete=models.PROTECT)
     primer_nombre = models.CharField(max_length=50)
     segundo_nombre = models.CharField(max_length=50, blank=True, null=True)
@@ -170,7 +170,7 @@ class Estudiante(models.Model):
     
 class Asignatura(models.Model):
     especialidad = models.ForeignKey(Especialidad, on_delete=models.PROTECT)
-    nombre = models.CharField(max_length=50)
+    nombre = models.CharField(max_length=60, unique=True)
     es_optativa = models.BooleanField(default=False)
     es_acompanamiento = models.BooleanField(default=False)
     class Tipo(models.TextChoices):

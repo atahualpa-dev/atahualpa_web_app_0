@@ -16,6 +16,7 @@ class RelacionLaboralViewSet(viewsets.ModelViewSet):
         return models.RelacionLaboral.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs): #SOFT-DELETE
         relacion_laboral = self.get_object()
+        relacion_laboral.nombre = f'{relacion_laboral.id}_{relacion_laboral.nombre}_deleted'
         relacion_laboral.activo = False
         relacion_laboral.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -35,6 +36,7 @@ class FuncionViewSet(viewsets.ModelViewSet):
         return models.Funcion.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
         funcion = self.get_object()
+        funcion.nombre = f'{funcion.id}_{funcion.nombre}_deleted'
         funcion.activo = False
         funcion.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -54,6 +56,7 @@ class EspecialidadViewSet(viewsets.ModelViewSet):
         return models.Especialidad.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
         especialidad = self.get_object()
+        especialidad.nombre = f'{especialidad.id}_{especialidad.nombre}_deleted'
         especialidad.activo = False
         especialidad.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -73,6 +76,8 @@ class DocenteViewSet(viewsets.ModelViewSet):
         return models.Docente.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
         docente = self.get_object()
+        docente.cedula = f'{docente.id}_{docente.cedula}_deleted'
+        docente.correo_electronico = f'{docente.id}_{docente.correo_electronico}_deleted'
         docente.activo = False
         docente.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -92,7 +97,9 @@ class PeriodoLectivoViewSet(viewsets.ModelViewSet):
         return models.PeriodoLectivo.objects.filter(eliminado=False)
     def destroy(self, request, *args, **kwargs):
         periodo_lectivo = self.get_object()
+        periodo_lectivo.nombre = f'{periodo_lectivo.id}_{periodo_lectivo.nombre}_deleted'
         periodo_lectivo.eliminado = True
+        periodo_lectivo.en_curso = False
         periodo_lectivo.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
     @action(detail=False, methods=['POST'])
@@ -131,6 +138,7 @@ class JornadaViewSet(viewsets.ModelViewSet):
         return models.Jornada.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
         jornada = self.get_object()
+        jornada.nombre = f'{jornada.id}_{jornada.nombre}_deleted'
         jornada.activo = False
         jornada.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -192,6 +200,8 @@ class RepresentanteViewSet(viewsets.ModelViewSet):
         return models.Representante.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
         representante = self.get_object()
+        representante.cedula = f'{representante.id}_{representante.cedula}_deleted'
+        representante.correo_electronico = f'{representante.id}_{representante.correo_electronico}_deleted'
         representante.activo = False
         representante.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -211,6 +221,8 @@ class EstudianteViewSet(viewsets.ModelViewSet):
         return models.Estudiante.objects.filter(activo=True)
     def destroy (self, request, *args, **kwargs):
         estudiante = self.get_object()
+        estudiante.cedula = f'{estudiante.id}_{estudiante.cedula}_deleted'
+        estudiante.correo_electronico = f'{estudiante.id}_{estudiante.correo_electronico}_deleted'
         estudiante.activo = False
         estudiante.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -230,6 +242,7 @@ class AsignaturaViewSet(viewsets.ModelViewSet):
         return models.Asignatura.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
         asignatura = self.get_object()
+        asignatura.nombre = f"{asignatura.id}_{asignatura.nombre}_deleted"
         asignatura.activo = False
         asignatura.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
