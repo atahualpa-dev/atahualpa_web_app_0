@@ -50,7 +50,7 @@ class DocenteSerializer(serializers.ModelSerializer):
         model = academico_models.Docente
         fields = '__all__'
     #POST, PUT Y PATCH
-    usuario = serializers.PrimaryKeyRelatedField(queryset=CustomUser.objects.all(), write_only=True)
+    usuario = serializers.PrimaryKeyRelatedField(queryset=CustomUser.objects.filter(is_active=True), write_only=True)
     relacion_laboral = serializers.PrimaryKeyRelatedField(queryset=academico_models.RelacionLaboral.objects.filter(
         activo=True), write_only=True
     )

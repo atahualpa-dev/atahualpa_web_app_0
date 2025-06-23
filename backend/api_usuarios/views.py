@@ -16,26 +16,18 @@ from rest_framework import viewsets
 from . models import CustomUser
 from rest_framework import filters
 
-""""@api_view(['POST'])
-def login(request):
-    user = get_object_or_404(User, username=request.data['username'])
-    if not user.check_password(request.data['password']):
-        return Response({'error':'Credenciales incorrectas'}, status=status.HTTP_400_BAD_REQUEST)
-    token, created = Token.objects.get_or_create(user=user)
-    serializer = serializers.UserSerializer(instance=user)
-    return Response({'token':token.key, 
-                        'user':serializer.data}, 
-                        status=status.HTTP_200_OK)"""
-                        
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
     
 class UserViewSet(viewsets.ModelViewSet):
-    queryset = CustomUser.objects.all().order_by('username')
+    queryset = CustomUser.objects.all()
     serializer_class = serializers.UserSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter]
     search_fields = ['username', 'first_name', 'last_name', 'email']
+    
+    def get_queryset(self):
+        return CustomUser.objects.filter(borrado=False)
 
     def update(self, request, *args, **kwargs):
         if int(kwargs['pk']) == request.user.id:
@@ -50,7 +42,13 @@ class UserViewSet(viewsets.ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         if int(kwargs['pk']) == request.user.id:
             return Response({'detail': 'No puedes eliminar tu propio usuario.'}, status=status.HTTP_403_FORBIDDEN)
-        return super().destroy(request, *args, **kwargs)
+        user = self.get_object()
+        user.username = f'{user.id}_{user.username}_deleted'
+        user.email = f'{user.id}_{user.email}_deleted'
+        user.borrado = True
+        user.is_active = False
+        user.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=False, methods=['POST'])
     def existe(self, request):
