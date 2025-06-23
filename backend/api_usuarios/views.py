@@ -51,11 +51,27 @@ class UserViewSet(viewsets.ModelViewSet):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(detail=False, methods=['POST'])
-    def existe(self, request):
+    def exists_username(self, request):
         username = request.data.get('username')
+        user_id = request.data.get('user_id')
         if not username:
             return Response({'error': 'El nombre de usuario es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
-        exists = CustomUser.objects.filter(username=username).exists()
+        qs = CustomUser.objects.filter(username=username, borrado=False)
+        if user_id:
+            qs = qs.exclude(id=user_id)
+        exists = qs.exists()
+        return Response({'exists': exists}, status=status.HTTP_200_OK)
+    
+    @action(detail=False, methods=['POST'])
+    def exists_email(self, request):
+        email = request.data.get('email')
+        user_id = request.data.get('user_id')
+        if not email:
+            return Response({'error': 'El email es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
+        qs = CustomUser.objects.filter(email=email, borrado=False)
+        if user_id:
+            qs = qs.exclude(id=user_id)
+        exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
 
 @api_view(['GET'])

@@ -7,7 +7,7 @@
         <form class="space-y-4 p-6" @submit.prevent="saveData" @keydown.enter.prevent>
             <div>
                 <label class="block text-sm font-medium">Usuario</label>
-                <input v-model="dataForm.username" :readonly="props.mode === 'update'" class="base-input w-full" maxlength="150" required />
+                <input v-model="dataForm.username"  class="base-input w-full" maxlength="150" required />
                 <span v-if="userExists" class="text-red-500 text-xs">El usuario ya existe</span>
             </div>
             <div v-if="props.mode === 'create'">
@@ -29,6 +29,7 @@
             <div>
                 <label class="block text-sm font-medium">Email</label>
                 <input v-model="dataForm.email" class="base-input w-full" maxlength="254" required />
+                <span v-if="emailExists" class="text-red-500 text-xs">El email ya existe</span>
             </div>
             <div>
                 <label class="block text-sm font-medium">Roles</label>
@@ -90,6 +91,7 @@ const dataForm = ref({
 const selectedGroup = ref(null);
 const selectedGroups = ref([]);
 const userExists = ref(false);
+const emailExists = ref(false);
 
 // Modal de confirmación para quitar rol
 const showConfirmRemove = ref(false)
@@ -189,14 +191,26 @@ async function saveData (){
 
 watch (() => dataForm.value.username, 
     (newValue) =>{
-    if (!newValue || props.mode === 'update') {
+    if (!newValue.trim()) {
         userExists.value = false;
         return;
     }
     setTimeout( async () =>{
-        const result = await userService.existsUser(newValue);
+        const result = await userService.existsUsername(newValue, props.usuario?.id);
         userExists.value = result;
-    }, 500);
+    }, 900);
+});
+
+watch(()=> dataForm.value.email ,
+    (newValue) => {
+    if (!newValue.trim()) {
+        emailExists.value = false;
+        return;
+    }
+    setTimeout( async () =>{
+        const result = await userService.existsUserEmail(newValue, props.usuario?.id);
+        emailExists.value = result;
+    }, 900);
 });
 
 const isSaveButtonDisabled = computed(() => {

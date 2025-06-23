@@ -14,10 +14,10 @@ const createUser = async (userData) => {
   return result;
 };
 
-const existsUser = async (username) => {
+const existsUsername = async (username, user_id=null) => {
   let result = false;
   try {
-    const response = await api.post("usuarios/existe/", { username });
+    const response = await api.post("usuarios/exists_username/", { username, user_id });
     if (response.status === 200) {
       result = response.data.exists;
     } else {
@@ -28,6 +28,21 @@ const existsUser = async (username) => {
   }
   return result;
 };
+
+const existsUserEmail = async (email, user_id=null) =>{
+  let result = false;
+  try{
+    const response = await api.post("usuarios/exists_email/", { email, user_id }); 
+    if (response.status === 200) {
+      result = response.data.exists;
+    } else {
+      throw new Error("Fallo al verificar la existencia del usuario");
+    }
+  }catch(error){
+    console.error("Error al verificar la existencia del usuario:", error)
+  }
+  return result;
+}
 
 const updateUser = async (id, userData) => {
   let result = false;
@@ -45,8 +60,9 @@ const updateUser = async (id, userData) => {
 
 const userService = {
   createUser,
-  existsUser,
+  existsUsername,
   updateUser,
+  existsUserEmail
 };
 
 export default userService;
