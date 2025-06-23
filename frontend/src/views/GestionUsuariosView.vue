@@ -28,7 +28,7 @@
           Usuarios y roles</h2>
         <div class="w-full mt-5 flex flex-wrap justify-center gap-3 lg:gap-5">
           <input class="md:w-2/5 base-input  border-2 border-gray-400" maxlength="150" type="text"
-            placeholder="Buscar usuarios..." v-model="busqueda" @input="buscarUsuarios" />
+            placeholder="Buscar (eg: nombre usuario, email)" v-model="busqueda" @input="buscarUsuarios" />
           <button class="base-button text-sm px-3 hover:scale-100" @click="nuevoUsuario">+ Nuevo usuario</button>
         </div>
 

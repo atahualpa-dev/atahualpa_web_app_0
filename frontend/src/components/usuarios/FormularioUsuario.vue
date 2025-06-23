@@ -2,7 +2,7 @@
     <div class="bg-white border border-gray-200 rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
         <div class="sticky top-0 bg-white z-10 border-b border-gray-200 px-6 py-4 flex justify-between items-center">
             <h3 class="text-lg font-semibold">{{ props.mode === 'update' ? 'Editar Usuario' : 'Nuevo Usuario' }}</h3>
-            <button @click="closeForm" class="text-gray-500 hover:text-gray-700">&times;</button>
+            <button @click="closeForm" class="text-gray-500 text-2xl hover:text-gray-700">&times;</button>
         </div>
         <form class="space-y-4 p-6" @submit.prevent="saveData" @keydown.enter.prevent>
             <div>
@@ -33,7 +33,7 @@
             </div>
             <div>
                 <label class="block text-sm font-medium">Roles</label>
-                <div class="flex gap-2">
+                <div class="flex flex-wrap gap-2">
                     <select v-model="selectedGroup" class="base-input flex-1">
                         <option :value="null" disabled>Selecciona un rol</option>
                         <option v-for="group in groups" :key="group.id" :value="group">{{ group.name }}</option>
@@ -43,7 +43,7 @@
                 <div class="flex flex-wrap gap-2 mt-2">
                     <span v-for="group in selectedGroups" :key="group.id" class="bg-blue-100 text-blue-800 px-2 py-1 rounded flex items-center">
                         {{ group.name }}
-                        <button type="button" class="ml-1 text-red-500" @click="removeGroup(group.id)">&times;</button>
+                        <button type="button" class="ml-1 text-xl  text-red-500" @click="removeGroup(group.id)">&times;</button>
                     </span>
                 </div>
             </div>
@@ -52,8 +52,8 @@
                 <label for="activo" class="text-sm">Activo</label>
             </div>
             <div class="flex justify-end gap-2 pt-4">
-                <button type="button" class="base-button bg-gray-300 text-gray-700" @click="closeForm">Cancelar</button>
-                <button type="submit" class="base-button bg-blue-600 text-white" :disabled="isSaveButtonDisabled">
+                <button type="button" class="base-button py-1 px-3 bg-red-500 text-white hover:bg-red-600" @click="closeForm">Cancelar</button>
+                <button type="submit" class="base-button py-1 px-3 bg-blue-600 text-white" :disabled="isSaveButtonDisabled">
                     {{ props.mode === 'update' ? 'Guardar Cambios' : 'Crear Usuario' }}
                 </button>
             </div>
