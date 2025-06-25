@@ -21,7 +21,7 @@
       <SideBarView />
     </div>
 
-    <div id="content" class="md:fixed inset-0 md:ml-[35%] lg:ml-[20%] p-4 overflow-y-auto">
+    <div id="content" class="md:fixed inset-0 md:ml-[25%] lg:ml-[20%] p-4 overflow-y-auto">
       <section class="base-flex-col items-center md:mt-2 xl:mt-3 px-5 text-sm">
         <h2
           class="base-h2 text-lg md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
