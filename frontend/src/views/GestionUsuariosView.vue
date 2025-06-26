@@ -37,7 +37,7 @@
         <div class="mt-2 md:mt-3 w-full" v-else>
           <div class="overflow-x-auto md:overflow-visible">
             <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
-              <thead class="bg-gray-100 text-sm hidden md:table-header-group">
+              <thead class="bg-gray-100 text-sm hidden lg:table-header-group">
                 <tr>
                   <th class="py-2 px-4">Usuario</th>
                   <th class="py-2 px-4">Nombre</th>
@@ -48,21 +48,23 @@
               </thead>
               <tbody>
                 <tr v-for="usuario in usuarios" :key="usuario.id"
-                  class="text-xs text-gray-800 border-b border-gray-300 block md:table-row mb-3 md:mb-0">
+                  class="text-xs text-gray-800 border-b border-gray-300 block md:table-row mb-3 md:mb-0 align-top">
                   <td class="py-2 px-4 block md:table-cell" data-label="Usuario">
-                    {{ usuario.username }}
+                    {{ usuario.username? usuario.username : 'Sin username' }}
                   </td>
                   <td class="py-2 px-4 block md:table-cell" data-label="Nombre">
-                    {{ usuario.first_name }} {{ usuario.last_name }}
+                    {{ usuario.first_name? usuario.first_name : 'Sin nombre,' }} 
+                    {{ usuario.last_name ? usuario.last_name : 'Sin apellido' }}
                   </td>
                   <td class="py-2 px-4 block md:table-cell" data-label="Email">
-                    {{ usuario.email }}
+                    {{ usuario.email ? usuario.email : 'Sin email' }}
                   </td>
                   <td class="py-2 px-4 block md:table-cell" data-label="Roles">
-                    <span v-for="rolId in usuario.groups" :key="rolId"
+                    <span v-for="rolId in usuario.groups" :key="rolId" 
                       class="inline-block capitalize mb-2 bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded mr-1">
                       {{ getGroupName(rolId) }}
                     </span>
+                    
                   </td>
                   <td class="py-2 px-4 block md:table-cell" data-label="Acciones">
                     <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">

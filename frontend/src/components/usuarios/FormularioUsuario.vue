@@ -6,20 +6,20 @@
         </div>
         <form class="space-y-4 p-6" @submit.prevent="saveData" @keydown.enter.prevent>
             <div>
-                <label class="block text-sm font-medium">Usuario</label>
+                <label class="block text-sm font-medium obligatorio">Usuario</label>
                 <input v-model="dataForm.username"  class="base-input w-full" maxlength="150" required />
                 <span v-if="userExists" class="text-red-500 text-xs">El usuario ya existe</span>
             </div>
             <div v-if="props.mode === 'create'">
-                <label class="block text-sm font-medium">Contraseña</label>
+                <label class="block text-sm font-medium obligatorio">Contraseña</label>
                 <input v-model="dataForm.password" type="password" class="base-input w-full" maxlength="128" required />
             </div>
             <div v-else>
-                <label class="block text-sm font-medium">Contraseña (dejar vacío para no cambiar)</label>
+                <label class="block text-sm font-medium obligatorio">Contraseña (dejar vacío para no cambiar)</label>
                 <input v-model="dataForm.password" type="password" class="base-input w-full" maxlength="128" />
             </div>
             <div>
-                <label class="block text-sm font-medium">Nombres</label>
+                <label class="block text-sm font-medium obligatorio">Nombres</label>
                 <input v-model="dataForm.first_name" class="base-input w-full" maxlength="150" required />
             </div>
             <div>
@@ -27,7 +27,7 @@
                 <input v-model="dataForm.last_name" class="base-input w-full" maxlength="150" />
             </div>
             <div>
-                <label class="block text-sm font-medium">Email</label>
+                <label class="block text-sm font-medium obligatorio">Email</label>
                 <input v-model="dataForm.email" class="base-input w-full" maxlength="254" required />
                 <span v-if="emailExists" class="text-red-500 text-xs">El email ya existe</span>
             </div>
