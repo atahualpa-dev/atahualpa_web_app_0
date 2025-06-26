@@ -297,7 +297,7 @@ class DetallePlanEstudioSerializer(serializers.ModelSerializer):
         model = academico_models.DetallePlanEstudio
         fields = '__all__'
     #POST, PUT Y PATCH
-    plan_estudio = serializers.PrimaryKeyRelatedField(queryset=academico_models.PlanEstudio.objects.all(), write_only=True)
+    plan_estudio = serializers.PrimaryKeyRelatedField(queryset=academico_models.PlanEstudio.objects.filter(activo=True), write_only=True)
     asignatura = serializers.PrimaryKeyRelatedField(queryset=academico_models.Asignatura.objects.filter(activo=True), write_only=True)
     #CAMPOS DE LECTURA
     plan_estudio_detalle = serializers.SerializerMethodField()

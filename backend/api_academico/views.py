@@ -271,4 +271,4 @@ class DetallePlanEstudioViewSet(viewsets.ModelViewSet):
     serializer_class = serializers.DetallePlanEstudioSerializer
     permission_classes = [IsAuthenticated]
     def get_queryset(self):
-        return models.DetallePlanEstudio.objects.filter(asignatura__activo=True)
+        return models.DetallePlanEstudio.objects.filter(asignatura__activo=True, plan_estudio__activo=True)
