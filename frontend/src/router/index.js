@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import DashboardView from "../views/DashboardView.vue";
 import LoginView from "../views/LoginView.vue";
 import GestionUsuariosView from "../views/GestionUsuariosView.vue";
+import RegistrosView from "../views/RegistrosView.vue"
 import api from '../axios.js'
 
 const routes = [
@@ -9,6 +10,7 @@ const routes = [
     { path: '/login', name: 'login', component: LoginView },
     { path: '/dashboard', name: 'dashboard', component: DashboardView, meta: { requiresAuth: true } },
     { path: '/gestion-usuarios', name: 'gestion', component: GestionUsuariosView, meta: { requiresAuth: true }},
+    { path: '/registros-academicos', name:'registros', component: RegistrosView, meta: { requiresAuth: true }},
 ]
 
 const router = createRouter({
