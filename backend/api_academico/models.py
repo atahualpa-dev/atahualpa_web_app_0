@@ -27,7 +27,7 @@ class Especialidad (models.Model):
 
 class Docente(models.Model):
     cedula = models.CharField(max_length=30, unique=True)
-    usuario = models.ForeignKey(CustomUser, on_delete=models.PROTECT, related_name='docentes')
+    usuario = models.ForeignKey(CustomUser, on_delete=models.PROTECT, related_name='docentes', null=True, blank=True)
     class Categoria(models.TextChoices): 
         A = 'A', 'A'
         B = 'B', 'B'
