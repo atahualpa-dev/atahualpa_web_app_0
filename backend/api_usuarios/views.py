@@ -92,3 +92,14 @@ class LogoutView(APIView):
             return Response({"detail": "Logout exitoso"}, status=status.HTTP_205_RESET_CONTENT)
         except Exception as e:
             return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        
+class ConfirmPasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+    def post(self, request):
+        password = request.data.get('password')
+        if not password:
+            return Response({'error': 'La contraseña es requerida.', 'success': False}, status=status.HTTP_400_BAD_REQUEST)
+        user = request.user
+        if user.check_password(password):
+            return Response({'success': True}, status=status.HTTP_200_OK)
+        return Response({'error': 'La contraseña es incorrecta.', 'success': False}, status=status.HTTP_400_BAD_REQUEST)
