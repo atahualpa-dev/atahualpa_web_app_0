@@ -120,6 +120,9 @@ class PeriodoLectivoViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     def get_queryset(self):
         return models.PeriodoLectivo.objects.filter(eliminado=False)
+    def perform_create(self, serializer):
+        models.PeriodoLectivo.objects.filter(eliminado=False).update(en_curso=False)
+        serializer.save(en_curso=True)
     def destroy(self, request, *args, **kwargs):
         periodo_lectivo = self.get_object()
         periodo_lectivo.nombre = f'{periodo_lectivo.id}_{periodo_lectivo.nombre}_deleted'

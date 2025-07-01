@@ -7,7 +7,8 @@
         <form class="space-y-4 p-6" @submit.prevent="showConfirmationView" @keydown.enter.prevent>
             <div>
                 <label class="block text-sm font-medium obligatorio">Nombre</label>
-                <input  class="base-input w-full" v-model="dataForm.name" maxlength="150" required />
+                <input  class="base-input w-full" v-model="dataForm.nombre" maxlength="60" required />
+                <span v-if="nombreExists" class="text-red-500 text-xs" >Este nombre ya existe</span>
             </div>
             <div>
                 <label class="block text-sm font-medium obligatorio">Fecha de inicio</label>
@@ -32,20 +33,21 @@
             </VentanaConfirmacion>
         </div>
         <div v-if="visibleConfirmPassword" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <VerificadorContrasena>
-
+            <VerificadorContrasena
+            @authenticationResult="handleConfirmPasswordResponse">
             </VerificadorContrasena>
         </div>
     </div>
     
 </template>
 <script setup>
-import {ref, computed} from 'vue'
+import {ref, watch, computed} from 'vue'
 import periodoLectivoService from '../../services/periodoLectivoService';
 import VentanaConfirmacion from '../VentanaConfirmacion.vue';
 import VerificadorContrasena from '../VerificadorContrasena.vue';
 const visibleConfirmationView = ref(false);
 const visibleConfirmPassword = ref(false);
+const nombreExists = ref(false);
 
 const confirmationMessage = ref('');
 
@@ -74,18 +76,31 @@ const dataForm = ref({
 
 const clearForm = () => {
     dataForm.value = {
-        name: '',
+        nombre: '',
         inicio: '',
         finalizacion: '',
         eliminado: false,
         en_curso: true
     };
     confirmationMessage.value = '';
-    props.mode = 'create';
 }
 
+watch(() => dataForm.value.nombre,
+    (newValue) =>{
+        if(!newValue.trim()){
+            nombreExists.value = false;
+            return
+        }
+        setTimeout(async () => {
+            const result = await periodoLectivoService.existsPeriodoLectivo(newValue);
+            nombreExists.value = result;
+        },900)
+    }
+);
+
 const isSaveButtonDisabled = computed(() =>{
-    return !dataForm.value.name || !dataForm.value.inicio || !dataForm.value.finalizacion
+    if (nombreExists.value) return true;
+    return !dataForm.value.nombre || !dataForm.value.inicio || !dataForm.value.finalizacion
 });
 
 const showConfirmationView = () =>{
@@ -108,6 +123,24 @@ const handleConfirmationResponse = (response) => {
 
 const openConfirmPasswordDialog = () => {
     visibleConfirmPassword.value = true
+}
+
+const handleConfirmPasswordResponse = (response) => {
+    visibleConfirmPassword.value = false;
+    if (response === false) return;
+    saveData();
+}
+
+const saveData = async () =>{
+    switch (props.mode){
+        case 'create':
+            const result = await periodoLectivoService.createPeriodoLectivo(dataForm.value);
+            break;
+        case 'update':
+            //Implementar 
+            break;
+    }
+    closeForm();
 }
 
 </script>

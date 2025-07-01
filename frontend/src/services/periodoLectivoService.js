@@ -14,8 +14,24 @@ const createPeriodoLectivo = async (periodoLectivoData) => {
     return result;
 };
 
+const existsPeriodoLectivo = async (name) =>{
+    let result = false;
+    try{
+        const response = await api.post("academico/periodos_lectivos/exists/", { nombre:name });
+        if (response.status !== 200){
+            throw new Error("Fallo al verificar la existencia del periodo lectivo");
+        }else{
+            result = response.data.exists;
+        }
+    }catch(error){
+        console.error("Error al verificar la existencia del periodo lectivo:", error)
+    }
+    return result;
+};
+
 const periodoLectivoService = {
-    createPeriodoLectivo
+    createPeriodoLectivo,
+    existsPeriodoLectivo
 };
 
 export default periodoLectivoService;

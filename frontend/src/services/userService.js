@@ -58,26 +58,11 @@ const updateUser = async (id, userData) => {
   return result;
 };
 
-const confirmPassword = async (password) => {
-  let result = false;
-  try{
-    const response = await api.post('usuarios/auth/password-confirmation/', { password });
-    if (response.status !== 200) {
-      throw new Error("Fallo al verificar la contraseña del usuario");
-    }
-    result = response.data.success;
-  } catch(error){
-    console.error("Error al verificar la contraseña del usuario:", error)
-  }
-  return result;
-};
-
 const userService = {
   createUser,
   existsUsername,
   updateUser,
   existsUserEmail,
-  confirmPassword
 };
 
 export default userService;
