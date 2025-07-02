@@ -15,7 +15,7 @@
                 <input  class="base-input w-full" v-model="dataForm.inicio" type="date" required />
             </div>
             <div>
-                <label class="block text-sm font-medium obligatorio">Fecha de inicio</label>
+                <label class="block text-sm font-medium obligatorio">Fecha de finalización</label>
                 <input  class="base-input w-full" v-model="dataForm.finalizacion" type="date" required />
             </div>
             <div class="flex justify-end gap-2 pt-4">

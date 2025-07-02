@@ -29,9 +29,36 @@ const existsPeriodoLectivo = async (name) =>{
     return result;
 };
 
+const getPeriodosLectivos = async (page = 1, search=null, pageSize=20) =>{
+    let results = null;
+    try{
+        let url = `academico/periodos_lectivos/?page=${page}`;
+        if (search){
+            url += `&search=${encodeURIComponent(search)}`;
+        }
+        const response = await api.get(url);
+        if (response.status !== 200){
+            throw new Error("Fallo al obtener periodos lectivos");
+        }
+        const periodosLectivos = Array.isArray(response.data.results) ? response.data.results.filter(pl => pl) : [];
+        const count = response.data.count || 0;
+        const totalPages = Math.max(1, Math.ceil(count / pageSize));
+        results = {
+            periodosLectivos,
+            count,
+            totalPages
+        }
+    }catch(error){
+        console.error("Error al obtener periodos lectivos:", error)
+    }
+    return results || {periodosLectivos:[], count:0, totalPages:1};
+};
+
+
 const periodoLectivoService = {
     createPeriodoLectivo,
-    existsPeriodoLectivo
+    existsPeriodoLectivo,
+    getPeriodosLectivos
 };
 
 export default periodoLectivoService;

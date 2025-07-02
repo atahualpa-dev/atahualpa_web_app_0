@@ -118,6 +118,8 @@ class PeriodoLectivoViewSet(viewsets.ModelViewSet):
     queryset = models.PeriodoLectivo.objects.all()
     serializer_class = serializers.PeriodoLectivoSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['nombre', 'inicio', 'finalizacion']
     def get_queryset(self):
         return models.PeriodoLectivo.objects.filter(eliminado=False)
     def perform_create(self, serializer):
