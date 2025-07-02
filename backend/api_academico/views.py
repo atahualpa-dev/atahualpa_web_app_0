@@ -135,9 +135,13 @@ class PeriodoLectivoViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['POST'])
     def exists(self, request):
         nombre = request.data.get('nombre')
+        periodo_lectivo_id = request.data.get('periodo_lectivo_id')
         if not nombre:
             return Response({'error': 'El nombre es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
-        exists = models.PeriodoLectivo.objects.filter(nombre=nombre, eliminado=False).exists()
+        qs = models.PeriodoLectivo.objects.filter(nombre=nombre, eliminado=False)
+        if periodo_lectivo_id:
+            qs = qs.exclude(pk=periodo_lectivo_id)
+        exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     @action(detail=False, methods=['POST'])
     def set_current_periodo(self, request):

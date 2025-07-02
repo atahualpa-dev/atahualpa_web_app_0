@@ -9,6 +9,7 @@
             <FormularioPeriodoLectivo 
                 :mode="mode" 
                 :visibleForm="visibleForm"
+                :periodoLectivoData="periodoLectivoData"
                 @closeForm="visibleForm = false"
                 >
             </FormularioPeriodoLectivo>
@@ -24,7 +25,7 @@
                 type="text"
                 placeholder="Buscar periodos (eg: año, nombre)" />
                 <button class="base-button py-2 text-sm px-3 hover:scale-100" 
-                    @click="abrirFormularioNuevoUsuario">
+                    @click="abrirFormularioNuevo">
                     + Nuevo periodo
                 </button>
             </section>
@@ -54,7 +55,7 @@
                             </td>
                             <td class="py-2 px-4 block md:table-cell" data-label="Acciones">
                                 <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
-                                <button 
+                                <button @click="abrirFormularioEditar(periodoLectivo)"
                                 class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs">
                                     <img :src="editIcon" class="w-7 h-7" alt="Editar">
                                 </button>
@@ -92,6 +93,7 @@ const periodosLectivos = ref([]);
 const totalPages  = ref(0);
 const pageSize = ref(20);
 const currentPage = ref(1);
+const periodoLectivoData = ref ({});
 
 onMounted(async () =>{
     const getPeriodosoLectivosResult = await periodoLectivoService.getPeriodosLectivos()
@@ -99,10 +101,17 @@ onMounted(async () =>{
 
 });
 
-const abrirFormularioNuevoUsuario = () => {
+const abrirFormularioNuevo = () => {
     visibleForm.value = true;
     mode.value = 'create';
 }
+
+const abrirFormularioEditar = (periodoLectivo) => {
+    visibleForm.value = true;
+    mode.value = 'update';
+    periodoLectivoData.value = periodoLectivo;
+}
+
 </script>
 
 <style scoped>

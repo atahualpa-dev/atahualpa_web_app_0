@@ -41,7 +41,7 @@
     
 </template>
 <script setup>
-import {ref, watch, computed} from 'vue'
+import {ref, watch, computed, onMounted} from 'vue'
 import periodoLectivoService from '../../services/periodoLectivoService';
 import VentanaConfirmacion from '../VentanaConfirmacion.vue';
 import VerificadorContrasena from '../VerificadorContrasena.vue';
@@ -57,7 +57,12 @@ const props = defineProps({
         default: 'create',
         required: true
     },
-    visibleForm: Boolean
+    visibleForm: Boolean,
+    periodoLectivoData: {
+        type:Object,
+        default: null,
+        required:false
+    }
 });
 
 const emit = defineEmits(['closeForm']);
@@ -71,8 +76,18 @@ const dataForm = ref({
     inicio: '',
     finalizacion: '',
     eliminado: false,
-    en_curso: true
+    en_curso: false
 });
+
+onMounted( () =>{
+    if(props.periodoLectivoData && props.mode === 'update') {
+        dataForm.value.nombre = props.periodoLectivoData.nombre;
+        dataForm.value.inicio = props.periodoLectivoData.inicio;
+        dataForm.value.finalizacion = props.periodoLectivoData.finalizacion;
+        dataForm.value.eliminado = props.periodoLectivoData.eliminado;
+        dataForm.value.en_curso = props.periodoLectivoData.en_curso;
+    }
+})
 
 const clearForm = () => {
     dataForm.value = {
@@ -92,7 +107,7 @@ watch(() => dataForm.value.nombre,
             return
         }
         setTimeout(async () => {
-            const result = await periodoLectivoService.existsPeriodoLectivo(newValue);
+            const result = await periodoLectivoService.existsPeriodoLectivo(newValue, props.periodoLectivoData?.id);
             nombreExists.value = result;
         },900)
     }
@@ -132,12 +147,13 @@ const handleConfirmPasswordResponse = (response) => {
 }
 
 const saveData = async () =>{
+    let result;
     switch (props.mode){
         case 'create':
-            const result = await periodoLectivoService.createPeriodoLectivo(dataForm.value);
+            result = await periodoLectivoService.createPeriodoLectivo(dataForm.value);
             break;
         case 'update':
-            //Implementar 
+            result = await periodoLectivoService.updatePeriodoLectivo(props.periodoLectivoData.id, dataForm.value);
             break;
     }
     closeForm();
