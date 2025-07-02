@@ -7,11 +7,14 @@ from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.decorators import permission_classes
 from rest_framework import viewsets
+from rest_framework import filters
 
 class RelacionLaboralViewSet(viewsets.ModelViewSet):
     queryset = models.RelacionLaboral.objects.all()
     serializer_class = serializers.RelacionLaboralSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['nombre']
     def get_queryset(self):
         return models.RelacionLaboral.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs): #SOFT-DELETE
@@ -23,15 +26,21 @@ class RelacionLaboralViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['POST']) #endpoint personalizado
     def exists(self, request):
         nombre = request.data.get('nombre')
+        relacion_laboral_id = request.data.get('relacion_laboral_id')
         if not nombre:
             return Response({'error': 'El nombre es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
-        exists = models.RelacionLaboral.objects.filter(nombre=nombre, activo=True).exists()
+        qs = models.RelacionLaboral.objects.filter(nombre=nombre, activo=True)
+        if relacion_laboral_id:
+            qs = qs.exclude(id=relacion_laboral_id)
+        exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
 
 class FuncionViewSet(viewsets.ModelViewSet):
     queryset = models.Funcion.objects.all()
     serializer_class = serializers.FuncionSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['nombre']
     def get_queryset(self):
         return models.Funcion.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
@@ -43,15 +52,21 @@ class FuncionViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['POST'])
     def exists(self, request):
         nombre = request.data.get('nombre')
+        funcion_id = request.data.get('funcion_id')
         if not nombre:
             return Response({'error': 'El nombre es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
-        exists = models.Funcion.objects.filter(nombre=nombre, activo=True).exists()
+        qs = models.Funcion.objects.filter(nombre=nombre, activo=True)
+        if funcion_id:
+            qs = qs.exclude(id=funcion_id)
+        exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     
 class EspecialidadViewSet(viewsets.ModelViewSet):
     queryset = models.Especialidad.objects.all()
     serializer_class = serializers.EspecialidadSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['nombre']
     def get_queryset(self):
         return models.Especialidad.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
@@ -63,15 +78,21 @@ class EspecialidadViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['POST'])
     def exists(self, request):
         nombre = request.data.get('nombre')
+        especialidad_id = request.data.get('especialidad_id')
         if not nombre:
             return Response({'error': 'El nombre es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
-        exists = models.Especialidad.objects.filter(nombre=nombre, activo=True).exists()
+        qs = models.Especialidad.objects.filter(nombre=nombre, activo=True)
+        if especialidad_id:
+            qs = qs.exclude(id=especialidad_id)
+        exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     
 class DocenteViewSet(viewsets.ModelViewSet):
     queryset = models.Docente.objects.all()
     serializer_class = serializers.DocenteSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['cedula', 'correo_electronico', 'primer_nombre', 'segundo_nombre', 'apellido_paterno', 'apellido_materno']
     def get_queryset(self):
         return models.Docente.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
@@ -84,9 +105,13 @@ class DocenteViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['POST'])
     def exists(self, request):
         cedula = request.data.get('cedula')
+        docente_id = request.data.get('docente_id')
         if not cedula:
             return Response({'error': 'La cedula es requerida.'}, status=status.HTTP_400_BAD_REQUEST)
-        exists = models.Docente.objects.filter(cedula=cedula, activo=True).exists()
+        qs = models.Docente.objects.filter(cedula=cedula, activo=True)
+        if docente_id:
+            qs = qs.exclude(id=docente_id)
+        exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     
 class PeriodoLectivoViewSet(viewsets.ModelViewSet):
@@ -134,6 +159,8 @@ class JornadaViewSet(viewsets.ModelViewSet):
     queryset = models.Jornada.objects.all()
     serializer_class = serializers.JornadaSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['nombre']
     def get_queryset(self):
         return models.Jornada.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
@@ -145,15 +172,21 @@ class JornadaViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['POST'])
     def exists(self, request):
         nombre = request.data.get('nombre')
+        jornada_id = request.data.get('jornada_id')
         if not nombre:
             return Response({'error': 'El nombre es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
-        exists = models.Jornada.objects.filter(nombre=nombre, activo=True).exists()
+        qs = models.Jornada.objects.filter(nombre=nombre, activo=True)
+        if jornada_id:
+            qs = qs.exclude(id=jornada_id)
+        exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     
 class CursoViewSet(viewsets.ModelViewSet):
     queryset = models.Curso.objects.all()
     serializer_class = serializers.CursoSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['nombre']
     def get_queryset(self):
         return models.Curso.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
@@ -164,9 +197,13 @@ class CursoViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['POST'])
     def exists(self, request):
         nombre = request.data.get('nombre')
+        curso_id = request.data.get('curso_id')
         if not nombre:
             return Response({'error': 'El nombre es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
-        exists = models.Curso.objects.filter(nombre=nombre, activo=True).exists()
+        qs = models.Curso.objects.filter(nombre=nombre, activo=True)
+        if curso_id:
+            qs = qs.exclude(id=curso_id)
+        exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     
 class GradoViewSet(viewsets.ModelViewSet):
@@ -196,6 +233,8 @@ class RepresentanteViewSet(viewsets.ModelViewSet):
     queryset = models.Representante.objects.all()
     serializer_class = serializers.RepresentanteSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['cedula', 'correo_electronico', 'primer_nombre', 'segundo_nombre', 'apellido_paterno', 'apellido_materno']
     def get_queryset(self):
         return models.Representante.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
@@ -208,15 +247,21 @@ class RepresentanteViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['POST'])
     def exists(self, request):
         cedula = request.data.get('cedula')
+        representante_id = request.data.get('representante_id')
         if not cedula:
             return Response({'error': 'La cedula es requerida.'}, status=status.HTTP_400_BAD_REQUEST)
-        exists = models.Representante.objects.filter(cedula=cedula, activo=True).exists()
+        qs = models.Representante.objects.filter(cedula=cedula, activo=True)
+        if representante_id:
+            qs = qs.exclude(id=representante_id)
+        exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     
 class EstudianteViewSet(viewsets.ModelViewSet):
     queryset = models.Estudiante.objects.all()
     serializer_class = serializers.EstudianteSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['cedula', 'correo_electronico', 'primer_nombre', 'segundo_nombre', 'apellido_paterno', 'apellido_materno']
     def get_queryset(self):
         return models.Estudiante.objects.filter(activo=True)
     def destroy (self, request, *args, **kwargs):
@@ -229,15 +274,21 @@ class EstudianteViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['POST'])
     def exists(self, request):
         cedula = request.data.get('cedula')
+        estudiante_id = request.data.get('estudiante_id')
         if not cedula:
             return Response({'error': 'La cedula es requerida.'}, status=status.HTTP_400_BAD_REQUEST)
-        exists = models.Estudiante.objects.filter(cedula=cedula, activo=True).exists()
+        qs = models.Estudiante.objects.filter(cedula=cedula, activo=True)
+        if estudiante_id:
+            qs = qs.exclude(id=estudiante_id)
+        exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
 
 class AsignaturaViewSet(viewsets.ModelViewSet):
     queryset = models.Asignatura.objects.all()
     serializer_class = serializers.AsignaturaSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['nombre']
     def get_queryset(self):
         return models.Asignatura.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
@@ -249,9 +300,13 @@ class AsignaturaViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['POST'])
     def exists(self, request):
         nombre = request.data.get('nombre')
+        asignatura_id = request.data.get('asignatura_id')
         if not nombre:
             return Response({'error': 'El nombre es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
-        exists = models.Asignatura.objects.filter(nombre=nombre, activo=True).exists()
+        qs = models.Asignatura.objects.filter(nombre=nombre, activo=True)
+        if asignatura_id:
+            qs = qs.exclude(id=asignatura_id)
+        exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     
 class PlanEstudioViewSet(viewsets.ModelViewSet):
