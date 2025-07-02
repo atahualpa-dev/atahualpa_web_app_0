@@ -59,11 +59,12 @@
                                 class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs">
                                     <img :src="editIcon" class="w-7 h-7" alt="Editar">
                                 </button>
-                                <button 
+                                <button @click="confirmarEliminar(periodoLectivo)"
                                 class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs">
                                     <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar">
                                 </button>
-                                <button 
+                                <button @click="confirmarFinalizar(periodoLectivo)"
+                                v-if="periodoLectivo.en_curso"
                                 class="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs">
                                     Finalizar
                                 </button>
@@ -74,12 +75,26 @@
                 </table>
             </section>
         </main>
+
+        <div v-if="visibleConfirmationView"  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <VentanaConfirmacion 
+            :message="confirmationMessage" 
+            @response="handleConfirmationResponse">
+            </VentanaConfirmacion>
+        </div>
+        <div v-if="visibleConfirmPassword" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <VerificadorContrasena
+            @authenticationResult="handleConfirmPasswordResponse">
+            </VerificadorContrasena>
+        </div>
     </div>
 </template>
 
 <script setup>
 import SideBarView from '../components/SideBarView.vue';
 import FormularioPeriodoLectivo from '../components/formularios/FormularioPeriodoLectivo.vue';
+import VentanaConfirmacion from '../components/VentanaConfirmacion.vue';
+import VerificadorContrasena from '../components/VerificadorContrasena.vue';
 import {ref,onMounted} from 'vue';
 import periodoLectivoService from '../services/periodoLectivoService';
 import editIcon from '../assets/icons/edit-icon.ico'
@@ -88,8 +103,13 @@ import backArrowIcon from '../assets/icons/back-arrow-icon.ico'
 import nextArrowIcon from '../assets/icons/next-arrow-icon.ico'
 
 const visibleForm = ref(false);
+const visibleConfirmationView = ref(false);
+const visibleConfirmPassword = ref(false);
+const confirmationMessage = ref('');
 const mode = ref('create');
+const pendingAction = ref ('');
 const periodosLectivos = ref([]);
+const periodoLectivoEliminar = ref(null)
 const totalPages  = ref(0);
 const pageSize = ref(20);
 const currentPage = ref(1);
@@ -98,7 +118,8 @@ const periodoLectivoData = ref ({});
 onMounted(async () =>{
     const getPeriodosoLectivosResult = await periodoLectivoService.getPeriodosLectivos()
     periodosLectivos.value = getPeriodosoLectivosResult.periodosLectivos;
-
+    totalPages.value = getPeriodosoLectivosResult.totalPages;
+    pageSize.value = getPeriodosoLectivosResult.pageSize;
 });
 
 const abrirFormularioNuevo = () => {
@@ -110,6 +131,49 @@ const abrirFormularioEditar = (periodoLectivo) => {
     visibleForm.value = true;
     mode.value = 'update';
     periodoLectivoData.value = periodoLectivo;
+}
+
+const openConfirmationView = (message) => {
+    visibleConfirmationView.value = true;
+    confirmationMessage.value = message;
+}
+
+const openConfirmPasswordView = () => {
+    visibleConfirmPassword.value = true;
+}
+
+const handleConfirmationResponse = (response) => {
+    visibleConfirmationView.value = false;
+    if (response === false) return;
+    openConfirmPasswordView();
+}
+
+const handleConfirmPasswordResponse = async (response) =>{
+    visibleConfirmPassword.value = false;
+    let result = false
+    if (response === false) return;
+    switch(pendingAction.value){
+        case 'eliminar':
+            result = await periodoLectivoService.deletePeriodoLectivo(periodoLectivoEliminar.value.id);
+            break
+        case 'finalizar':
+            result = await periodoLectivoService.finishPeriodolectivo(periodoLectivoEliminar.value.id);
+            break;
+    }
+    console.log(result);
+}
+
+
+const confirmarEliminar = (periodoLectivo) =>{
+    pendingAction.value = 'eliminar';
+    periodoLectivoEliminar.value = periodoLectivo;
+    openConfirmationView(`¿Seguro que deseas eliminar el periodo lectivo?`);
+}
+
+const confirmarFinalizar = (periodoLectivo) => {
+    pendingAction.value = 'finalizar';
+    periodoLectivoEliminar.value = periodoLectivo;
+    openConfirmationView(`¿Seguro que deseas finalizar el periodo lectivo?`);
 }
 
 </script>

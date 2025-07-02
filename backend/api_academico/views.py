@@ -163,6 +163,12 @@ class PeriodoLectivoViewSet(viewsets.ModelViewSet):
             return Response({'error': 'No hay un periodo lectivo en curso.'}, status=status.HTTP_404_NOT_FOUND)
         serializer = self.get_serializer(instance=periodo_lectivo)
         return Response({'periodo_lectivo': serializer.data}, status=status.HTTP_200_OK)
+    @action(detail=True, methods=['POST'])
+    def end_periodo(self, request, *args, **kwargs):
+        periodo = self.get_object()
+        periodo.en_curso = False
+        periodo.save()
+        return Response({'success:' : True},status=status.HTTP_200_OK)
 
 class JornadaViewSet(viewsets.ModelViewSet):
     queryset = models.Jornada.objects.all()

@@ -33,6 +33,20 @@ const updatePeriodoLectivo = async (id, periodoLectivoData) => {
   return result;
 };
 
+const deletePeriodoLectivo = async (id) => {
+  let result = false;
+  try {
+    const response = await api.delete(`/academico/periodos_lectivos/${id}/`);
+    if (response.status !== 204) {
+      throw new Error("Failed to delete periodo lectivo");
+    }
+    result = true;
+  } catch (error) {
+    console.error("Error deleting periodo lectivo:", error);
+  }
+  return result;
+};
+
 const existsPeriodoLectivo = async (name, id = null) => {
   let result = false;
   try {
@@ -81,11 +95,27 @@ const getPeriodosLectivos = async (page = 1, search = null, pageSize = 20) => {
   return results || { periodosLectivos: [], count: 0, totalPages: 1 };
 };
 
+const finishPeriodolectivo = async (id) =>{
+  let result = false;
+  try{
+    const response = await api.post(`/academico/periodos_lectivos/${id}/end_periodo/`);
+    if (response.status !== 200) {
+      throw new Error("Fallo al finalizar periodos lectivos");
+    }
+    result = response.success;
+  }catch(error){
+    console.error("Error al finalizar periodos lectivos:", error);
+  }
+  return result;
+}
+
 const periodoLectivoService = {
   createPeriodoLectivo,
   updatePeriodoLectivo,
   existsPeriodoLectivo,
   getPeriodosLectivos,
+  deletePeriodoLectivo,
+  finishPeriodolectivo
 };
 
 export default periodoLectivoService;

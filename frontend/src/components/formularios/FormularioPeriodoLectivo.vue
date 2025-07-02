@@ -132,7 +132,7 @@ const showConfirmationView = () =>{
 
 const handleConfirmationResponse = (response) => {
     visibleConfirmationView.value = false;
-    if (!response) return;
+    if (response === false) return;
     openConfirmPasswordDialog();
 }
 
