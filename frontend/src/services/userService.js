@@ -58,11 +58,14 @@ const updateUser = async (id, userData) => {
   return result;
 };
 
+const list = () => api.get('/api/usuarios/');
+
 const userService = {
   createUser,
   existsUsername,
   updateUser,
-  existsUserEmail
+  existsUserEmail,
+  list
 };
 
 export default userService;

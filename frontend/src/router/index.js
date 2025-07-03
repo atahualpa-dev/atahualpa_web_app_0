@@ -2,7 +2,12 @@ import { createRouter, createWebHistory } from "vue-router";
 import DashboardView from "../views/DashboardView.vue";
 import LoginView from "../views/LoginView.vue";
 import GestionUsuariosView from "../views/GestionUsuariosView.vue";
-import RegistrosView from "../views/RegistrosView.vue"
+import RegistrosView from "../views/RegistrosView.vue";
+import DocentesView from "../views/DocentesView.vue";
+import EstudiantesView from "../views/EstudiantesView.vue";
+import FuncionesView from "../views/FuncionesView.vue";
+import RelacionesView from "../views/RelacionesView.vue";
+import RepresentantesView from "../views/RepresentantesView.vue";
 import api from '../axios.js'
 
 const routes = [
@@ -11,6 +16,12 @@ const routes = [
     { path: '/dashboard', name: 'dashboard', component: DashboardView, meta: { requiresAuth: true } },
     { path: '/gestion-usuarios', name: 'gestion', component: GestionUsuariosView, meta: { requiresAuth: true }},
     { path: '/registros-academicos', name:'registros', component: RegistrosView, meta: { requiresAuth: true }},
+    // Nuevas rutas para entidades académicas
+    { path: '/docentes', name: 'docentes', component: DocentesView, meta: { requiresAuth: true }},
+    { path: '/estudiantes', name: 'estudiantes', component: EstudiantesView, meta: { requiresAuth: true }},
+    { path: '/funciones', name: 'funciones', component: FuncionesView, meta: { requiresAuth: true }},
+    { path: '/relaciones', name: 'relaciones', component: RelacionesView, meta: { requiresAuth: true }},
+    { path: '/representantes', name: 'representantes', component: RepresentantesView, meta: { requiresAuth: true }},
 ]
 
 const router = createRouter({
@@ -26,7 +37,7 @@ router.beforeEach(async (to, from, next) => {
     if (to.name === 'login') {
         if (accessToken) {
             try {
-                await api.post('usuarios/auth/verify/', { token: accessToken });
+                await api.post('/api/usuarios/auth/verify/', { token: accessToken });
                 return next({ name: 'dashboard' });
             } catch (error) {
                 localStorage.clear();
@@ -42,13 +53,13 @@ router.beforeEach(async (to, from, next) => {
         }
         
         try {
-            await api.post('usuarios/auth/verify/', { token: accessToken });
+            await api.post('/api/usuarios/auth/verify/', { token: accessToken });
             return next();
         } catch (error) {
             if (refreshToken) {
                 try {
                     delete api.defaults.headers.common['Authorization'];
-                    const response = await api.post('usuarios/auth/refresh/', { 
+                    const response = await api.post('/api/usuarios/auth/refresh/', { 
                         refresh: refreshToken 
                     });
                     
