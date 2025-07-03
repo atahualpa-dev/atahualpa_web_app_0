@@ -37,7 +37,7 @@ router.beforeEach(async (to, from, next) => {
     if (to.name === 'login') {
         if (accessToken) {
             try {
-                await api.post('/api/usuarios/auth/verify/', { token: accessToken });
+                await api.post('/usuarios/auth/verify/', { token: accessToken });
                 return next({ name: 'dashboard' });
             } catch (error) {
                 localStorage.clear();
@@ -53,13 +53,13 @@ router.beforeEach(async (to, from, next) => {
         }
         
         try {
-            await api.post('/api/usuarios/auth/verify/', { token: accessToken });
+            await api.post('/usuarios/auth/verify/', { token: accessToken });
             return next();
         } catch (error) {
             if (refreshToken) {
                 try {
                     delete api.defaults.headers.common['Authorization'];
-                    const response = await api.post('/api/usuarios/auth/refresh/', { 
+                    const response = await api.post('/usuarios/auth/refresh/', { 
                         refresh: refreshToken 
                     });
                     

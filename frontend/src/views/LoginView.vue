@@ -103,7 +103,7 @@ onMounted(() => {
 async function handleLogin() {
     if (botonBloqueado.value) return
     try {
-        const response = await api.post('/api/usuarios/auth/login/', {
+        const response = await api.post('/usuarios/auth/login/', {
             username: username.value,
             password: password.value
         })

@@ -58,7 +58,7 @@ const updateUser = async (id, userData) => {
   return result;
 };
 
-const list = () => api.get('/api/usuarios/');
+const list = () => api.get('/usuarios/');
 
 const userService = {
   createUser,

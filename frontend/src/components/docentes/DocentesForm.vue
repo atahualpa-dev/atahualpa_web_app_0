@@ -1,62 +1,111 @@
 <template>
-  <div class="modal">
-    <form @submit.prevent="guardar">
-      <label>Cédula</label>
-      <input v-model="form.cedula" required class="input" />
-      <label>Categoría</label>
-      <input v-model="form.categoria" class="input" />
-      <label>Primer Nombre</label>
-      <input v-model="form.primer_nombre" required class="input" />
-      <label>Segundo Nombre</label>
-      <input v-model="form.segundo_nombre" class="input" />
-      <label>Apellido Paterno</label>
-      <input v-model="form.apellido_paterno" required class="input" />
-      <label>Apellido Materno</label>
-      <input v-model="form.apellido_materno" class="input" />
-      <label>Nivel Educación</label>
-      <input v-model="form.nivel_educacion" class="input" />
-      <label>Título</label>
-      <input v-model="form.titulo" class="input" />
-      <label>Fecha Nacimiento</label>
-      <input v-model="form.fecha_nacimiento" type="date" class="input" />
-      <label>Fecha Ingreso Magisterio</label>
-      <input v-model="form.fecha_ingreso_magisterio" type="date" class="input" />
-      <label>Fecha Ingreso IE</label>
-      <input v-model="form.fecha_ingreso_ie" type="date" class="input" />
-      <label>Dirección</label>
-      <input v-model="form.direccion" class="input" />
-      <label>Correo Electrónico</label>
-      <input v-model="form.correo_electronico" type="email" class="input" />
-      <label>Teléfono</label>
-      <input v-model="form.telefono" class="input" />
-      <label>Horario</label>
-      <input v-model="form.horario" class="input" />
-      <label>Activo</label>
-      <input type="checkbox" v-model="form.activo" />
-
-      <!-- Select de Usuario -->
-      <label>Usuario</label>
-      <select v-model="form.usuario" required class="input">
-        <option disabled value="">Seleccione un usuario</option>
-        <option v-for="usuario in usuarios" :key="usuario && usuario.id" :value="usuario && usuario.id">
-          {{ usuario && usuario.username }}
-        </option>
-      </select>
-
-      <!-- Select de Relación Laboral -->
-      <label>Relación Laboral</label>
-      <select v-model="form.relacion_laboral" required class="input">
-        <option disabled value="">Seleccione una relación laboral</option>
-        <option v-for="relacion in relaciones" :key="relacion && relacion.id" :value="relacion && relacion.id">
-          {{ relacion && relacion.nombre }}
-        </option>
-      </select>
-
-      <div class="mt-2">
-        <button type="submit" class="btn btn-primary">Guardar</button>
-        <button type="button" @click="$emit('close')" class="btn">Cancelar</button>
+  <div class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30 z-50">
+    <div class="bg-white rounded-lg shadow-lg w-full max-w-lg p-8 relative"
+         style="max-height: 90vh; display: flex; flex-direction: column;">
+      <button
+        class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl"
+        @click="$emit('close')"
+        title="Cerrar"
+      >×</button>
+      <h2 class="text-xl font-bold mb-6">Nuevo Docente</h2>
+      <!-- Mensaje de confirmación -->
+      <div v-if="mensaje.text" :class="mensaje.exito ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="mb-4 px-4 py-2 rounded text-center font-semibold">
+        {{ mensaje.text }}
       </div>
-    </form>
+      <!-- Contenedor desplazable -->
+      <div style="overflow-y: auto; flex: 1;">
+        <form @submit.prevent="guardar" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-semibold mb-1">Cédula*</label>
+              <input v-model="form.cedula" required class="input-form" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Categoría</label>
+              <input v-model="form.categoria" class="input-form" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Primer Nombre*</label>
+              <input v-model="form.primer_nombre" required class="input-form" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Segundo Nombre</label>
+              <input v-model="form.segundo_nombre" class="input-form" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Apellido Paterno*</label>
+              <input v-model="form.apellido_paterno" required class="input-form" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Apellido Materno</label>
+              <input v-model="form.apellido_materno" class="input-form" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Nivel Educación*</label>
+              <input v-model="form.nivel_educacion" class="input-form" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Título*</label>
+              <input v-model="form.titulo" class="input-form" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Fecha Nacimiento*</label>
+              <input v-model="form.fecha_nacimiento" type="date" class="input-form" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Fecha Ingreso Magisterio*</label>
+              <input v-model="form.fecha_ingreso_magisterio" type="date" class="input-form" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Fecha Ingreso IE*</label>
+              <input v-model="form.fecha_ingreso_ie" type="date" class="input-form" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Dirección*</label>
+              <input v-model="form.direccion" class="input-form" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Correo Electrónico*</label>
+              <input v-model="form.correo_electronico" type="email" class="input-form" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Teléfono</label>
+              <input v-model="form.telefono" class="input-form" />
+            </div>
+            <div>
+              <label class="block text-sm font-semibold mb-1">Horario</label>
+              <input v-model="form.horario" class="input-form" />
+            </div>
+          </div>
+          <div class="flex items-center gap-2 mt-2">
+            <input type="checkbox" v-model="form.activo" id="activo" class="accent-blue-600" />
+            <label for="activo" class="text-sm">Activo</label>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1">Usuario*</label>
+            <select v-model="form.usuario" required class="input-form">
+              <option disabled value="">Seleccione un usuario</option>
+              <option v-for="usuario in usuarios" :key="usuario && usuario.id" :value="usuario && usuario.id">
+                {{ usuario && usuario.username }}
+              </option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1">Relación Laboral*</label>
+            <select v-model="form.relacion_laboral" required class="input-form">
+              <option disabled value="">Seleccione una relación laboral</option>
+              <option v-for="relacion in relaciones" :key="relacion && relacion.id" :value="relacion && relacion.id">
+                {{ relacion && relacion.nombre }}
+              </option>
+            </select>
+          </div>
+          <div class="flex justify-end gap-2 mt-6">
+            <button type="button" @click="$emit('close')" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition">Cancelar</button>
+            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -94,6 +143,7 @@ const form = reactive({
 
 const usuarios = ref([]);
 const relaciones = ref([]);
+const mensaje = reactive({ text: '', exito: true });
 
 onMounted(async () => {
   try {
@@ -111,6 +161,9 @@ onMounted(async () => {
 watch(() => props.docente, (nuevo) => {
   if (nuevo) {
     Object.assign(form, nuevo);
+    // Asegura que los selects reciban el id
+    form.usuario = nuevo.usuario?.id || nuevo.usuario || '';
+    form.relacion_laboral = nuevo.relacion_laboral?.id || nuevo.relacion_laboral || '';
   } else {
     Object.keys(form).forEach(k => {
       form[k] = (typeof form[k] === 'boolean') ? true : '';
@@ -121,12 +174,30 @@ watch(() => props.docente, (nuevo) => {
 }, { immediate: true });
 
 const guardar = async () => {
-  if (props.docente && props.docente.id) {
-    await docenteService.update(props.docente.id, form);
-  } else {
-    await docenteService.create(form);
+  try {
+    if (props.docente && props.docente.id) {
+      await docenteService.update(props.docente.id, form);
+      mensaje.text = 'Docente actualizado correctamente.';
+    } else {
+      await docenteService.create(form);
+      mensaje.text = 'Docente creado correctamente.';
+    }
+    mensaje.exito = true;
+    emit('saved');
+    setTimeout(() => {
+      mensaje.text = '';
+      emit('close');
+    }, 1200);
+  } catch (e) {
+    mensaje.text = 'Ocurrió un error al guardar el docente.';
+    mensaje.exito = false;
+    setTimeout(() => mensaje.text = '', 2500);
   }
-  emit('saved');
-  emit('close');
 };
 </script>
+
+<style scoped>
+.input-form {
+  @apply w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-200 transition;
+}
+</style>
