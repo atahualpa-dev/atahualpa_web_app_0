@@ -22,7 +22,19 @@
             </div>
             <div>
               <label class="block text-sm font-semibold mb-1">Categoría</label>
-              <input v-model="form.categoria" class="input-form" />
+              <select v-model="form.categoria" class="input-form">
+                <option disabled value="">Seleccione una categoría</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+                <option value="E">E</option>
+                <option value="F">F</option>
+                <option value="G">G</option>
+                <option value="H">H</option>
+                <option value="I">I</option>
+                <option value="CONTRATO">CONTRATO</option>
+              </select>
             </div>
             <div>
               <label class="block text-sm font-semibold mb-1">Primer Nombre*</label>
@@ -74,7 +86,12 @@
             </div>
             <div>
               <label class="block text-sm font-semibold mb-1">Horario</label>
-              <input v-model="form.horario" class="input-form" />
+              <select v-model="form.horario" class="input-form">
+                <option disabled value="">Seleccione un horario</option>
+                <option value="MATUTINA">MATUTINA</option>
+                <option value="VESPERTINA">VESPERTINA</option>
+                <option value="AMBOS">AMBOS</option>
+              </select>
             </div>
           </div>
           <div class="flex items-center gap-2 mt-2">
