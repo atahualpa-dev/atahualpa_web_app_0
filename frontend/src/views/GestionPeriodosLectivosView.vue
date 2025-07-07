@@ -11,7 +11,7 @@
                 :visibleForm="visibleForm"
                 :periodoLectivoData="periodoLectivoData"
                 @closeForm="visibleForm = false"
-                >
+                @shouldReload="loadPeriodosLectivos(currentPage)">
             </FormularioPeriodoLectivo>
         </div>
         <main id="content"
@@ -23,7 +23,8 @@
                 <input class="base-input w-full md:w-2/5 border-2 border-gray-400" 
                 maxlength="150" 
                 type="text"
-                placeholder="Buscar periodos (eg: año, nombre)" />
+                placeholder="Buscar periodos (eg: año, nombre)"
+                v-model="search" />
                 <button class="base-button py-2 text-sm px-3 hover:scale-100" 
                     @click="abrirFormularioNuevo">
                     + Nuevo periodo
@@ -74,6 +75,22 @@
                     </tbody>
                 </table>
             </section>
+            <div class="flex justify-center items-center gap-2 mt-4 " >
+                <button class="px-3 py-1 rounded" 
+                :disabled="currentPage === 1" 
+                @click="prevPage"
+                :class = "{ 'cursor-not-allowed' : currentPage === 1 }">
+                    <img :src="backArrowIcon"
+                    alt="previous page" class="w-9 h-9 hover:scale-105">
+                </button>
+                <span class="font-medium">Página {{ currentPage }} de {{ totalPages }}</span>
+                <button class="px-3 py-1 rounded" 
+                :disabled="currentPage >= totalPages || periodosLectivos.length === 0"
+                :class = "{ 'cursor-not-allowed' : currentPage >= totalPages || periodosLectivos.length === 0 }"
+                @click="nextPage">
+                    <img :src="nextArrowIcon" alt="next page" class="w-9 h-9 hover:scale-110">
+                </button>
+            </div>
         </main>
 
         <div v-if="visibleConfirmationView"  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -95,7 +112,7 @@ import SideBarView from '../components/SideBarView.vue';
 import FormularioPeriodoLectivo from '../components/formularios/FormularioPeriodoLectivo.vue';
 import VentanaConfirmacion from '../components/VentanaConfirmacion.vue';
 import VerificadorContrasena from '../components/VerificadorContrasena.vue';
-import {ref,onMounted} from 'vue';
+import {ref,onMounted,watch} from 'vue';
 import periodoLectivoService from '../services/periodoLectivoService';
 import editIcon from '../assets/icons/edit-icon.ico'
 import deleteIcon from '../assets/icons/delete-icon.ico'
@@ -105,22 +122,40 @@ import nextArrowIcon from '../assets/icons/next-arrow-icon.ico'
 const visibleForm = ref(false);
 const visibleConfirmationView = ref(false);
 const visibleConfirmPassword = ref(false);
-const confirmationMessage = ref('');
+const confirmationMessage = ref(''); // Para enviar mensajes a la ventana de confirmación
 const mode = ref('create');
 const pendingAction = ref ('');
 const periodosLectivos = ref([]);
 const periodoLectivoEliminar = ref(null)
 const totalPages  = ref(0);
-const pageSize = ref(20);
 const currentPage = ref(1);
 const periodoLectivoData = ref ({});
+const search = ref('');
 
-onMounted(async () =>{
-    const getPeriodosoLectivosResult = await periodoLectivoService.getPeriodosLectivos()
-    periodosLectivos.value = getPeriodosoLectivosResult.periodosLectivos;
-    totalPages.value = getPeriodosoLectivosResult.totalPages;
-    pageSize.value = getPeriodosoLectivosResult.pageSize;
+onMounted( () =>{
+    loadPeriodosLectivos(1);
 });
+
+watch( () => search.value, 
+    (newSearch) =>{
+        if (!newSearch.trim()) return
+        setTimeout( async () =>{
+            await loadPeriodosLectivos(1, newSearch);
+        }, 900);
+    }
+);
+
+const loadPeriodosLectivos = async (page, search=null) =>{
+    const getPeriodosLectivosResult = await periodoLectivoService.getPeriodosLectivos(page, search);
+    periodosLectivos.value = getPeriodosLectivosResult.periodosLectivos;
+    totalPages.value = getPeriodosLectivosResult.totalPages;
+    currentPage.value = page;
+
+    if (periodosLectivos.value.length === 0 && page > 1) {
+        loadPeriodosLectivos(page - 1);
+        return
+    }
+}
 
 const abrirFormularioNuevo = () => {
     visibleForm.value = true;
@@ -160,9 +195,9 @@ const handleConfirmPasswordResponse = async (response) =>{
             result = await periodoLectivoService.finishPeriodolectivo(periodoLectivoEliminar.value.id);
             break;
     }
+    await loadPeriodosLectivos(currentPage.value);
     console.log(result);
 }
-
 
 const confirmarEliminar = (periodoLectivo) =>{
     pendingAction.value = 'eliminar';
@@ -176,6 +211,16 @@ const confirmarFinalizar = (periodoLectivo) => {
     openConfirmationView(`¿Seguro que deseas finalizar el periodo lectivo?`);
 }
 
+function nextPage() {
+    if (currentPage.value < totalPages.value) {
+        loadPeriodosLectivos(currentPage.value + 1);
+    }
+}
+function prevPage() {
+    if (currentPage.value > 1) {
+        loadPeriodosLectivos(currentPage.value - 1);
+    }
+}
 </script>
 
 <style scoped>
