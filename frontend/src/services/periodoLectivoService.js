@@ -103,7 +103,8 @@ const finishPeriodolectivo = async (id) =>{
     if (response.status !== 200) {
       throw new Error("Fallo al finalizar periodos lectivos");
     }
-    result = response.success;
+    result = true;
+    console.log(result)
   }catch(error){
     console.error("Error al finalizar periodos lectivos:", error);
   }

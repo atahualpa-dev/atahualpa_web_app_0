@@ -37,6 +37,13 @@
             @authenticationResult="handleConfirmPasswordResponse">
             </VerificadorContrasena>
         </div>
+        <div v-if="visibleNotification" class="fixed top-3 right-3 z-50">
+            <Notificacion
+            :message="notificationMessage"
+            :type="notificationType"
+            @close-notification="visibleNotification = false">
+            </Notificacion>
+        </div>
     </div>
     
 </template>
@@ -45,9 +52,13 @@ import {ref, watch, computed, onMounted} from 'vue'
 import periodoLectivoService from '../../services/periodoLectivoService';
 import VentanaConfirmacion from '../VentanaConfirmacion.vue';
 import VerificadorContrasena from '../VerificadorContrasena.vue';
+import Notificacion from '../Notificacion.vue';
 const visibleConfirmationView = ref(false);
 const visibleConfirmPassword = ref(false);
 const nombreExists = ref(false);
+const visibleNotification = ref (false);
+const notificationMessage = ref('');
+const notificationType = ref('');
 
 const confirmationMessage = ref('');
 
@@ -145,7 +156,12 @@ const openConfirmPasswordDialog = () => {
 
 const handleConfirmPasswordResponse = (response) => {
     visibleConfirmPassword.value = false;
-    if (response === false) return;
+    if (response === false) {
+        visibleNotification.value = true;
+        notificationMessage.value = 'Error de contraseña';
+        notificationType.value = 'error';
+        return;
+    };
     saveData();
 }
 

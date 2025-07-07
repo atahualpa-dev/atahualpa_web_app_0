@@ -207,8 +207,11 @@ const handleConfirmationResponse = (response) => {
 
 const handleConfirmPasswordResponse = async (response) =>{
     visibleConfirmPassword.value = false;
+    if (response === false){
+        handleNotification(false, "Error de contraseña")
+        return
+    }
     let result = false
-    if (response === false) return;
     switch(pendingAction.value){
         case 'eliminar':
             result = await periodoLectivoService.deletePeriodoLectivo(periodoLectivoEliminar.value.id);
@@ -217,8 +220,8 @@ const handleConfirmPasswordResponse = async (response) =>{
             result = await periodoLectivoService.finishPeriodolectivo(periodoLectivoEliminar.value.id);
             break;
     }
+    handleNotification(result);
     await loadPeriodosLectivos(currentPage.value);
-    console.log(result);
 }
 
 const confirmarEliminar = (periodoLectivo) =>{
@@ -246,18 +249,21 @@ function prevPage() {
 
 const handleCloseForm = (response) =>{
     visibleForm.value = false;
-    visibleNotification.value = true;
-    if (response === true){
-        notificationType.value = 'success';
-        notificationMessage.value = 'Datos guardados correctamente';
-    }else if (response === false){
-        notificationType.value = 'error';
-        notificationMessage.value = 'No se pudo guardar los datos';
-    }else{
-        notificationType.value = 'info';
-        notificationMessage.value = 'Formulario cerrado';
-    }
+    handleNotification(response);
 }
+
+const handleNotification = (result, message) =>{
+    visibleNotification.value = true;
+    if (result === true){
+        notificationType.value = 'success';
+        notificationMessage.value = message? message: 'Datos guardados con éxito';
+    }else if (result === false){
+        notificationType.value = 'error';
+        notificationMessage.value = message? message : 'No se pudo guardar los datos';
+    }else{
+        visibleNotification.value = false;
+    }
+} 
 
 </script>
 
