@@ -118,8 +118,13 @@ class PeriodoLectivoViewSet(viewsets.ModelViewSet):
     queryset = models.PeriodoLectivo.objects.all()
     serializer_class = serializers.PeriodoLectivoSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['nombre', 'inicio', 'finalizacion']
     def get_queryset(self):
         return models.PeriodoLectivo.objects.filter(eliminado=False)
+    def perform_create(self, serializer):
+        models.PeriodoLectivo.objects.filter(eliminado=False).update(en_curso=False)
+        serializer.save(en_curso=True)
     def destroy(self, request, *args, **kwargs):
         periodo_lectivo = self.get_object()
         periodo_lectivo.nombre = f'{periodo_lectivo.id}_{periodo_lectivo.nombre}_deleted'
@@ -130,9 +135,13 @@ class PeriodoLectivoViewSet(viewsets.ModelViewSet):
     @action(detail=False, methods=['POST'])
     def exists(self, request):
         nombre = request.data.get('nombre')
+        periodo_lectivo_id = request.data.get('periodo_lectivo_id')
         if not nombre:
             return Response({'error': 'El nombre es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
-        exists = models.PeriodoLectivo.objects.filter(nombre=nombre, eliminado=False).exists()
+        qs = models.PeriodoLectivo.objects.filter(nombre=nombre, eliminado=False)
+        if periodo_lectivo_id:
+            qs = qs.exclude(pk=periodo_lectivo_id)
+        exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     @action(detail=False, methods=['POST'])
     def set_current_periodo(self, request):
@@ -154,6 +163,12 @@ class PeriodoLectivoViewSet(viewsets.ModelViewSet):
             return Response({'error': 'No hay un periodo lectivo en curso.'}, status=status.HTTP_404_NOT_FOUND)
         serializer = self.get_serializer(instance=periodo_lectivo)
         return Response({'periodo_lectivo': serializer.data}, status=status.HTTP_200_OK)
+    @action(detail=True, methods=['POST'])
+    def end_periodo(self, request, *args, **kwargs):
+        periodo = self.get_object()
+        periodo.en_curso = False
+        periodo.save()
+        return Response({'success:' : True},status=status.HTTP_200_OK)
 
 class JornadaViewSet(viewsets.ModelViewSet):
     queryset = models.Jornada.objects.all()
