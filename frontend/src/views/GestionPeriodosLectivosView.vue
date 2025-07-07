@@ -10,7 +10,7 @@
                 :mode="mode" 
                 :visibleForm="visibleForm"
                 :periodoLectivoData="periodoLectivoData"
-                @closeForm="visibleForm = false"
+                @success="handleCloseForm"
                 @shouldReload="loadPeriodosLectivos(currentPage)">
             </FormularioPeriodoLectivo>
         </div>
@@ -32,7 +32,9 @@
             </section>
             <section id="tabla-periodos-lectivos"
             class="mt-2 md:mt-3 min-w-full px-3 overflow-x-auto md:overflow-visible">
-                <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
+                <div v-if="loading" class="text-center py-8">Cargando periodos lectivos...</div>
+                <div v-else-if="errorLoading" class="text-red-500 text-center py-8">Error al cargar los periodos lectivos</div>
+                <table v-else  class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
                     <thead class="bg-gray-100 text-sm hidden lg:table-header-group">
                         <tr>
                             <th class="py-2 px-4">Nombre</th>
@@ -104,6 +106,13 @@
             @authenticationResult="handleConfirmPasswordResponse">
             </VerificadorContrasena>
         </div>
+        <div v-if="visibleNotification" class="fixed top-3 right-3 z-50">
+            <Notificacion
+            :message="notificationMessage"
+            :type="notificationType"
+            @close-notification="visibleNotification = false">
+            </Notificacion>
+        </div>
     </div>
 </template>
 
@@ -112,6 +121,7 @@ import SideBarView from '../components/SideBarView.vue';
 import FormularioPeriodoLectivo from '../components/formularios/FormularioPeriodoLectivo.vue';
 import VentanaConfirmacion from '../components/VentanaConfirmacion.vue';
 import VerificadorContrasena from '../components/VerificadorContrasena.vue';
+import Notificacion from '../components/Notificacion.vue';
 import {ref,onMounted,watch} from 'vue';
 import periodoLectivoService from '../services/periodoLectivoService';
 import editIcon from '../assets/icons/edit-icon.ico'
@@ -122,6 +132,7 @@ import nextArrowIcon from '../assets/icons/next-arrow-icon.ico'
 const visibleForm = ref(false);
 const visibleConfirmationView = ref(false);
 const visibleConfirmPassword = ref(false);
+const visibleNotification = ref(false);
 const confirmationMessage = ref(''); // Para enviar mensajes a la ventana de confirmación
 const mode = ref('create');
 const pendingAction = ref ('');
@@ -131,6 +142,10 @@ const totalPages  = ref(0);
 const currentPage = ref(1);
 const periodoLectivoData = ref ({});
 const search = ref('');
+const loading = ref(true);
+const errorLoading = ref(false);
+const notificationMessage = ref('');
+const notificationType = ref('');
 
 onMounted( () =>{
     loadPeriodosLectivos(1);
@@ -150,10 +165,17 @@ const loadPeriodosLectivos = async (page, search=null) =>{
     periodosLectivos.value = getPeriodosLectivosResult.periodosLectivos;
     totalPages.value = getPeriodosLectivosResult.totalPages;
     currentPage.value = page;
-
+    const success = getPeriodosLectivosResult.success;
     if (periodosLectivos.value.length === 0 && page > 1) {
         loadPeriodosLectivos(page - 1);
         return
+    }
+    if (!success && periodosLectivos.value.length === 0) {
+        errorLoading.value = true
+        loading.value = false
+        return;
+    }else{
+        loading.value = false;
     }
 }
 
@@ -221,6 +243,22 @@ function prevPage() {
         loadPeriodosLectivos(currentPage.value - 1);
     }
 }
+
+const handleCloseForm = (response) =>{
+    visibleForm.value = false;
+    visibleNotification.value = true;
+    if (response === true){
+        notificationType.value = 'success';
+        notificationMessage.value = 'Datos guardados correctamente';
+    }else if (response === false){
+        notificationType.value = 'error';
+        notificationMessage.value = 'No se pudo guardar los datos';
+    }else{
+        notificationType.value = 'info';
+        notificationMessage.value = 'Formulario cerrado';
+    }
+}
+
 </script>
 
 <style scoped>

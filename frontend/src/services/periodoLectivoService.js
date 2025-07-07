@@ -88,11 +88,12 @@ const getPeriodosLectivos = async (page = 1, search = null, pageSize = 20) => {
       periodosLectivos,
       count,
       totalPages,
+      success: true,
     };
   } catch (error) {
     console.error("Error al obtener periodos lectivos:", error);
   }
-  return results || { periodosLectivos: [], count: 0, totalPages: 1 };
+  return results || { periodosLectivos: [], count: 0, totalPages: 1, success: false };
 };
 
 const finishPeriodolectivo = async (id) =>{

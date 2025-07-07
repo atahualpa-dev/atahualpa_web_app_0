@@ -65,10 +65,10 @@ const props = defineProps({
     }
 });
 
-const emit = defineEmits(['closeForm', 'shouldReload']);
-const closeForm = (shouldReload) =>{
+const emit = defineEmits(['success', 'shouldReload']);
+const closeForm = (shouldReload, success) =>{
     clearForm();
-    emit('closeForm');
+    emit('success', success);
     if (shouldReload === true){
         emit('shouldReload', shouldReload);
     }
@@ -159,7 +159,8 @@ const saveData = async () =>{
             result = await periodoLectivoService.updatePeriodoLectivo(props.periodoLectivoData.id, dataForm.value);
             break;
     }
-    closeForm(result);
+    const shouldReload = result === true ? true : false;
+    closeForm(shouldReload, result);
 }
 
 </script>
