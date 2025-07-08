@@ -118,7 +118,7 @@
 
 <script setup>
 import SideBarView from '../components/SideBarView.vue';
-import FormularioPeriodoLectivo from '../components/formularios/FormularioPeriodoLectivo.vue';
+import FormularioPeriodoLectivo from '../components/periodos_lectivos/FormularioPeriodoLectivo.vue';
 import VentanaConfirmacion from '../components/VentanaConfirmacion.vue';
 import VerificadorContrasena from '../components/VerificadorContrasena.vue';
 import Notificacion from '../components/Notificacion.vue';
