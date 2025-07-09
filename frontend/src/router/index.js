@@ -10,6 +10,7 @@ import RelacionesView from "../views/RelacionesView.vue";
 import RepresentantesView from "../views/RepresentantesView.vue";
 import GestionPeriodosLectivosView from "../views/GestionPeriodosLectivosView.vue";
 import AsignaturasView from "../views/AsignaturasView.vue";
+import CursosView from "../views/CursosView.vue";
 import api from '../axios.js'
 
 const routes = [
@@ -26,6 +27,7 @@ const routes = [
     { path: '/representantes', name: 'representantes', component: RepresentantesView, meta: { requiresAuth: true }},
     { path: '/gestion-periodos-lectivos', name:'periodos', component: GestionPeriodosLectivosView, meta: { requiresAuth: true }} ,
     { path: '/asignaturas', name: 'asignaturas', component: AsignaturasView, meta: { requiresAuth: true }},
+    { path: '/cursos', name: 'cursos', component: CursosView, meta: { requiresAuth: true }},
 ]
 
 const router = createRouter({
