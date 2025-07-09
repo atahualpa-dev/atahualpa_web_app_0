@@ -58,7 +58,7 @@
         {
             title: "estructura académica y curricular",
             cards: [
-                { name: "asignaturas", url: "/", description: "Planificación de asignaturas" },
+                { name: "asignaturas", url: "/asignaturas", description: "Planificación de asignaturas" },
                 { name: "cursos", url: "/" , description: "Programación académica de subniveles"},
                 { name: "planes de estudio", url: "/", description:"Currículo nacional" },
                 { name: "grados y paralelos", url: "/" , description: "Organización de grupos y alumnos"},

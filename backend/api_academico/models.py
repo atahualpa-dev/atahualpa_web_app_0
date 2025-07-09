@@ -169,16 +169,9 @@ class Estudiante(models.Model):
         return f"{nombres} {apellidos} ({self.cedula})"
     
 class Asignatura(models.Model):
-    especialidad = models.ForeignKey(Especialidad, on_delete=models.PROTECT)
     nombre = models.CharField(max_length=60, unique=True)
     es_optativa = models.BooleanField(default=False)
     es_acompanamiento = models.BooleanField(default=False)
-    class Tipo(models.TextChoices):
-        ACOMPANAMIENTO_AULA = 'ACOMPANAMIENTO_AULA', 'ACOMPANAMIENTO_AULA'
-        ORIENTACION = 'ORIENTACION', 'ORIENTACION'
-        ANIMACION_LECTURA = 'ANIMACION_LECTURA', 'ANIMACION_LECTURA'
-        NINGUNO = 'NINGUNO', 'NINGUNO'
-    tipo = models.CharField(max_length=50, choices=Tipo.choices, default=Tipo.NINGUNO)
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'asignaturas'
