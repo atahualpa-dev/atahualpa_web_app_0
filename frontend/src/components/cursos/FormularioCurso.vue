@@ -17,7 +17,7 @@
       <div>
         <label class="block text-sm font-medium">Subnivel</label>
         <select class="base-input w-full" v-model="dataForm.subnivel">
-          <option value="">Ninguno</option>
+          <option disabled value="">Ninguno</option>
           <option value="EGB">EGB</option>
           <option value="BGU">BGU</option>
           <option value="BT">BT</option>
@@ -115,7 +115,7 @@ watch(() => dataForm.value.nombre, (newValue) => {
 const isSaveButtonDisabled = computed(() => {
   return (
     nombreExists.value ||
-    !dataForm.value.nombre
+    !dataForm.value.nombre || !dataForm.value.subnivel
   );
 });
 
