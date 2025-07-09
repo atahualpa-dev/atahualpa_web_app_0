@@ -206,6 +206,7 @@ class CursoViewSet(viewsets.ModelViewSet):
         return models.Curso.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
         curso = self.get_object()
+        curso.nombre = f'{curso.id}_{curso.nombre}_deleted'
         curso.activo = False
         curso.save()
         return Response(status=status.HTTP_204_NO_CONTENT)

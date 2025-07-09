@@ -37,7 +37,6 @@
             <tr>
               <th class="py-2 px-4">Nombre</th>
               <th class="py-2 px-4">Subnivel</th>
-              <th class="py-2 px-4">Activo</th>
               <th class="py-2 px-4">Acciones</th>
             </tr>
           </thead>
@@ -46,10 +45,6 @@
               class="text-xs text-gray-800 border-b border-gray-300 block md:table-row mb-2 md:mb-0 align-top">
               <td class="py-2 px-4 block md:table-cell font-normal" data-label="Nombre">{{ curso.nombre }}</td>
               <td class="py-2 px-4 block md:table-cell font-normal" data-label="Subnivel">{{ curso.subnivel || 'Ninguno' }}</td>
-              <td class="py-2 px-4 block md:table-cell font-medium" data-label="Activo"
-                  :class="curso.activo ? 'text-green-600' : 'text-red-600'">
-                {{ curso.activo ? 'Activo' : 'Inactivo' }}
-              </td>
               <td class="py-2 px-4 block md:table-cell" data-label="Acciones">
                 <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
                   <button @click="abrirFormularioEditar(curso)"

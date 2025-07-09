@@ -23,12 +23,7 @@
         <label class="block text-sm font-medium">¿Es Acompañamiento?</label>
         <input type="checkbox" v-model="dataForm.es_acompanamiento" />
       </div>
-
-      <div>
-        <label class="block text-sm font-medium">¿Activo?</label>
-        <input type="checkbox" v-model="dataForm.activo" />
-      </div>
-
+      
       <div class="flex justify-end gap-2 pt-4">
         <button type="button" class="base-button py-1 px-3 bg-red-500 text-white hover:bg-red-600" @click="closeForm">
           Cancelar
