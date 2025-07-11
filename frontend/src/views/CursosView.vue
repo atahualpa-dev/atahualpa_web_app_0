@@ -22,7 +22,7 @@
         <input class="base-input w-full md:w-2/5 border-2 border-gray-400" 
           maxlength="150"
           type="text"
-          placeholder="Buscar cursos"
+          placeholder="Buscar cursos (eg: nombre)"
           v-model="search" />
         <button class="base-button py-2 text-sm px-3 hover:scale-100" @click="abrirFormularioNuevo">
           + Nuevo curso

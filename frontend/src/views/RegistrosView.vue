@@ -5,7 +5,7 @@
         </div>
         <main class="flex-1 md:ml-[25%] lg:ml-[20%] p-4 md:p-6 overflow-y-auto">
             <div class="max-w-7xl mx-auto">
-                <h2 class="text-xl md:text-2xl font-bold text-center text-gray-600 mb-6 md:mb-8 px-4 py-3 bg-blanco rounded-lg border-b-4 border-azul-oscuro shadow-sm">
+                <h2 class="base-h2 text-base mt-2 md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
                     Registros académicos
                 </h2>
                 
@@ -62,7 +62,7 @@
             cards: [
                 { name: "asignaturas", url: "/asignaturas", description: "Planificación de asignaturas", color: "#8B5CF6" },
                 { name: "cursos", url: "/cursos", description: "Programación académica", color: "#14B8A6" },
-                { name: "planes de estudio", url: "/", description: "Currículo nacional", color: "#F97316" },
+                { name: "planes de estudio", url: "/planes-estudio", description: "Currículo nacional", color: "#F97316" },
                 { name: "grados y paralelos", url: "/", description: "Organización de grupos", color: "#0EA5E9" },
             ]
         }
