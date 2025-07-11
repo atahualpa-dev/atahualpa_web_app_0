@@ -15,12 +15,12 @@
           <p class="text-lg font-semibold text-gray-800 border-b-2 border-amber-400 pb-1 mb-4">Información general</p>
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             <div class="flex flex-col relative">
-              <label class="text-sm font-medium text-gray-700 mb-1">Curso</label>
+              <label class="text-sm font-medium text-gray-700 mb-1">Curso: </label>
               <input class="base-input text-sm py-2 px-3" type="text" 
               placeholder="Click para buscar cursos" 
               readonly
               @click="visibleCursoSearch = true"
-              :value="selectedCurso ? selectedCurso.nombre : ''"/>
+              :value="selectedCurso ?  `${selectedCurso.nombre} - ${selectedCurso.subnivel}` : ''"/>
               <div class="absolute inset-0 z-10" v-if="visibleCursoSearch">
                 <BusquedaCursos 
                   @selected-curso="setSelectedCurso">
@@ -28,12 +28,20 @@
               </div>
             </div>
             <div class="flex flex-col">
-              <label class="text-sm font-medium text-gray-700 mb-1">Nro. periodos requeridos</label>
+              <label class="text-sm font-medium text-gray-700 mb-1">Nro. periodos requeridos:</label>
               <input class="base-input text-sm py-2 px-3" type="number" min="0" placeholder="Ej: 4" />
             </div>
             <div class="flex flex-col">
-              <label class="text-sm font-medium text-gray-700 mb-1">Horas complementarias</label>
-              <input class="base-input text-sm py-2 px-3" type="number" min="0" placeholder="Ej: 10" />
+              <label class="text-sm font-medium text-gray-700 mb-1">Periodos de acompañamiento:</label>
+              <input class="base-input text-sm py-2 px-3" type="number" min="0" readonly value="1" />
+            </div>
+            <div class="flex flex-col" v-if="selectedCurso && selectedCurso.subnivel === 'BGU'">
+              <label class="text-sm font-medium text-gray-700 mb-1">Periodos para asignaturas optativas:</label>
+              <input class="base-input text-sm py-2 px-3" type="number" min="0" />
+            </div>
+            <div class="flex flex-col" v-else-if="selectedCurso && selectedCurso.subnivel === 'BT'">
+              <label class="text-sm font-medium text-gray-700 mb-1">Periodos para bachillerato técnico:</label>
+              <input class="base-input text-sm py-2 px-3" type="number" min="0" />
             </div>
           </div>
         </section>
@@ -53,7 +61,8 @@
                   >
                 </BusquedaAsignaturas>
               </div>
-              <button class="text-white bg-emerald-600 hover:bg-emerald-700 rounded-md text-xs p-1 font-medium mt-2">Agregar</button>
+              <button class="text-white bg-emerald-600 hover:bg-emerald-700 rounded-md text-xs p-1 font-medium mt-2"
+              @click.prevent="addAsignatura(selectedAsignatura)">Agregar</button>
             </div>
 
             <table class=" bg-white shadow-xl rounded-lg col-span-2">
@@ -65,7 +74,19 @@
                 </tr>
               </thead>
               <tbody>
-
+                <tr v-for="asignatura in selectedAsignaturas" class="mt-2" :key="asignatura.id">
+                  <td class="py-1 px-3 text-sm text-gray-700">{{ asignatura.nombre }}</td>
+                  <td class="py-1 px-3">
+                    <input type="number" 
+                    min="0"
+                    class="border-2 border-gray-300 rounded py-1 px-2 text-sm text-gray-700 outline-none focus:ring-2 focus:ring-sky-700 focus:border-none"
+                    v-model="asignatura.nro_horas">
+                  </td>
+                  <td class="py-1 px-3">
+                    <button class="text-white bg-red-600 hover:bg-red-700 rounded-md text-xs p-1 font-medium"
+                    @click.prevent="removeAsignatura(asignatura.id)">Eliminar</button>
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -91,6 +112,7 @@ const visibleCursoSearch = ref(false);
 const visibleAsignaturaSearch = ref(false);
 const selectedCurso = ref(null);
 const selectedAsignatura = ref(null);
+const selectedAsignaturas = ref([]);
 import BusquedaCursos from '../cursos/BusquedaCursos.vue';
 import BusquedaAsignaturas from '../asignaturas/BusquedaAsignaturas.vue';
 
@@ -104,6 +126,28 @@ const setSelectedAsignatura = (asignatura) => {
   if(!asignatura ) return;
   selectedAsignatura.value = asignatura;
 }
+
+const addAsignatura = (asignatura) =>{
+  if(asignatura && !asignaturaAdded(asignatura.id)){
+    const a = {
+      ...asignatura,
+      nro_horas : null
+    }
+    selectedAsignaturas.value.push(a);
+    console.log(selectedAsignaturas.value);
+  };
+  selectedAsignatura.value = null;
+}
+
+const asignaturaAdded = (id) =>{
+  return selectedAsignaturas.value.some((a) => a.id === id);
+}
+
+const removeAsignatura = (id) => {
+  selectedAsignaturas.value = selectedAsignaturas.value.filter((a) => a.id !== id);
+}
+
+
 </script>
 
 <style scoped></style>
