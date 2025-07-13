@@ -37,7 +37,7 @@
             <tr>
               <th class="py-2 px-4">Nombre</th>
               <th class="py-2 px-4">Optativa</th>
-              <th class="py-2 px-4">Acompañamiento</th>
+              <th class="py-2 px-4">Técnica</th>
               <th class="py-2 px-4">Acciones</th>
             </tr>
           </thead>
@@ -46,7 +46,7 @@
               class="text-xs text-gray-800 border-b border-gray-300 block md:table-row mb-2 md:mb-0 align-top">
               <td class="py-2 px-4 block md:table-cell font-normal" data-label="Nombre">{{ asignatura.nombre }}</td>
               <td class="py-2 px-4 block md:table-cell font-normal" data-label="Optativa">{{ asignatura.es_optativa ? 'Sí' : 'No' }}</td>
-              <td class="py-2 px-4 block md:table-cell font-normal" data-label="Acompañamiento">{{ asignatura.es_acompanamiento ? 'Sí' : 'No' }}</td>
+              <td class="py-2 px-4 block md:table-cell font-normal" data-label="Técnica">{{ asignatura.es_tecnica ? 'Sí' : 'No' }}</td>
               <td class="py-2 px-4 block md:table-cell" data-label="Acciones">
                 <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
                   <button @click="abrirFormularioEditar(asignatura)"

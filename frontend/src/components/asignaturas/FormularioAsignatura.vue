@@ -20,10 +20,10 @@
       </div>
 
       <div>
-        <label class="block text-sm font-medium">¿Es Acompañamiento?</label>
-        <input type="checkbox" v-model="dataForm.es_acompanamiento" />
+        <label class="block text-sm font-medium">¿Es Técnica?</label>
+        <input type="checkbox" v-model="dataForm.es_tecnica" />
       </div>
-      
+
       <div class="flex justify-end gap-2 pt-4">
         <button type="button" class="base-button py-1 px-3 bg-red-500 text-white hover:bg-red-600" @click="closeForm">
           Cancelar
@@ -37,8 +37,8 @@
     <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <VentanaConfirmacion
         :message="confirmationMessage"
-        @response="handleConfirmationResponse">
-      </VentanaConfirmacion>
+        @response="handleConfirmationResponse"
+      />
     </div>
   </div>
 </template>
@@ -75,7 +75,7 @@ const closeForm = (shouldReload, success) => {
 const dataForm = ref({
   nombre: '',
   es_optativa: false,
-  es_acompanamiento: false,
+  es_tecnica: false,
   activo: true,
 });
 
@@ -88,17 +88,25 @@ onMounted(() => {
     dataForm.value = {
       nombre: props.asignaturaData.nombre,
       es_optativa: props.asignaturaData.es_optativa,
-      es_acompanamiento: props.asignaturaData.es_acompanamiento,
+      es_tecnica: props.asignaturaData.es_tecnica,
       activo: props.asignaturaData.activo,
     };
   }
+});
+
+watch(() => dataForm.value.es_optativa, (newValue) => {
+  if (newValue) dataForm.value.es_tecnica = false;
+});
+
+watch(() => dataForm.value.es_tecnica, (newValue) => {
+  if (newValue) dataForm.value.es_optativa = false;
 });
 
 const clearForm = () => {
   dataForm.value = {
     nombre: '',
     es_optativa: false,
-    es_acompanamiento: false,
+    es_tecnica: false,
     activo: true,
   };
   confirmationMessage.value = '';
@@ -144,7 +152,7 @@ const saveData = async () => {
       result = await asignaturaService.updateAsignatura(props.asignaturaData.id, dataForm.value);
       break;
   }
-  const shouldReload = result === true ? true : false;
+  const shouldReload = result === true;
   closeForm(shouldReload, result);
 };
 </script>
