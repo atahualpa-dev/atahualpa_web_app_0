@@ -1,15 +1,33 @@
 <template>
-  <div class="modal">
-    <form @submit.prevent="guardar">
-      <label>Nombre</label>
-      <input v-model="form.nombre" required class="input" />
-      <label>Activo</label>
-      <input type="checkbox" v-model="form.activo" />
-      <div class="mt-2">
-        <button type="submit" class="btn btn-primary">Guardar</button>
-        <button type="button" @click="$emit('close')" class="btn">Cancelar</button>
+  <div class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30 z-50">
+    <div class="bg-white rounded-lg shadow-lg w-full max-w-md p-8 relative"
+         style="max-height: 90vh; display: flex; flex-direction: column;">
+      <button
+        class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl"
+        @click="$emit('close')"
+        title="Cerrar"
+      >×</button>
+      <h2 class="text-xl font-bold mb-6">{{ form.id ? 'Editar' : 'Nueva' }} Función</h2>
+      <div v-if="mensaje.text" :class="mensaje.exito ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="mb-4 px-4 py-2 rounded text-center font-semibold">
+        {{ mensaje.text }}
       </div>
-    </form>
+      <div style="overflow-y: auto; flex: 1;">
+        <form @submit.prevent="guardar" class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold mb-1">Nombre*</label>
+            <input v-model="form.nombre" required class="input-form" />
+          </div>
+          <div class="flex items-center gap-2 mt-2">
+            <input type="checkbox" v-model="form.activo" id="activo" class="accent-blue-600" />
+            <label for="activo" class="text-sm">Activo</label>
+          </div>
+          <div class="flex justify-end gap-2 mt-6">
+            <button type="button" @click="$emit('close')" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition">Cancelar</button>
+            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -21,25 +39,47 @@ const props = defineProps({ funcion: Object });
 const emit = defineEmits(['close', 'saved']);
 
 const form = reactive({
+  id: null,
   nombre: '',
   activo: true,
 });
 
+const mensaje = reactive({ text: '', exito: true });
+
 watch(() => props.funcion, (nuevo) => {
   if (nuevo) Object.assign(form, nuevo);
   else {
+    form.id = null;
     form.nombre = '';
     form.activo = true;
   }
 }, { immediate: true });
 
 const guardar = async () => {
-  if (props.funcion && props.funcion.id) {
-    await funcionesService.update(props.funcion.id, form);
-  } else {
-    await funcionesService.create(form);
+  try {
+    if (form.id) {
+      await funcionesService.update(form.id, form);
+      mensaje.text = 'Función actualizada correctamente.';
+    } else {
+      await funcionesService.create(form);
+      mensaje.text = 'Función creada correctamente.';
+    }
+    mensaje.exito = true;
+    emit('saved');
+    setTimeout(() => {
+      mensaje.text = '';
+      emit('close');
+    }, 1200);
+  } catch (e) {
+    mensaje.text = 'Ocurrió un error al guardar la función.';
+    mensaje.exito = false;
+    setTimeout(() => mensaje.text = '', 2500);
   }
-  emit('saved');
-  emit('close');
 };
 </script>
+
+<style scoped>
+.input-form {
+  @apply w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-200 transition;
+}
+</style>

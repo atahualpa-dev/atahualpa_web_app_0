@@ -43,16 +43,16 @@
         {
             title: "gestión de personal docente",
             cards: [
-                { name: "docentes", url: "/" , description:"Información de docentes"},
-                { name: "relaciones laborales", url: "/", description: "Tipos de contrato" },
-                { name: "funciones", url: "/", description:"Tipos de roles y responsabilidades de la institución" },
+                { name: "docentes", url: "/docentes" , description:"Información de docentes"},
+                { name: "relaciones laborales", url: "/relaciones", description: "Tipos de contrato" },
+                { name: "funciones", url: "/funciones", description:"Tipos de roles y responsabilidades de la institución" },
             ]
         },
         {
             title: "información de estudiantes y representantes",
             cards: [
-                { name: "estudiantes", url: "/", description:"Gestión de alumnos" },
-                { name: "representantes", url: "/", description:"Información de padres de familia/tutores legales" },
+                { name: "estudiantes", url: "/estudiantes", description:"Gestión de alumnos" },
+                { name: "representantes", url: "/representantes", description:"Información de padres de familia/tutores legales" },
             ]
         },
         {
