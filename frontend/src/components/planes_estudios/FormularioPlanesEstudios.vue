@@ -4,21 +4,22 @@
       <SideBarView />
     </div>
 
-    <main id="content" class="md:ml-[25%] lg:ml-[20%] p-6">
+    <main id="content" class="md:fixed inset-0 md:ml-[25%] lg:ml-[20%] overflow-y-auto flex flex-col items-center">
       <h2
         class="base-h2 text-base mt-2 md:text-xl text-center capitalize p-1 md:p-2 bg-white mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
         Formulario de Planes de Estudio
       </h2>
 
-      <form class="flex flex-col items-start"  @submit.prevent="showConfirmationView" @keydown.enter.prevent>
+      <form class="flex flex-col items-start w-full px-4 md:px-6"  @submit.prevent="showConfirmationView" @keydown.enter.prevent>
         <section id="info-general" class="w-full mt-6 bg-white px-6 py-5 rounded-xl shadow-xl border border-gray-200">
           <p class="text-lg font-semibold text-gray-800 border-b-2 border-amber-400 pb-1 mb-4">Información general</p>
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             <div class="flex flex-col relative">
               <label class="text-sm font-medium text-gray-700 mb-1 obligatorio">Curso: </label>
-              <input class="base-input text-sm py-2 px-3" type="text" 
+              <input class="base-input text-sm py-2 px-3 disabled:cursor-not-allowed disabled:bg-gray-200" type="text" 
               placeholder="Click para buscar cursos" 
               readonly
+              :disabled="props.mode === 'update'"
               @click="visibleCursoSearch = true"
               :value="selectedCurso ?  `${selectedCurso.nombre} - ${selectedCurso.subnivel}` : ''"/>
               <div class="absolute inset-0 z-10" v-if="visibleCursoSearch">
@@ -80,9 +81,7 @@
             <div class="col-span-2 flex flex-col items-center gap-2">
               <span class="text-xs font-medium text-red-500" v-if="selectedAsignaturas.length > 0 && !verifySelectedAsignaturas()">Datos de tabla inválidos/incompletos</span>
               <span class="text-xs text-red-500 font-medium"  
-                v-if="dataFormPlanEstudio.periodos_pedagogicos_requeridos
-                  && (dataFormPlanEstudio.periodos_asignaturas_optativas 
-                  || dataFormPlanEstudio.periodos_bachillerato_tecnico)"
+                v-if="dataFormPlanEstudio.periodos_pedagogicos_requeridos && !verifyPeriodos()"
                 >Error de consistencia de horas
               </span>
               <table class=" bg-white shadow-xl rounded-lg ">
@@ -122,20 +121,18 @@
           </button>
         </section>
       </form>
-
-      <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <VentanaConfirmacion
-        :message="confirmationMessage"
-        @response="handleConfirmationResponse"
-      />
-    </div>
     </main>
+    <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <VentanaConfirmacion
+          :message="confirmationMessage"
+          @response="handleConfirmationResponse"/>
+      </div>
   </div>
 </template>
 
 <script setup>
 import SideBarView from '../SideBarView.vue';
-import {ref, computed} from 'vue';
+import {ref, computed, onMounted} from 'vue';
 const visibleCursoSearch = ref(false);
 const visibleAsignaturaSearch = ref(false);
 const visibleConfirmationView = ref(false);
@@ -156,6 +153,32 @@ const props = defineProps({
     type: String,
     default: 'create',
   },
+  id: {
+    type: Number,
+    default: null,
+    required: false,
+  },
+});
+
+onMounted(async () =>{
+  if(props.mode === 'update'){
+    const plan = await planEstudioService.getPlanEstudioById(props.id);
+    setSelectedCurso(plan.curso_detalle);
+    dataFormPlanEstudio.value = {
+      curso: plan.curso_detalle.id,
+      periodos_pedagogicos_requeridos: plan.periodos_pedagogicos_requeridos,
+      periodos_acompanamiento: plan.periodos_acompanamiento,
+      periodos_asignaturas_optativas: plan.periodos_asignaturas_optativas,
+      periodos_bachillerato_tecnico: plan.periodos_bachillerato_tecnico,
+    }
+    selectedAsignaturas.value = plan.plan_estudio_detalle.map(detalle => ({
+      id: detalle.asignatura.id,
+      nombre: detalle.asignatura.nombre,
+      nro_horas: detalle.nro_periodos,
+      es_optativa: detalle.asignatura.es_optativa,
+      es_tecnica: detalle.asignatura.es_tecnica,
+    }));
+  }
 });
 
 const dataFormPlanEstudio = ref({
@@ -290,10 +313,13 @@ const saveData = async () =>{
       detallePlanEstudioResult = await saveDetallesPlanEstudio(planEstudioResult);
       break;
     case 'update':
-      //Implementar
+      planEstudioResult = await planEstudioService.updatePlanEstudio(props.id, dataFormPlanEstudio.value);
+      if (!planEstudioResult.success) return false;
+      await detallePlanEstudioService.deleteDetallesByPlan(props.id);
+      detallePlanEstudioResult = await saveDetallesPlanEstudio(planEstudioResult);
       break;
   }
-  console.log("Plan de estudio guardado exitosamente:", planEstudioResult);
+  //console.log("Plan de estudio guardado exitosamente:", planEstudioResult);
   return planEstudioResult && detallePlanEstudioResult;
 }
 

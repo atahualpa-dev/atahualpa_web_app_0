@@ -269,6 +269,7 @@ class PlanEstudioSerializer(serializers.ModelSerializer):
     curso = serializers.PrimaryKeyRelatedField(queryset= academico_models.Curso.objects.filter(activo=True), write_only=True)
     #CAMPOS DE LECTURA
     curso_detalle = serializers.SerializerMethodField()
+    plan_estudio_detalle = serializers.SerializerMethodField()
     def validate(self, attrs):
         curso = attrs.get('curso')
         if curso:
@@ -283,7 +284,10 @@ class PlanEstudioSerializer(serializers.ModelSerializer):
             return simple_serializers.CursoSimpleSerializer(instance.curso).data
         else:
             return None
-        
+    def get_plan_estudio_detalle(self, instance):
+        detalles = academico_models.DetallePlanEstudio.objects.filter(plan_estudio=instance)
+        return simple_serializers.DetallePlanEstudioSimpleSerializer(detalles, many=True).data
+    
 class DetallePlanEstudioSerializer(serializers.ModelSerializer):
     class Meta:
         model = academico_models.DetallePlanEstudio

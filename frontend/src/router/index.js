@@ -37,6 +37,7 @@ const routes = [
         meta: { requiresAuth: true },
         props: route => ({
             mode: route.query.mode || 'create',
+            id: route.query.id ? Number(route.query.id) : null,
         })
     },
 ]

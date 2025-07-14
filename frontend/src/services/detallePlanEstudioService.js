@@ -45,10 +45,27 @@ const deleteDetallePlanEstudio = async (id) => {
   }
 };
 
+const deleteDetallesByPlan = async (planEstudioId) => {
+    let result = false;
+    try{
+        const response = await api.post("/academico/detalles_plan_estudio/delete_detalles_by_plan/", {
+            plan_estudio: planEstudioId
+        });
+        if (response.status !== 204) {
+            throw new Error("Fallo al eliminar los detalles del plan de estudio");
+        }
+        result = true;
+    }catch (error) {
+        console.error("Error al eliminar detalles del plan de estudio:", error);
+    }
+    return result;
+}
+
 const detallePlanEstudioService = {
   createDetallePlanEstudio,
   updateDetallePlanEstudio,
   deleteDetallePlanEstudio,
+  deleteDetallesByPlan,
 };
 
 export default detallePlanEstudioService;

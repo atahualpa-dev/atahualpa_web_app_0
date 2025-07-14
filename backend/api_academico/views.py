@@ -343,3 +343,11 @@ class DetallePlanEstudioViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     def get_queryset(self):
         return models.DetallePlanEstudio.objects.filter(asignatura__activo=True, plan_estudio__activo=True)
+    @action(detail=False, methods=['POST'])
+    def delete_detalles_by_plan(self, request):
+        plan_estudio_id = request.data.get('plan_estudio')
+        if not plan_estudio_id:
+            return Response({'error': 'El ID del plan de estudio es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
+        detalles = models.DetallePlanEstudio.objects.filter(plan_estudio_id=plan_estudio_id)
+        detalles.delete()
+        return Response({'message': 'Detalles eliminados exitosamente'}, status=status.HTTP_204_NO_CONTENT)
