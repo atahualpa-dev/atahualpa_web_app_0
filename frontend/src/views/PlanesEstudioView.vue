@@ -15,7 +15,7 @@
                 type="text"
                 placeholder="Buscar planes (eg: curso)"
                 v-model="search" />
-                <router-link to="formulario-planes-estudio">
+                <router-link :to="{ name: 'form-planes-estudio', query: { mode: 'create' } }">
                     <button class="base-button py-2 text-sm px-3 hover:scale-100" @click="abrirFormularioNuevo">
                     + Nuevo curso
                     </button>

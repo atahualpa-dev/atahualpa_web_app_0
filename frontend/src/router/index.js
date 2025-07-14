@@ -31,7 +31,14 @@ const routes = [
     { path: '/asignaturas', name: 'asignaturas', component: AsignaturasView, meta: { requiresAuth: true }},
     { path: '/cursos', name: 'cursos', component: CursosView, meta: { requiresAuth: true }},
     { path: '/planes-estudio', name: 'planes', component: PlanesEstudioView, meta: { requiresAuth: true }},
-    { path: '/formulario-planes-estudio', name: 'form-planes-estudio', component: FormularioPlanesEstudios, meta: { requiresAuth: true }},
+    { path: '/formulario-planes-estudio', 
+        name: 'form-planes-estudio', 
+        component: FormularioPlanesEstudios, 
+        meta: { requiresAuth: true },
+        props: route => ({
+            mode: route.query.mode || 'create',
+        })
+    },
 ]
 
 const router = createRouter({

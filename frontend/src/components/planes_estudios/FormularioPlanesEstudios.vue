@@ -10,7 +10,7 @@
         Formulario de Planes de Estudio
       </h2>
 
-      <form class="flex flex-col items-start" >
+      <form class="flex flex-col items-start"  @submit.prevent="showConfirmationView" @keydown.enter.prevent>
         <section id="info-general" class="w-full mt-6 bg-white px-6 py-5 rounded-xl shadow-xl border border-gray-200">
           <p class="text-lg font-semibold text-gray-800 border-b-2 border-amber-400 pb-1 mb-4">Información general</p>
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -122,6 +122,13 @@
           </button>
         </section>
       </form>
+
+      <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <VentanaConfirmacion
+        :message="confirmationMessage"
+        @response="handleConfirmationResponse"
+      />
+    </div>
     </main>
   </div>
 </template>
@@ -131,6 +138,8 @@ import SideBarView from '../SideBarView.vue';
 import {ref, computed} from 'vue';
 const visibleCursoSearch = ref(false);
 const visibleAsignaturaSearch = ref(false);
+const visibleConfirmationView = ref(false);
+const confirmationMessage = ref('');
 const selectedCurso = ref(null);
 const selectedAsignatura = ref(null);
 const selectedAsignaturas = ref([]);
@@ -138,6 +147,16 @@ const exclude_optativas = ref(false);
 const exclude_tecnicas = ref(false);
 import BusquedaCursos from '../cursos/BusquedaCursos.vue';
 import BusquedaAsignaturas from '../asignaturas/BusquedaAsignaturas.vue';
+import VentanaConfirmacion from '../VentanaConfirmacion.vue';
+import planEstudioService from '../../services/planEstudioService';
+import detallePlanEstudioService from '../../services/detallePlanEstudioService';
+
+const props = defineProps({
+  mode: {
+    type: String,
+    default: 'create',
+  },
+});
 
 const dataFormPlanEstudio = ref({
   curso: null,
@@ -222,7 +241,8 @@ const verifyPeriodos = () =>{
   });
   return total === periodos_pedagogicos_requeridos &&
     ((subnivel === 'BT' && totalPeriodosBachillerato === periodos_bachillerato_tecnico) ||
-    (subnivel === 'BGU' && totalPeriodosOptativas === periodos_asignaturas_optativas));
+    (subnivel === 'BGU' && totalPeriodosOptativas === periodos_asignaturas_optativas) ||
+    (subnivel === 'EGB'));
 }
 
 const verifyNumberField = (value) => {
@@ -248,6 +268,52 @@ const isSaveButtonDisabled = computed(() => {
   );
 });
 
+const showConfirmationView = () => {
+  confirmationMessage.value =
+    props.mode === 'create' ? '¿Desea crear el plan de estudio?' : '¿Desea guardar los cambios?';
+  visibleConfirmationView.value = true;
+};
+
+const handleConfirmationResponse = (response) => {
+  visibleConfirmationView.value = false;
+  if (response === false) return;
+  saveData();
+};
+
+const saveData = async () =>{
+  let planEstudioResult = null;
+  let detallePlanEstudioResult = false;
+  switch (props.mode) {
+    case 'create':
+      planEstudioResult = await planEstudioService.createPlanEstudio(dataFormPlanEstudio.value);
+      if (!planEstudioResult.success) return false;
+      detallePlanEstudioResult = await saveDetallesPlanEstudio(planEstudioResult);
+      break;
+    case 'update':
+      //Implementar
+      break;
+  }
+  console.log("Plan de estudio guardado exitosamente:", planEstudioResult);
+  return planEstudioResult && detallePlanEstudioResult;
+}
+
+const saveDetallesPlanEstudio = async (planEstudioResult) =>{
+  if (selectedAsignaturas.value.length === 0) return false;
+  try{
+    const detalles = selectedAsignaturas.value.map(asignatura => ({
+      plan_estudio: planEstudioResult.plan.id,
+      asignatura: asignatura.id,
+      nro_periodos: asignatura.nro_horas,
+    }));
+    detalles.forEach(async detalle => {
+      await detallePlanEstudioService.createDetallePlanEstudio(detalle);
+    });
+    return true;
+  }catch (error) {
+    console.error("Error al guardar detalles del plan de estudio:", error);
+    return false;
+  }
+}
 
 </script>
 
