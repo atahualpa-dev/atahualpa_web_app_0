@@ -70,6 +70,19 @@ const search = ref('');
 
 const emit = defineEmits(['selectedAsignatura']);
 
+const props = defineProps({
+  exclude_optativas:{
+    type:Boolean,
+    required: false,
+    default: false,
+  },
+  exclude_tecnicas:{
+    type:Boolean,
+    required: false,
+    default: false,
+  }
+})
+
 onMounted(() => {
   loadAsignaturas(1);
 });
@@ -82,6 +95,12 @@ watch(search, async (newSearch) => {
 
 const loadAsignaturas = async (page, query = null) => {
   const result = await asignaturaService.getAsignaturas(page, query);
+  if (props.exclude_optativas) {
+    result.asignaturas = result.asignaturas.filter(asignatura => !asignatura.es_optativa);
+  }
+  if (props.exclude_tecnicas) {
+    result.asignaturas = result.asignaturas.filter(asignatura => !asignatura.es_tecnica);
+  }
   asignaturas.value = result.asignaturas;
   totalPages.value = result.totalPages;
   currentPage.value = page;

@@ -15,7 +15,7 @@
           <p class="text-lg font-semibold text-gray-800 border-b-2 border-amber-400 pb-1 mb-4">Información general</p>
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             <div class="flex flex-col relative">
-              <label class="text-sm font-medium text-gray-700 mb-1">Curso: </label>
+              <label class="text-sm font-medium text-gray-700 mb-1 obligatorio">Curso: </label>
               <input class="base-input text-sm py-2 px-3" type="text" 
               placeholder="Click para buscar cursos" 
               readonly
@@ -28,20 +28,31 @@
               </div>
             </div>
             <div class="flex flex-col">
-              <label class="text-sm font-medium text-gray-700 mb-1">Nro. periodos requeridos:</label>
-              <input class="base-input text-sm py-2 px-3" type="number" min="0" placeholder="Ej: 4" />
-            </div>
-            <div class="flex flex-col">
-              <label class="text-sm font-medium text-gray-700 mb-1">Periodos de acompañamiento:</label>
-              <input class="base-input text-sm py-2 px-3" type="number" min="0" readonly value="1" />
+              <label class="text-sm font-medium text-gray-700 mb-1 obligatorio">Nro. periodos requeridos:</label>
+              <span class="text-xs text-red-500 font-medium" 
+                v-if="dataFormPlanEstudio.periodos_pedagogicos_requeridos &&
+                  !verifyNumberField(dataFormPlanEstudio.periodos_pedagogicos_requeridos)"
+                >(Nro no válido)
+              </span>
+              <input class="base-input text-sm py-2 px-3" type="number" min="0"  placeholder="Ej: 4" v-model="dataFormPlanEstudio.periodos_pedagogicos_requeridos" />
             </div>
             <div class="flex flex-col" v-if="selectedCurso && selectedCurso.subnivel === 'BGU'">
-              <label class="text-sm font-medium text-gray-700 mb-1">Periodos para asignaturas optativas:</label>
-              <input class="base-input text-sm py-2 px-3" type="number" min="0" />
+              <label class="text-sm font-medium text-gray-700 mb-1 obligatorio">Periodos para asignaturas optativas:</label>
+              <span class="text-xs text-red-500 font-medium" 
+                v-if="dataFormPlanEstudio.periodos_asignaturas_optativas&&
+                  !verifyNumberField(dataFormPlanEstudio.periodos_asignaturas_optativas)"
+                >(Nro no válido)
+              </span>
+              <input class="base-input text-sm py-2 px-3" type="number" min="0"  v-model="dataFormPlanEstudio.periodos_asignaturas_optativas"/>
             </div>
             <div class="flex flex-col" v-else-if="selectedCurso && selectedCurso.subnivel === 'BT'">
-              <label class="text-sm font-medium text-gray-700 mb-1">Periodos para bachillerato técnico:</label>
-              <input class="base-input text-sm py-2 px-3" type="number" min="0" />
+              <label class="text-sm font-medium text-gray-700 mb-1 obligatorio">Periodos para bachillerato técnico:</label>
+              <span class="text-xs text-red-500 font-medium" 
+                v-if="dataFormPlanEstudio.periodos_bachillerato_tecnico &&
+                  !verifyNumberField(dataFormPlanEstudio.periodos_bachillerato_tecnico)"
+                >(Nro no válido)
+              </span>
+              <input class="base-input text-sm py-2 px-3" type="number" min="0" v-model="dataFormPlanEstudio.periodos_bachillerato_tecnico" />
             </div>
           </div>
         </section>
@@ -50,45 +61,55 @@
           <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
             <div class="flex flex-col items-start relative">
               <label class="text-sm font-medium text-gray-700 mb-1">Elegir asignatura: </label>
-              <input class="base-input w-full text-sm py-2 px-3" type="text"
+              <input class="base-input w-full text-sm py-2 px-3 disabled:cursor-not-allowed disabled:bg-gray-200" type="text"
               placeholder="Click para buscar asignaturas" 
               readonly
               @click="visibleAsignaturaSearch = true"
-              :value="selectedAsignatura ? selectedAsignatura.nombre : ''"/>
+              :value="selectedAsignatura ? selectedAsignatura.nombre : ''"
+              :disabled="!selectedCurso"/>
               <div class="absolute inset-0 z-10 " v-if="visibleAsignaturaSearch">
                 <BusquedaAsignaturas 
                   @selected-asignatura="setSelectedAsignatura"
-                  >
+                  :exclude_optativas="exclude_optativas"
+                  :exclude_tecnicas="exclude_tecnicas">
                 </BusquedaAsignaturas>
               </div>
               <button class="text-white bg-emerald-600 hover:bg-emerald-700 rounded-md text-xs p-1 font-medium mt-2"
               @click.prevent="addAsignatura(selectedAsignatura)">Agregar</button>
             </div>
-
-            <table class=" bg-white shadow-xl rounded-lg col-span-2">
-              <thead class="bg-gray-100 text-sm hidden lg:table-header-group">
-                <tr>
-                  <th class="py-1 px-4">Asignatura</th>
-                  <th class="py-1 px-4">Nro de horas</th>
-                  <th class="py-1 px-4">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="asignatura in selectedAsignaturas" class="mt-2" :key="asignatura.id">
-                  <td class="py-1 px-3 text-sm text-gray-700">{{ asignatura.nombre }}</td>
-                  <td class="py-1 px-3">
-                    <input type="number" 
-                    min="0"
-                    class="border-2 border-gray-300 rounded py-1 px-2 text-sm text-gray-700 outline-none focus:ring-2 focus:ring-sky-700 focus:border-none"
-                    v-model="asignatura.nro_horas">
-                  </td>
-                  <td class="py-1 px-3">
-                    <button class="text-white bg-red-600 hover:bg-red-700 rounded-md text-xs p-1 font-medium"
-                    @click.prevent="removeAsignatura(asignatura.id)">Eliminar</button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="col-span-2 flex flex-col items-center gap-2">
+              <span class="text-xs font-medium text-red-500" v-if="selectedAsignaturas.length > 0 && !verifySelectedAsignaturas()">Datos de tabla inválidos/incompletos</span>
+              <span class="text-xs text-red-500 font-medium"  
+                v-if="dataFormPlanEstudio.periodos_pedagogicos_requeridos
+                  && (dataFormPlanEstudio.periodos_asignaturas_optativas 
+                  || dataFormPlanEstudio.periodos_bachillerato_tecnico)"
+                >Error de consistencia de horas
+              </span>
+              <table class=" bg-white shadow-xl rounded-lg ">
+                <thead class="bg-gray-100 text-sm hidden lg:table-header-group">
+                  <tr>
+                    <th class="py-1 px-4">Asignatura</th>
+                    <th class="py-1 px-4">Nro de horas</th>
+                    <th class="py-1 px-4">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="asignatura in selectedAsignaturas" class="mt-2" :key="asignatura.id">
+                    <td class="py-1 px-3 text-sm text-gray-700">{{ asignatura.nombre }}</td>
+                    <td class="py-1 px-3">
+                      <input type="number" 
+                      min="0"
+                      class="border-2 border-gray-300 rounded py-1 px-2 text-sm text-gray-700 outline-none focus:ring-2 focus:ring-sky-700 focus:border-none"
+                      v-model="asignatura.nro_horas">
+                    </td>
+                    <td class="py-1 px-3">
+                      <button class="text-white bg-red-600 hover:bg-red-700 rounded-md text-xs p-1 font-medium"
+                      @click.prevent="removeAsignatura(asignatura.id)">Eliminar</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </section>
 
@@ -96,7 +117,7 @@
           <button class="base-button py-1 px-3 bg-red-500 text-white hover:bg-red-600" type="submit">
             Cancelar
           </button>
-          <button class="base-button py-1 px-3 bg-blue-600 text-white" type="submit">
+          <button class="base-button py-1 px-3 bg-blue-600 text-white" type="submit" :disabled="isSaveButtonDisabled">
             Guardar
           </button>
         </section>
@@ -107,19 +128,47 @@
 
 <script setup>
 import SideBarView from '../SideBarView.vue';
-import {ref} from 'vue';
+import {ref, computed} from 'vue';
 const visibleCursoSearch = ref(false);
 const visibleAsignaturaSearch = ref(false);
 const selectedCurso = ref(null);
 const selectedAsignatura = ref(null);
 const selectedAsignaturas = ref([]);
+const exclude_optativas = ref(false);
+const exclude_tecnicas = ref(false);
 import BusquedaCursos from '../cursos/BusquedaCursos.vue';
 import BusquedaAsignaturas from '../asignaturas/BusquedaAsignaturas.vue';
+
+const dataFormPlanEstudio = ref({
+  curso: null,
+  periodos_pedagogicos_requeridos: null,
+  periodos_acompanamiento: 1,
+  periodos_asignaturas_optativas: 0,  
+  periodos_bachillerato_tecnico: 0,
+  activo: true,
+});
 
 const setSelectedCurso = (curso) => {
   visibleCursoSearch.value = false;
   if(!curso ) return;
+  dataFormPlanEstudio.value.curso = curso.id;
   selectedCurso.value = curso;
+
+  switch (curso.subnivel) {
+    case 'BGU':
+      exclude_optativas.value = false;
+      exclude_tecnicas.value = true;
+      break;
+    case 'BT':
+      exclude_optativas.value = true;
+      exclude_tecnicas.value = false;
+      break;
+    default:
+      exclude_optativas.value = true;
+      exclude_tecnicas.value = true;
+      break;
+  }
+  selectedAsignaturas.value = [];
 }
 const setSelectedAsignatura = (asignatura) => {
   visibleAsignaturaSearch.value = false;
@@ -134,7 +183,6 @@ const addAsignatura = (asignatura) =>{
       nro_horas : null
     }
     selectedAsignaturas.value.push(a);
-    console.log(selectedAsignaturas.value);
   };
   selectedAsignatura.value = null;
 }
@@ -146,6 +194,59 @@ const asignaturaAdded = (id) =>{
 const removeAsignatura = (id) => {
   selectedAsignaturas.value = selectedAsignaturas.value.filter((a) => a.id !== id);
 }
+
+const verifySelectedAsignaturas = () =>{
+  let result = !selectedAsignaturas.value.some(
+    asignatura => !asignatura.nro_horas 
+    || !verifyNumberField(asignatura.nro_horas)
+  );
+  return result;
+}
+
+const verifyPeriodos = () =>{
+  const periodos_pedagogicos_requeridos = dataFormPlanEstudio.value.periodos_pedagogicos_requeridos;
+  const periodos_bachillerato_tecnico = dataFormPlanEstudio.value.periodos_bachillerato_tecnico;
+  const periodos_asignaturas_optativas = dataFormPlanEstudio.value.periodos_asignaturas_optativas;
+  const subnivel = selectedCurso.value ? selectedCurso.value.subnivel : null;
+  let total = 0;
+  let totalPeriodosBachillerato = 0;
+  let totalPeriodosOptativas = 0;
+
+  selectedAsignaturas.value.forEach((asignatura) => {
+    total += asignatura.nro_horas;
+    if (asignatura.es_tecnica) {
+      totalPeriodosBachillerato += asignatura.nro_horas;
+    } else if (asignatura.es_optativa) {
+      totalPeriodosOptativas += asignatura.nro_horas;
+    }
+  });
+  return total === periodos_pedagogicos_requeridos &&
+    ((subnivel === 'BT' && totalPeriodosBachillerato === periodos_bachillerato_tecnico) ||
+    (subnivel === 'BGU' && totalPeriodosOptativas === periodos_asignaturas_optativas));
+}
+
+const verifyNumberField = (value) => {
+  if (!value) return false;
+  if(value <= 0) return false;
+  return value % 1 === 0;
+}
+
+const isSaveButtonDisabled = computed(() => {
+  const periodos_pedagogicos_requeridos = dataFormPlanEstudio.value.periodos_pedagogicos_requeridos;
+  const periodos_bachillerato_tecnico = dataFormPlanEstudio.value.periodos_bachillerato_tecnico;
+  const periodos_asignaturas_optativas = dataFormPlanEstudio.value.periodos_asignaturas_optativas;
+  const subnivel = selectedCurso.value ? selectedCurso.value.subnivel : null;
+
+  return (
+    !selectedCurso.value ||
+    selectedAsignaturas.value.length === 0 ||
+    !verifyNumberField(periodos_pedagogicos_requeridos) ||
+    (subnivel === 'BT' && (!verifyNumberField(periodos_bachillerato_tecnico))) ||
+    (subnivel === 'BGU' && ( !verifyNumberField(periodos_asignaturas_optativas))) ||
+    !verifySelectedAsignaturas() ||
+    !verifyPeriodos()
+  );
+});
 
 
 </script>
