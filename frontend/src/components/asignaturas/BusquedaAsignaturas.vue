@@ -32,6 +32,8 @@
           @click="selectAsignatura(asignatura)"
         >
           {{ asignatura.nombre }}
+          <span v-if="asignatura.es_optativa" class="text-xs text-sky-600">(Optativa)</span>
+          <span v-if="asignatura.es_tecnica" class="text-xs text-sky-600">(Técnica)</span>
         </li>
       </ul>
 
@@ -71,16 +73,11 @@ const search = ref('');
 const emit = defineEmits(['selectedAsignatura']);
 
 const props = defineProps({
-  exclude_optativas:{
-    type:Boolean,
+  extraFilters: {
+    type: Object,
+    default: null,
     required: false,
-    default: false,
   },
-  exclude_tecnicas:{
-    type:Boolean,
-    required: false,
-    default: false,
-  }
 })
 
 onMounted(() => {
@@ -94,13 +91,7 @@ watch(search, async (newSearch) => {
 });
 
 const loadAsignaturas = async (page, query = null) => {
-  const result = await asignaturaService.getAsignaturas(page, query);
-  if (props.exclude_optativas) {
-    result.asignaturas = result.asignaturas.filter(asignatura => !asignatura.es_optativa);
-  }
-  if (props.exclude_tecnicas) {
-    result.asignaturas = result.asignaturas.filter(asignatura => !asignatura.es_tecnica);
-  }
+  const result = await asignaturaService.getAsignaturas(page, search.value, props.extraFilters);
   asignaturas.value = result.asignaturas;
   totalPages.value = result.totalPages;
   currentPage.value = page;

@@ -60,12 +60,18 @@ const existsAsignatura = async (nombre, id = null) => {
   return result;
 };
 
-const getAsignaturas = async (page = 1, search = null, pageSize = 20) => {
+const getAsignaturas = async (page = 1, search = null, extraFilters = {}) => {
+  const pageSize = 20;
   let results = null;
   try {
     let url = `/academico/asignaturas/?page=${page}`;
     if (search) {
       url += `&search=${encodeURIComponent(search)}`;
+    }
+    if (extraFilters) {
+      Object.keys(extraFilters).forEach((key) => {
+        url += `&${key}=${encodeURIComponent(extraFilters[key])}`;
+      });
     }
     const response = await api.get(url);
     if (response.status !== 200) {

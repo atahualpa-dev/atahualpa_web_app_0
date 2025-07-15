@@ -24,7 +24,8 @@
               :value="selectedCurso ?  `${selectedCurso.nombre} - ${selectedCurso.subnivel}` : ''"/>
               <div class="absolute inset-0 z-10" v-if="visibleCursoSearch">
                 <BusquedaCursos 
-                  @selected-curso="setSelectedCurso">
+                  @selected-curso="setSelectedCurso"
+                  :extraFilters="{ exclude_with_plan: true }">
                 </BusquedaCursos>
               </div>
             </div>
@@ -71,8 +72,7 @@
               <div class="absolute inset-0 z-10 " v-if="visibleAsignaturaSearch">
                 <BusquedaAsignaturas 
                   @selected-asignatura="setSelectedAsignatura"
-                  :exclude_optativas="exclude_optativas"
-                  :exclude_tecnicas="exclude_tecnicas">
+                  :extra-filters="asignaturaExtraFilters">
                 </BusquedaAsignaturas>
               </div>
               <button class="text-white bg-emerald-600 hover:bg-emerald-700 rounded-md text-xs p-1 font-medium mt-2"
@@ -202,24 +202,30 @@ const dataFormPlanEstudio = ref({
   activo: true,
 });
 
+const asignaturaExtraFilters = ref({
+  exclude_optativas: false,
+  exclude_tecnicas: false,
+});
+
 const setSelectedCurso = (curso) => {
   visibleCursoSearch.value = false;
+  visibleAsignaturaSearch.value = false;
   if(!curso ) return;
   dataFormPlanEstudio.value.curso = curso.id;
   selectedCurso.value = curso;
 
   switch (curso.subnivel) {
     case 'BGU':
-      exclude_optativas.value = false;
-      exclude_tecnicas.value = true;
+      asignaturaExtraFilters.value.exclude_optativas = false;
+      asignaturaExtraFilters.value.exclude_tecnicas = true;
       break;
     case 'BT':
-      exclude_optativas.value = true;
-      exclude_tecnicas.value = false;
+      asignaturaExtraFilters.value.exclude_optativas = true;
+      asignaturaExtraFilters.value.exclude_tecnicas = false;
       break;
     default:
-      exclude_optativas.value = true;
-      exclude_tecnicas.value = true;
+      asignaturaExtraFilters.value.exclude_optativas = true;
+      asignaturaExtraFilters.value.exclude_tecnicas = true;
       break;
   }
   selectedAsignaturas.value = [];
@@ -348,7 +354,7 @@ const saveData = async () =>{
   handleNotification(planEstudioResult && detallePlanEstudioResult);
   setTimeout(() => {
     closeForm();
-  }, 1500);
+  }, 900);
 }
 
 const saveDetallesPlanEstudio = async (planEstudioResult) =>{

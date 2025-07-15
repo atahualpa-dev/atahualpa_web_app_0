@@ -24,7 +24,7 @@
           :key="curso.id"
           class="text-sm text-gray-500 font-medium m-0.5 py-0.5 hover:bg-amber-100 rounded-lg hover:cursor-pointer"
           @click="selectCurso(curso)">
-          {{ curso.nombre }}
+          {{ `${curso.nombre} (${curso.subnivel})` }}
         </li>
       </ul>
 
@@ -61,6 +61,14 @@ const totalPages = ref(0);
 const currentPage = ref(1);
 const search = ref('');
 
+const props = defineProps({
+  extraFilters: {
+    type: Object,
+    default: null,
+    required:false,
+  },
+})
+
 const emit = defineEmits(['selectedCurso']);
 
 onMounted(() => {
@@ -73,8 +81,8 @@ watch(search, async (newSearch) => {
   }, 900);
 });
 
-const loadCursos = async (page, query = null) => {
-  const result = await cursoService.getCursos(page, query);
+const loadCursos = async (page) => {
+  const result = await cursoService.getCursos(page, search.value, props.extraFilters);
   cursos.value = result.cursos;
   totalPages.value = result.totalPages;
   currentPage.value = page;
