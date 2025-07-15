@@ -45,16 +45,16 @@
         {
             title: "gestión de personal docente",
             cards: [
-                { name: "docentes", url: "/", description: "Información de docentes", color: "#3B82F6" },
-                { name: "relaciones laborales", url: "/", description: "Tipos de contrato", color: "#10B981" },
-                { name: "funciones", url: "/", description: "Roles y responsabilidades", color: "#F59E0B" },
+                { name: "docentes", url: "/docentes", description: "Información de docentes", color: "#3B82F6" },
+                { name: "relaciones laborales", url: "/relaciones", description: "Tipos de contrato", color: "#10B981" },
+                { name: "funciones", url: "/funciones", description: "Roles y responsabilidades", color: "#F59E0B" },
             ]
         },
         {
             title: "información de estudiantes y representantes",
             cards: [
-                { name: "estudiantes", url: "/", description:"Gestión de alumnos" },
-                { name: "representantes", url: "/", description:"Información de padres de familia/tutores legales" },
+                { name: "estudiantes", url: "/estudiantes", description:"Gestión de alumnos", color: "#EF4444" },
+                { name: "representantes", url: "/representantes", description:"Información de padres de familia/tutores legales", color:  "#054669" },
             ]
         },
         {

@@ -78,13 +78,13 @@
               <button class="text-white bg-emerald-600 hover:bg-emerald-700 rounded-md text-xs p-1 font-medium mt-2"
               @click.prevent="addAsignatura(selectedAsignatura)">Agregar</button>
             </div>
-            <div class="col-span-2 flex flex-col items-center gap-2">
+            <div class="col-span-1 md:col-span-2 flex flex-col items-center gap-2">
               <span class="text-xs font-medium text-red-500" v-if="selectedAsignaturas.length > 0 && !verifySelectedAsignaturas()">Datos de tabla inválidos/incompletos</span>
               <span class="text-xs text-red-500 font-medium"  
                 v-if="dataFormPlanEstudio.periodos_pedagogicos_requeridos && !verifyPeriodos()"
                 >Error de consistencia de horas
               </span>
-              <table class=" bg-white shadow-xl rounded-lg ">
+              <table class=" bg-white shadow-xl rounded-lg w-full">
                 <thead class="bg-gray-100 text-sm hidden lg:table-header-group">
                   <tr>
                     <th class="py-1 px-4">Asignatura</th>
@@ -93,15 +93,15 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="asignatura in selectedAsignaturas" class="mt-2" :key="asignatura.id">
-                    <td class="py-1 px-3 text-sm text-gray-700">{{ asignatura.nombre }}</td>
-                    <td class="py-1 px-3">
+                  <tr v-for="asignatura in selectedAsignaturas" class="mt-2 block md:table-row mb-2 md:mb-0 align-top" :key="asignatura.id">
+                    <td class="py-2 px-3 text-sm text-gray-700" data-label="Asignatura">{{ asignatura.nombre }}</td>
+                    <td class="py-1 px-3" data-label="Nro de horas">
                       <input type="number" 
                       min="0"
-                      class="border-2 border-gray-300 rounded py-1 px-2 text-sm text-gray-700 outline-none focus:ring-2 focus:ring-sky-700 focus:border-none"
+                      class="border-2 border-gray-300 rounded py-1 px-2 text-sm text-gray-700 outline-none focus:ring focus:ring-sky-700 focus:border-none"
                       v-model="asignatura.nro_horas">
                     </td>
-                    <td class="py-1 px-3">
+                    <td class="py-2 px-3" data-label="Acciones">
                       <button class="text-white bg-red-600 hover:bg-red-700 rounded-md text-xs p-1 font-medium"
                       @click.prevent="removeAsignatura(asignatura.id)">Eliminar</button>
                     </td>
@@ -143,8 +143,6 @@ const confirmationMessage = ref('');
 const selectedCurso = ref(null);
 const selectedAsignatura = ref(null);
 const selectedAsignaturas = ref([]);
-const exclude_optativas = ref(false);
-const exclude_tecnicas = ref(false);
 const notificationMessage = ref('');
 const notificationType = ref('');
 const visibleNotification = ref(false);
@@ -377,4 +375,22 @@ const saveDetallesPlanEstudio = async (planEstudioResult) =>{
 
 </script>
 
-<style scoped></style>
+<style scoped>
+@media (max-width: 1024px) {
+  table, tbody, td, tr {
+    display: block;
+  }
+  td {
+    padding: 8px 4px;
+  }
+  td[data-label]::before {
+    content: attr(data-label);
+    font-weight: bold;
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+  th {
+    display: none;
+  }
+}
+</style>
