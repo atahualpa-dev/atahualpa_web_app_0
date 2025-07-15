@@ -113,11 +113,11 @@
         </section>
 
         <section class="w-full flex flex-wrap justify-end gap-3 mt-6 px-6 py-5">
-          <button class="base-button py-1 px-3 bg-red-500 text-white hover:bg-red-600" type="submit">
+          <button class="base-button py-1 px-3 bg-red-500 text-white hover:bg-red-600" type="submit" @click.prevent = "closeForm">
             Cancelar
           </button>
           <button class="base-button py-1 px-3 bg-blue-600 text-white" type="submit" :disabled="isSaveButtonDisabled">
-            Guardar
+            {{ props.mode === 'update' ? 'Guardar Cambios' : 'Crear Plan' }}
           </button>
         </section>
       </form>
@@ -126,7 +126,10 @@
         <VentanaConfirmacion
           :message="confirmationMessage"
           @response="handleConfirmationResponse"/>
-      </div>
+    </div>
+    <div v-if="visibleNotification" class="fixed top-3 right-3 z-50">
+      <Notificacion :message="notificationMessage" :type="notificationType" @close-notification="visibleNotification = false" />
+    </div>
   </div>
 </template>
 
@@ -142,11 +145,16 @@ const selectedAsignatura = ref(null);
 const selectedAsignaturas = ref([]);
 const exclude_optativas = ref(false);
 const exclude_tecnicas = ref(false);
+const notificationMessage = ref('');
+const notificationType = ref('');
+const visibleNotification = ref(false);
 import BusquedaCursos from '../cursos/BusquedaCursos.vue';
 import BusquedaAsignaturas from '../asignaturas/BusquedaAsignaturas.vue';
 import VentanaConfirmacion from '../VentanaConfirmacion.vue';
 import planEstudioService from '../../services/planEstudioService';
 import detallePlanEstudioService from '../../services/detallePlanEstudioService';
+import Notificacion from '../Notificacion.vue';
+import router from '../../router/index';
 
 const props = defineProps({
   mode: {
@@ -180,6 +188,10 @@ onMounted(async () =>{
     }));
   }
 });
+
+const closeForm = () => {
+    router.push({name: 'planes'});
+};
 
 const dataFormPlanEstudio = ref({
   curso: null,
@@ -303,6 +315,19 @@ const handleConfirmationResponse = (response) => {
   saveData();
 };
 
+const handleNotification = (result) => {
+  visibleNotification.value = true;
+  if (result) {
+    notificationType.value = 'success';
+    notificationMessage.value =  'Datos guardados correctamente';
+  } else if(result === false) {
+    notificationType.value = 'error';
+    notificationMessage.value = 'Error al guardar los datos';
+  }else{
+    visibleNotification.value = false;
+  }
+}
+
 const saveData = async () =>{
   let planEstudioResult = null;
   let detallePlanEstudioResult = false;
@@ -313,14 +338,17 @@ const saveData = async () =>{
       detallePlanEstudioResult = await saveDetallesPlanEstudio(planEstudioResult);
       break;
     case 'update':
+      if (!props.id) return false;
       planEstudioResult = await planEstudioService.updatePlanEstudio(props.id, dataFormPlanEstudio.value);
       if (!planEstudioResult.success) return false;
       await detallePlanEstudioService.deleteDetallesByPlan(props.id);
       detallePlanEstudioResult = await saveDetallesPlanEstudio(planEstudioResult);
       break;
   }
-  //console.log("Plan de estudio guardado exitosamente:", planEstudioResult);
-  return planEstudioResult && detallePlanEstudioResult;
+  handleNotification(planEstudioResult && detallePlanEstudioResult);
+  setTimeout(() => {
+    closeForm();
+  }, 1500);
 }
 
 const saveDetallesPlanEstudio = async (planEstudioResult) =>{
