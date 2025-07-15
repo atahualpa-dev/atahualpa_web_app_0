@@ -47,7 +47,10 @@
                       <img :src="editIcon" class="w-7 h-7" alt="Editar" />
                     </button>
                   </router-link>
-                  <!-- Agrega más acciones si deseas -->
+                  <button @click="confirmarEliminar(plan)"
+                    class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs">
+                    <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
+                  </button>
                 </div>
               </td>
             </tr>
@@ -68,6 +71,12 @@
         </button>
       </div>
     </main>
+    <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <VentanaConfirmacion :message="confirmationMessage" @response="handleConfirmationResponse" />
+    </div>
+    <div v-if="visibleNotification" class="fixed top-3 right-3 z-50">
+      <Notificacion :message="notificationMessage" :type="notificationType" @close-notification="visibleNotification = false" />
+    </div>
   </div>
 </template>
 
@@ -77,8 +86,11 @@ import SideBarView from '../components/SideBarView.vue';
 import planEstudioService from '../services/planEstudioService';
 
 import editIcon from '../assets/icons/edit-icon.ico';
+import deleteIcon from '../assets/icons/delete-icon.ico';
 import backArrowIcon from '../assets/icons/back-arrow-icon.ico';
 import nextArrowIcon from '../assets/icons/next-arrow-icon.ico';
+import VentanaConfirmacion from '../components/VentanaConfirmacion.vue';
+import Notificacion from '../components/Notificacion.vue';
 
 const planesEstudio = ref([]);
 const totalPages = ref(1);
@@ -86,6 +98,12 @@ const currentPage = ref(1);
 const search = ref('');
 const loading = ref(true);
 const errorLoading = ref(false);
+const planEliminar = ref(null);
+const visibleConfirmationView = ref(false);
+const confirmationMessage = ref('');
+const visibleNotification = ref(false);
+const notificationMessage = ref('');
+const notificationType = ref('');
 
 const loadPlanesEstudio = async (page, query = null) => {
   loading.value = true;
@@ -105,10 +123,37 @@ onMounted(() => {
   loadPlanesEstudio(1);
 });
 
+const confirmarEliminar = (plan) => {
+  planEliminar.value = plan;
+  confirmationMessage.value = '¿Seguro que deseas eliminar esta asignatura?';
+  visibleConfirmationView.value = true;
+};
+
+const handleConfirmationResponse = async (response) => {
+  visibleConfirmationView.value = false;
+  if (!response) return;
+  const result = await planEstudioService.deletePlanEstudio(planEliminar.value.id);
+  handleNotification(result);
+  if (result) await loadPlanesEstudio(currentPage.value);
+};
+
+function handleNotification(result, message) {
+  visibleNotification.value = true;
+  if (result) {
+    notificationType.value = 'success';
+    notificationMessage.value = message || 'Datos guardados correctamente';
+  } else if(result === false) {
+    notificationType.value = 'error';
+    notificationMessage.value = message || 'Error al guardar los datos';
+  }else{
+    visibleNotification.value = false;
+  }
+}
+
 watch(() => search.value, (newSearch) => {
   setTimeout(() => {
     loadPlanesEstudio(1, newSearch);
-  }, 900);
+  }, 1500);
 });
 
 function nextPage() {
