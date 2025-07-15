@@ -8,6 +8,7 @@ from rest_framework.decorators import api_view
 from rest_framework.decorators import permission_classes
 from rest_framework import viewsets
 from rest_framework import filters
+from django.db import models as models_dj
 
 class RelacionLaboralViewSet(viewsets.ModelViewSet):
     queryset = models.RelacionLaboral.objects.all()
@@ -203,9 +204,19 @@ class CursoViewSet(viewsets.ModelViewSet):
     filter_backends = [filters.SearchFilter]
     search_fields = ['nombre']
     def get_queryset(self):
-        return models.Curso.objects.filter(activo=True)
+        queryset = models.Curso.objects.filter(activo=True)
+        exclude_with_plan = self.request.query_params.get('exclude_with_plan')
+        if exclude_with_plan == 'true':
+            queryset = queryset.annotate(
+                plan_exists = models_dj.Exists(models.PlanEstudio.objects.filter(
+                    curso=models_dj.OuterRef('pk'),
+                    activo=True
+                ))
+            ).filter(plan_exists=False)
+        return queryset
     def destroy(self, request, *args, **kwargs):
         curso = self.get_object()
+        curso.nombre = f'{curso.id}_{curso.nombre}_deleted'
         curso.activo = False
         curso.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -305,7 +316,14 @@ class AsignaturaViewSet(viewsets.ModelViewSet):
     filter_backends = [filters.SearchFilter]
     search_fields = ['nombre']
     def get_queryset(self):
-        return models.Asignatura.objects.filter(activo=True)
+        queryset = models.Asignatura.objects.filter(activo=True)
+        exclude_optativas = self.request.query_params.get('exclude_optativas')
+        exclude_tecnicas = self.request.query_params.get('exclude_tecnicas')
+        if exclude_optativas == 'true':
+            queryset = queryset.filter(es_optativa=False)
+        if exclude_tecnicas == 'true':
+            queryset = queryset.filter(es_tecnica=False)
+        return queryset
     def destroy(self, request, *args, **kwargs):
         asignatura = self.get_object()
         asignatura.nombre = f"{asignatura.id}_{asignatura.nombre}_deleted"
@@ -328,6 +346,8 @@ class PlanEstudioViewSet(viewsets.ModelViewSet):
     queryset = models.PlanEstudio.objects.all()
     serializer_class = serializers.PlanEstudioSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['curso__nombre']
     def get_queryset(self):
         return models.PlanEstudio.objects.filter(activo=True)
     def destroy(self, request, *args, **kwargs):
@@ -342,3 +362,11 @@ class DetallePlanEstudioViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     def get_queryset(self):
         return models.DetallePlanEstudio.objects.filter(asignatura__activo=True, plan_estudio__activo=True)
+    @action(detail=False, methods=['POST'])
+    def delete_detalles_by_plan(self, request):
+        plan_estudio_id = request.data.get('plan_estudio')
+        if not plan_estudio_id:
+            return Response({'error': 'El ID del plan de estudio es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
+        detalles = models.DetallePlanEstudio.objects.filter(plan_estudio_id=plan_estudio_id)
+        detalles.delete()
+        return Response({'message': 'Detalles eliminados exitosamente'}, status=status.HTTP_204_NO_CONTENT)

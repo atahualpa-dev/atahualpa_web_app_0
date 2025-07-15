@@ -169,16 +169,9 @@ class Estudiante(models.Model):
         return f"{nombres} {apellidos} ({self.cedula})"
     
 class Asignatura(models.Model):
-    especialidad = models.ForeignKey(Especialidad, on_delete=models.PROTECT)
     nombre = models.CharField(max_length=60, unique=True)
     es_optativa = models.BooleanField(default=False)
-    es_acompanamiento = models.BooleanField(default=False)
-    class Tipo(models.TextChoices):
-        ACOMPANAMIENTO_AULA = 'ACOMPANAMIENTO_AULA', 'ACOMPANAMIENTO_AULA'
-        ORIENTACION = 'ORIENTACION', 'ORIENTACION'
-        ANIMACION_LECTURA = 'ANIMACION_LECTURA', 'ANIMACION_LECTURA'
-        NINGUNO = 'NINGUNO', 'NINGUNO'
-    tipo = models.CharField(max_length=50, choices=Tipo.choices, default=Tipo.NINGUNO)
+    es_tecnica = models.BooleanField(default=False)
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'asignaturas'
@@ -188,7 +181,9 @@ class Asignatura(models.Model):
 class PlanEstudio(models.Model):
     curso = models.ForeignKey(Curso, on_delete=models.PROTECT, related_name='planes_estudio')
     periodos_pedagogicos_requeridos = models.IntegerField(default=0)
-    horas_complementarias = models.IntegerField(default = 0)
+    periodos_acompanamiento = models.IntegerField(default=1)
+    periodos_asignaturas_optativas = models.IntegerField(default=0)
+    periodos_bachillerato_tecnico = models.IntegerField(default=0)
     activo = models.BooleanField(default=True)
     #Relacion muchos a muchos
     asignaturas = models.ManyToManyField('Asignatura', through='DetallePlanEstudio', related_name='planes_estudio')

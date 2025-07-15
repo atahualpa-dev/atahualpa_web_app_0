@@ -79,18 +79,16 @@ class EstudianteSimpleSerializer(serializers.ModelSerializer):
         return str(obj)
 
 class AsignaturaSimpleSerializer(serializers.ModelSerializer):
-    especialidad = EspecialidadSimpleSerializer()
-    
     class Meta:
         model = academico_models.Asignatura
-        fields = ['id', 'nombre', 'especialidad', 'es_optativa', 'es_acompanamiento', 'tipo']
+        fields = ['id', 'nombre', 'es_optativa', 'es_tecnica']
 
 class PlanEstudioSimpleSerializer(serializers.ModelSerializer):
     curso = CursoSimpleSerializer()
     
     class Meta:
         model = academico_models.PlanEstudio
-        fields = ['id', 'curso', 'periodos_pedagogicos_requeridos', 'horas_complementarias']
+        fields = ['id', 'curso', 'periodos_pedagogicos_requeridos', 'periodos_acompanamiento', 'periodos_asignaturas_optativas', 'periodos_bachillerato_tecnico']
 
 class DetallePlanEstudioSimpleSerializer(serializers.ModelSerializer):
     asignatura = AsignaturaSimpleSerializer()

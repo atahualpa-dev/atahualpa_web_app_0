@@ -9,6 +9,11 @@ import FuncionesView from "../views/FuncionesView.vue";
 import RelacionesView from "../views/RelacionesView.vue";
 import RepresentantesView from "../views/RepresentantesView.vue";
 import GestionPeriodosLectivosView from "../views/GestionPeriodosLectivosView.vue";
+import AsignaturasView from "../views/AsignaturasView.vue";
+import CursosView from "../views/CursosView.vue";
+import PlanesEstudioView from "../views/PlanesEstudioView.vue";
+import FormularioPlanesEstudios from "../components/planes_estudios/FormularioPlanesEstudios.vue";
+import CursoGradoView from "../views/CursoGradoView.vue";
 import api from '../axios.js'
 
 const routes = [
@@ -23,7 +28,20 @@ const routes = [
     { path: '/funciones', name: 'funciones', component: FuncionesView, meta: { requiresAuth: true }},
     { path: '/relaciones', name: 'relaciones', component: RelacionesView, meta: { requiresAuth: true }},
     { path: '/representantes', name: 'representantes', component: RepresentantesView, meta: { requiresAuth: true }},
-    { path: '/gestion-periodos-lectivos', name:'periodos', component: GestionPeriodosLectivosView, meta: { requiresAuth: true }} 
+    { path: '/gestion-periodos-lectivos', name:'periodos', component: GestionPeriodosLectivosView, meta: { requiresAuth: true }} ,
+    { path: '/asignaturas', name: 'asignaturas', component: AsignaturasView, meta: { requiresAuth: true }},
+    { path: '/cursos', name: 'cursos', component: CursosView, meta: { requiresAuth: true }},
+    { path: '/planes-estudio', name: 'planes', component: PlanesEstudioView, meta: { requiresAuth: true }},
+    { path: '/formulario-planes-estudio', 
+        name: 'form-planes-estudio', 
+        component: FormularioPlanesEstudios, 
+        meta: { requiresAuth: true },
+        props: route => ({
+            mode: route.query.mode || 'create',
+            id: route.query.id ? Number(route.query.id) : null,
+        })
+    },
+    {path: '/cursos-paralelos', name:'cursos-paralelos', component: CursoGradoView , meta: { requiresAuth: true }},
 ]
 
 const router = createRouter({
