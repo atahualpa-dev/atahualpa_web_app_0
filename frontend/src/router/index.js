@@ -13,6 +13,7 @@ import AsignaturasView from "../views/AsignaturasView.vue";
 import CursosView from "../views/CursosView.vue";
 import PlanesEstudioView from "../views/PlanesEstudioView.vue";
 import FormularioPlanesEstudios from "../components/planes_estudios/FormularioPlanesEstudios.vue";
+import CursoGradoView from "../views/CursoGradoView.vue";
 import api from '../axios.js'
 
 const routes = [
@@ -40,6 +41,7 @@ const routes = [
             id: route.query.id ? Number(route.query.id) : null,
         })
     },
+    {path: '/cursos-paralelos', name:'cursos-paralelos', component: CursoGradoView , meta: { requiresAuth: true }},
 ]
 
 const router = createRouter({

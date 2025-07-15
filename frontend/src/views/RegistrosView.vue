@@ -64,6 +64,7 @@
                 { name: "cursos", url: "/cursos", description: "Programación académica", color: "#14B8A6" },
                 { name: "planes de estudio", url: "/planes-estudio", description: "Currículo nacional", color: "#F97316" },
                 { name: "grados y paralelos", url: "/", description: "Organización de grupos", color: "#0EA5E9" },
+                {name: "cursos y paralelos", url: "/cursos-paralelos", description: "Organización académica de grupos", color: "#FBBF24" },
             ]
         }
     ]);

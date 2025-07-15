@@ -1,10 +1,6 @@
 <template>
-  <div class="w-full h-full mx-auto p-0 m-0 justify-center">
-    <div>
-      <SideBarView />
-    </div>
-
-    <div v-if="visibleForm" class="absolute inset-0 z-40 bg-black bg-opacity-50 flex items-center justify-center">
+  <div class="w-full mx-auto p-0 m-0 justify-center">
+    <div v-if="visibleForm" class="fixed inset-0 z-40 bg-black bg-opacity-50 flex items-center justify-center">
       <FormularioCurso 
         :mode="mode"
         :visibleForm="visibleForm"
@@ -13,7 +9,7 @@
         @shouldReload="loadCursos(currentPage)" />
     </div>
 
-    <main id="content" class="md:fixed inset-0 md:ml-[25%] lg:ml-[20%] p-4 overflow-y-auto flex flex-col items-center">
+    <section id="curso-content" >
       <h2 class="base-h2 text-base mt-2 md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
         Registro de cursos
       </h2>
@@ -74,7 +70,7 @@
           <img :src="nextArrowIcon" alt="next page" class="w-9 h-9 hover:scale-110" />
         </button>
       </div>
-    </main>
+    </section>
 
     <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <VentanaConfirmacion :message="confirmationMessage" @response="handleConfirmationResponse" />
