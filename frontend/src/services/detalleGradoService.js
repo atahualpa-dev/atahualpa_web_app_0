@@ -33,10 +33,22 @@ const deleteDetalleGrado = async (id) => {
   }
 };
 
+const deleteDetallesByGrado = async (gradoId) => {
+  try {
+    const response = await api.post("/academico/detalles_grado/delete_detalles_by_grado/", { grado_id: gradoId });
+    if (response.status !== 204) throw new Error("Fallo al eliminar los detalles del grado");
+    return true;
+  } catch (error) {
+    console.error("Error al eliminar detalles del grado:", error);
+    return false;
+  }
+};
+
 const detalleGradoService = {
   createDetalleGrado,
   updateDetalleGrado,
   deleteDetalleGrado,
+  deleteDetallesByGrado
 };
 
 export default detalleGradoService;

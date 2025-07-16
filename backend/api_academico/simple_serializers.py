@@ -18,14 +18,9 @@ class EspecialidadSimpleSerializer(serializers.ModelSerializer):
         fields = ['id', 'nombre']
 
 class DocenteSimpleSerializer(serializers.ModelSerializer):
-    nombre_completo = serializers.SerializerMethodField()
-    
     class Meta:
         model = academico_models.Docente
-        fields = ['id', 'cedula', 'nombre_completo', 'correo_electronico', 'telefono']
-    
-    def get_nombre_completo(self, obj):
-        return str(obj)
+        fields = ['id', 'cedula', 'primer_nombre', 'segundo_nombre', 'apellido_paterno', 'apellido_materno', 'correo_electronico', 'telefono']
 
 class PeriodoLectivoSimpleSerializer(serializers.ModelSerializer):
     class Meta:
@@ -58,25 +53,16 @@ class DetalleGradoSimpleSerializer(serializers.ModelSerializer):
         fields = ['id', 'aprobado']
 
 class RepresentanteSimpleSerializer(serializers.ModelSerializer):
-    nombre_completo = serializers.SerializerMethodField()
-    
     class Meta:
         model = academico_models.Representante
-        fields = ['id', 'cedula', 'nombre_completo', 'telefono', 'correo_electronico']
-    
-    def get_nombre_completo(self, obj):
-        return str(obj)
+        fields = ['id', 'cedula', 'primer_nombre', 'segundo_nombre', 'apellido_paterno', 'apellido_materno', 'telefono', 'correo_electronico']
 
 class EstudianteSimpleSerializer(serializers.ModelSerializer):
-    nombre_completo = serializers.SerializerMethodField()
     representante = RepresentanteSimpleSerializer()
-    
     class Meta:
         model = academico_models.Estudiante
-        fields = ['id', 'cedula', 'nombre_completo', 'fecha_nacimiento', 'representante']
-    
-    def get_nombre_completo(self, obj):
-        return str(obj)
+        fields = ['id', 'cedula', 'primer_nombre', 'apellido_paterno', 'apellido_materno', 'correo_electronico', 'telefono',  'fecha_nacimiento', 'representante']
+
 
 class AsignaturaSimpleSerializer(serializers.ModelSerializer):
     class Meta:

@@ -255,6 +255,15 @@ class DetalleGradoViewSet(viewsets.ModelViewSet):
     serializer_class = serializers.DetalleGradoSerializer
     permission_classes = [IsAuthenticated]
     
+    @action(detail=False, methods=['POST'])
+    def delete_detalles_by_grado(self, request):
+        grado_id = request.data.get('grado_id')
+        if not grado_id:
+            return Response({'error': 'El ID del grado es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
+        detalles = models.DetalleGrado.objects.filter(grado_id=grado_id)
+        detalles.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+    
 class RepresentanteViewSet(viewsets.ModelViewSet):
     queryset = models.Representante.objects.all()
     serializer_class = serializers.RepresentanteSerializer

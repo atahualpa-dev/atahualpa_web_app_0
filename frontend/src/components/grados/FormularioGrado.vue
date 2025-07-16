@@ -3,18 +3,18 @@
     <div>
         <SideBarView/>
     </div>
-    <main id="content" class="md:fixed inset-0 md:ml-[25%] lg:ml-[20%] overflow-y-auto flex flex-col items-center">
+    <main id="content" class="md:fixed inset-0 z-40 md:ml-[25%] lg:ml-[20%] overflow-y-auto flex flex-col items-center">
       <h2 class="base-h2 text-base mt-2 md:text-xl text-center capitalize p-1 md:p-2 bg-white mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
         Formulario de Paralelos
       </h2>
-      <form class="flex flex-col items-start w-full px-4 md:px-6 mt-6 space-y-6" @submit.prevent>
+      <form class="flex flex-col items-start w-full px-4 md:px-6 mt-6 space-y-6" @submit.prevent="showConfirmationView" @keydown.enter.prevent>
         <section class="w-full bg-white px-6 py-5 rounded-xl shadow-xl border border-gray-200">
           <p class="text-lg font-semibold text-gray-800 border-b-2 border-amber-400 pb-1 mb-4">Información general</p>
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             <div class="flex flex-col relative">
-              <label class="text-sm font-medium text-gray-700 mb-1 obligatorio">Curso:</label>
+              <label class="text-sm font-medium text-gray-700 mb-1 obligatorio">Nivel:</label>
               <input class="base-input text-sm py-2 px-3" type="text" 
-              placeholder="Click para buscar cursos" 
+              placeholder="Click para buscar niveles" 
               readonly
               :disabled="props.mode === 'update'"
               @click="visibleCursoSearch = true"
@@ -61,7 +61,7 @@
             <div class="flex flex-col relative">
               <label class="text-sm font-medium text-gray-700 mb-1 obligatorio">Paralelo:</label>
               <input class="base-input text-sm py-2 px-3" type="text" 
-              placeholder="Ejl: A, B, etc." maxlength="5" />
+              placeholder="Ejl: A, B, etc." maxlength="5" v-model="gradoDataForm.paralelo" />
             </div>
           </div>
         </section>
@@ -112,10 +112,18 @@
         </section>
 
         <section class="w-full flex justify-end gap-3 px-6 py-3">
-          <button class="base-button bg-red-500 text-white hover:bg-red-600 py-1 px-4">Cancelar</button>
-          <button class="base-button bg-blue-600 text-white hover:bg-blue-700 py-1 px-4">Guardar</button>
+          <button class="base-button bg-red-500 text-white hover:bg-red-600 py-1 px-4" @click.prevent="closeForm">Cancelar</button>
+          <button class="base-button bg-blue-600 text-white hover:bg-blue-700 py-1 px-4" 
+          :disabled="isSaveButtonDisabled">Guardar</button>
         </section>
       </form>
+
+      <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <VentanaConfirmacion
+        :message="confirmationMessage"
+        @response="handleConfirmationResponse"
+      />
+    </div>
     </main>
   </div>
 </template>
@@ -127,11 +135,16 @@ import BusquedaCursos from '../cursos/BusquedaCursos.vue';
 import BusquedaDocentes from '../docentes/BusquedaDocentes.vue';  
 import BusquedaJornadas from '../jornadas/BusquedaJornadas.vue';
 import BusquedaEstudiantes from '../estudiantes/BusquedaEstudiantes.vue';
-
+import VentanaConfirmacion from '../VentanaConfirmacion.vue';
+import gradoService from '../../services/gradoService';
+import detalleGradoService from '../../services/detalleGradoService';
 const visibleCursoSearch = ref(false);
 const visibleDocenteSearch = ref(false);
 const visibleJornadaSearch = ref(false);
 const visibleEstudianteSearch = ref(false);
+const visibleConfirmationView = ref(false);
+const confirmationMessage = ref('');
+
 const selectedCurso = ref(null);
 const selectedPeriodo = ref(null);
 const selectedDocente = ref(null)
@@ -149,11 +162,38 @@ const gradoDataForm = ref({
   nro_estudiantes: 0
 });
 
+const emit = defineEmits(['success', 'shouldReload']);
+
+const closeForm = (shouldReload, success) => {
+  clearForm();
+  emit('success', success);
+  if (shouldReload === true) {
+    emit('shouldReload', shouldReload);
+  }
+};
+const clearForm = () => {
+  selectedCurso.value = null;
+  selectedPeriodo.value = null;
+  selectedDocente.value = null;
+  selectedJornada.value = null;
+  selectedEstudiante.value = null;
+  selectedEstudiantes.value = [];
+  gradoDataForm.value = {
+    curso: null,
+    periodo_lectivo: null,
+    jornada: null,
+    docente: null,
+    paralelo: '',
+    activo: true,
+    nro_estudiantes: 0
+  };
+};
 watch(() => selectedEstudiantes.value, (newEstudiantes) => {
   gradoDataForm.value.nro_estudiantes = newEstudiantes.length;
 }, {deep: true});
 
 const setSelectedCurso = (curso) => {
+  gradoDataForm.value.curso = curso.id;
   selectedCurso.value = curso;
   visibleCursoSearch.value = false;
 };
@@ -161,15 +201,18 @@ const setSelectedCurso = (curso) => {
 const setSelectedPeriodo = () => {
   const periodo = localStorage.getItem('periodoLectivo')
   selectedPeriodo.value =JSON.parse(periodo).currentPeriodo;
+  gradoDataForm.value.periodo_lectivo = selectedPeriodo.value.id;
 };
 const setSelectedDocente = (docente) => {
   selectedDocente.value = docente;
   visibleDocenteSearch.value = false;
+  gradoDataForm.value.docente = docente.id;
 };
 
 const setSelectedJornada = (jornada) => {
   selectedJornada.value = jornada;
   visibleJornadaSearch.value = false;
+  gradoDataForm.value.jornada = jornada.id;
 };
 const setSelectedEstudiante = (estudiante) => {
   selectedEstudiante.value = estudiante;
@@ -213,7 +256,93 @@ const props = defineProps({
 
 onMounted ( () =>{
   setSelectedPeriodo();
+  if(props.mode === 'update' && props.grado){
+    gradoDataForm.value ={
+      paralelo: props.grado.paralelo,
+      nro_estudiantes: props.grado.nro_estudiantes,
+      activo: props.grado.activo
+    }
+    setSelectedDocente(props.grado.docente_detalle);
+    console.log(props.grado.docente_detalle)
+    setSelectedCurso(props.grado.curso_detalle);
+    setSelectedPeriodo(props.grado.periodo_lectivo_detalle);
+    setSelectedJornada(props.grado.jornada_detalle);
+    selectedEstudiantes.value = props.grado.estudiantes_detalle.map(detalle => ({ 
+      id: detalle.estudiante.id,
+      primer_nombre: detalle.estudiante.primer_nombre,
+      apellido_paterno: detalle.estudiante.apellido_paterno,
+      segundo_nombre: detalle.estudiante.segundo_nombre,
+      apellido_materno: detalle.estudiante.apellido_materno,
+      cedula: detalle.estudiante.cedula,
+      correo_electronico: detalle.estudiante.correo_electronico
+    }));
+  }
 })
+
+const showConfirmationView = () => {
+  confirmationMessage.value =
+    props.mode === 'create' ? '¿Desea crear el grado?' : '¿Desea guardar los cambios?';
+  visibleConfirmationView.value = true;
+};
+
+const handleConfirmationResponse = (response) => {
+  visibleConfirmationView.value = false;
+  if (response === false) return;
+  saveData();
+};
+
+const saveData = async () => {
+  console.log(gradoDataForm.value);
+  let gradoResult = null;
+  let detalleGradoResult = false;
+  switch (props.mode) {
+    case 'create':
+      gradoResult = await gradoService.createGrado(gradoDataForm.value);
+      if (!gradoResult.success) return false;
+      detalleGradoResult = await saveDetallesGrado(gradoResult);
+      break;
+    case 'update':
+      if(!props.grado.id) return false;
+      gradoResult = await gradoService.updateGrado(props.grado.id, gradoDataForm.value);
+      console.log(gradoResult);
+      if (!gradoResult.success) return false;
+      await detalleGradoService.deleteDetallesByGrado(props.grado.id);
+      detalleGradoResult = await saveDetallesGrado(gradoResult);
+      break;
+  }
+  const result = detalleGradoResult && gradoResult.success;
+  const shouldReload = result === true;
+  closeForm(shouldReload, result);
+};
+
+const saveDetallesGrado = async(gradoResult) =>{
+  if(selectedEstudiantes.value.length === 0) return false;
+  console.log("Guardando detalles del grado:", gradoResult);
+  try{
+    const detalles = selectedEstudiantes.value.map(estudiante => ({
+      grado: gradoResult.grado.id,
+      estudiante: estudiante.id
+    }));
+    detalles.forEach(async detalle => {
+      await detalleGradoService.createDetalleGrado(detalle);
+    });
+    return true;
+  }catch(error){
+    console.error("Error al guardar detalles del grado:", error);
+    return false;
+  }
+}
+
+const isSaveButtonDisabled = computed(() => {
+  return (
+    !gradoDataForm.value.paralelo.trim() ||
+    !gradoDataForm.value.curso ||
+    !gradoDataForm.value.periodo_lectivo ||
+    !gradoDataForm.value.jornada ||
+    !gradoDataForm.value.docente ||
+    selectedEstudiantes.value.length === 0
+  );
+});
 </script>
 
 <style scoped>

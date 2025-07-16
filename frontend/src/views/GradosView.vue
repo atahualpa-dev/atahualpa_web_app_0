@@ -3,7 +3,7 @@
     <div v-if="visibleForm" class="fixed z-50 inset-0 bg-gray-200 md:ml-[25%] lg:ml-[20%] overflow-y-auto flex flex-col items-center gap-4 md:gap-8">
       <FormularioGrado
         :mode="mode"
-        :gradoData="gradoData"
+        :grado="gradoData"
         :visibleForm="visibleForm"
         @success="handleCloseForm"
         @shouldReload="loadGrados(currentPage)"
@@ -183,7 +183,7 @@ function handleNotification(result, message) {
   visibleNotification.value = true;
   if (result) {
     notificationType.value = 'success';
-    notificationMessage.value = message || 'Operación realizada correctamente';
+    notificationMessage.value = message || 'Datos guardados correctamente';
   } else if (result === false) {
     notificationType.value = 'error';
     notificationMessage.value = message || 'Error en la operación';
