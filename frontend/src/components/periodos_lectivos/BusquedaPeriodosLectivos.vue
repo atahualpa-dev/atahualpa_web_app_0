@@ -14,7 +14,7 @@
         <li v-for="pl in periodosLectivos" :key="pl.id"
             class="text-sm text-gray-500 font-medium m-0.5 py-0.5 hover:bg-amber-100 rounded-lg hover:cursor-pointer"
             @click="selectItem(pl)">
-          {{ pl.nombre }} ({{ pl.inicio }} - {{ pl.finalizacion }})
+          {{ pl.nombre }}
         </li>
       </ul>
 
@@ -44,7 +44,7 @@ const search = ref('');
 const totalPages = ref(0);
 const currentPage = ref(1);
 
-const emit = defineEmits(['selectedItem']);
+const emit = defineEmits(['selected-periodoLectivo']);
 const props = defineProps({
   extraFilters: { type: Object, default: null, required: false }
 });
@@ -60,7 +60,7 @@ const loadData = async (page = 1) => {
   }
 };
 
-const selectItem = (item) => emit('selectedItem', item);
+const selectItem = (item) => emit('selected-periodoLectivo', item);
 const nextPage = () => currentPage.value < totalPages.value && loadData(currentPage.value + 1);
 const prevPage = () => currentPage.value > 1 && loadData(currentPage.value - 1);
 

@@ -44,7 +44,7 @@ const search = ref('');
 const totalPages = ref(0);
 const currentPage = ref(1);
 
-const emit = defineEmits(['selectedItem']);
+const emit = defineEmits(['selected-jornada']);
 const props = defineProps({
   extraFilters: { type: Object, default: null, required: false }
 });
@@ -60,7 +60,7 @@ const loadData = async (page = 1) => {
   }
 };
 
-const selectItem = (item) => emit('selectedItem', item);
+const selectItem = (item) => emit('selected-jornada', item);
 const nextPage = () => currentPage.value < totalPages.value && loadData(currentPage.value + 1);
 const prevPage = () => currentPage.value > 1 && loadData(currentPage.value - 1);
 

@@ -5,11 +5,17 @@
     </div>
 
     <div id="content" class="relative md:fixed inset-0 md:ml-[25%] lg:ml-[20%] px-5 lg:px-10 py-2">
-      <h1
-        class="base-h2 text-2xl md:text-3xl p-2 text-left md:mt-4 xl:mt-5 ">
-        ¡Bienvenido <span class="text-azul-oscuro underline">{{ userStore.username }}</span>!
-      </h1>
-      <p class="p-1 text-gray-600 font-medium">Estamos encantados de tenerte de vuelta</p>
+      <div class="flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h1 class="base-h2 text-2xl md:text-3xl p-2 text-left md:mt-4 xl:mt-5 ">
+          ¡Bienvenido <span class="text-azul-oscuro underline">{{ userStore.username }}</span>!
+          </h1>
+          <p class="p-1 text-gray-600 font-medium">Estamos encantados de tenerte de vuelta</p>
+        </div>
+
+        <p class="p-1 text-gray-600 font-semibold text-lg " v-if="periodoLectivoStore.currentPeriodo">{{ periodoLectivoStore.currentPeriodo.nombre }}</p>
+      </div>
+      
 
       <section id="card" class="relative mt-6 rounded-2xl overflow-hidden shadow-xl min-h-[400px] h-[65vh] bg-gray-200">
         <div 
@@ -33,11 +39,17 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
 import imagen from '../assets/fondo.webp';
 import SideBarView from '../components/SideBarView.vue';
 import { useUserStore } from '../stores/userStore.js';
-
+import { usePeriodoLectivoStore } from '../stores/periodoLectivoStore.js';
 const userStore = useUserStore();
+const periodoLectivoStore = usePeriodoLectivoStore();
+
+onMounted(async () =>{
+  await periodoLectivoStore.setCurrentPeriodo();
+})
+
 const fondo = ref(imagen);
 </script>

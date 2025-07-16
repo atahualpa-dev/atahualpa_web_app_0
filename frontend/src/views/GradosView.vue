@@ -1,9 +1,6 @@
 <template>
   <div class="w-full  mx-auto p-0 m-0 justify-center">
-    <div v-if="visibleForm"  class="md:fixed z-50">
-        <SideBarView></SideBarView>
-    </div>
-    <div v-if="visibleForm" class="md:fixed z-50 inset-0 bg-gray-200 md:ml-[25%] lg:ml-[20%] p-4 overflow-y-auto flex flex-col items-center gap-4 md:gap-8">
+    <div v-if="visibleForm" class="fixed z-50 inset-0 bg-gray-200 md:ml-[25%] lg:ml-[20%] overflow-y-auto flex flex-col items-center gap-4 md:gap-8">
       <FormularioGrado
         :mode="mode"
         :gradoData="gradoData"
@@ -100,7 +97,6 @@
 
 <script setup>
 import { ref, onMounted, watch } from 'vue';
-import SideBarView from '../components/SideBarView.vue';
 import FormularioGrado from '../components/grados/FormularioGrado.vue';
 import VentanaConfirmacion from '../components/VentanaConfirmacion.vue';
 import Notificacion from '../components/Notificacion.vue';

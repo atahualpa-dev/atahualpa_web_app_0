@@ -95,13 +95,13 @@
                 <tbody>
                   <tr v-for="asignatura in selectedAsignaturas" class="mt-2 block md:table-row mb-2 md:mb-0 align-top" :key="asignatura.id">
                     <td class="py-2 px-3 text-sm text-gray-700" data-label="Asignatura">{{ asignatura.nombre }}</td>
-                    <td class="py-1 px-3" data-label="Nro de horas">
+                    <td class="py-2 px-3 text-sm text-gray-700" data-label="Nro de horas">
                       <input type="number" 
                       min="0"
-                      class="border-2 border-gray-300 rounded py-1 px-2 text-sm text-gray-700 outline-none focus:ring focus:ring-sky-700 focus:border-none"
+                      class="border-2 border-gray-300 rounded py-1 w-full px-2 text-sm text-gray-700 outline-none focus:ring focus:ring-sky-700 focus:border-none"
                       v-model="asignatura.nro_horas">
                     </td>
-                    <td class="py-2 px-3" data-label="Acciones">
+                    <td class="py-2 px-3 text-sm text-gray-700" data-label="Acciones">
                       <button class="text-white bg-red-600 hover:bg-red-700 rounded-md text-xs p-1 font-medium"
                       @click.prevent="removeAsignatura(asignatura.id)">Eliminar</button>
                     </td>

@@ -14,7 +14,11 @@
         <li v-for="docente in docentes" :key="docente.id"
             class="text-sm text-gray-500 font-medium m-0.5 py-0.5 hover:bg-amber-100 rounded-lg hover:cursor-pointer"
             @click="selectItem(docente)">
-          {{ docente.primer_nombre }} {{ docente.apellido_paterno }} ({{ docente.cedula }})
+          {{ docente.primer_nombre }} {{ docente.apellido_paterno }} 
+          <span class="text-xs text-emerald-700">
+            ({{ docente.cedula }})
+          </span>
+          
         </li>
       </ul>
 
@@ -35,7 +39,7 @@
 
 <script setup>
 import { ref, onMounted, watch } from 'vue';
-import docenteService from '../../services/docenteService';
+import docenteService from '../../services/docentes';
 import backArrowIcon from '../../assets/icons/back-arrow-icon.ico';
 import nextArrowIcon from '../../assets/icons/next-arrow-icon.ico';
 
@@ -44,7 +48,7 @@ const search = ref('');
 const totalPages = ref(0);
 const currentPage = ref(1);
 
-const emit = defineEmits(['selectedItem']);
+const emit = defineEmits(['selected-docente']);
 const props = defineProps({
   extraFilters: { type: Object, default: null, required: false }
 });
@@ -60,10 +64,14 @@ const loadData = async (page = 1) => {
   }
 };
 
-const selectItem = (item) => emit('selectedItem', item);
+const selectItem = (item) => emit('selected-docente', item);
 const nextPage = () => currentPage.value < totalPages.value && loadData(currentPage.value + 1);
 const prevPage = () => currentPage.value > 1 && loadData(currentPage.value - 1);
 
 onMounted(() => loadData(1));
-watch(search, () => setTimeout(() => loadData(1), 900));
+watch(search, async (newSearch) => { 
+  setTimeout(async () => { 
+    await loadData(1, newSearch);
+  }, 900)
+});
 </script>

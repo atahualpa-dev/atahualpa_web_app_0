@@ -120,13 +120,28 @@ const finishPeriodolectivo = async (id) =>{
   return result;
 }
 
+const getCurrentPeriodoLectivo = async () => {
+  let result = null;
+  try {
+    const response = await api.get("/academico/periodos_lectivos/get_current_periodo/");
+    if (response.status !== 200) {
+      throw new Error("Fallo al obtener el periodo lectivo actual");
+    }
+    result = response.data.periodo_lectivo;
+  } catch (error) {
+    console.error("Error al obtener el periodo lectivo actual:", error);
+  }
+  return result;
+}
+
 const periodoLectivoService = {
   createPeriodoLectivo,
   updatePeriodoLectivo,
   existsPeriodoLectivo,
   getPeriodosLectivos,
   deletePeriodoLectivo,
-  finishPeriodolectivo
+  finishPeriodolectivo,
+  getCurrentPeriodoLectivo,
 };
 
 export default periodoLectivoService;

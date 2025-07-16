@@ -28,6 +28,7 @@ const getDocentes = async (page = 1, search = null, extraFilters = null, pageSiz
   } catch (error) {
     console.error("Error al obtener docentes:", error);
   }
+  console.log("Resultados obtenidos:", results);
   return results || { docentes: [], count: 0, totalPages: 1, success: false };
 };
 

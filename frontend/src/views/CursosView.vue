@@ -84,7 +84,6 @@
 
 <script setup>
 import { ref, onMounted, watch } from 'vue';
-import SideBarView from '../components/SideBarView.vue';
 import FormularioCurso from '../components/cursos/FormularioCurso.vue';
 import VentanaConfirmacion from '../components/VentanaConfirmacion.vue';
 import Notificacion from '../components/Notificacion.vue';
