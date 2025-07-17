@@ -6,6 +6,7 @@ class RelacionLaboral(models.Model):
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'relaciones_laborales'
+        ordering = ['id']
     def __str__(self):
         return self.nombre
     
@@ -14,6 +15,7 @@ class Funcion (models.Model):
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'funciones'
+        ordering = ['id']
     def __str__(self):
         return self.nombre
     
@@ -22,6 +24,7 @@ class Especialidad (models.Model):
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'especialidades'
+        ordering = ['id']
     def __str__(self):
         return self.nombre
 
@@ -65,6 +68,7 @@ class Docente(models.Model):
     especialidades = models.ManyToManyField(Especialidad, related_name='docentes')
     class Meta:
         db_table = 'docentes'
+        ordering = ['id']
     def __str__(self):
         nombres = f"{self.primer_nombre} {self.segundo_nombre or ''}".strip()
         apellidos = f"{self.apellido_paterno} {self.apellido_materno or ''}".strip()
@@ -79,6 +83,7 @@ class PeriodoLectivo(models.Model):
     
     class Meta: 
         db_table = 'periodos_lectivos'
+        ordering = ['id']
     def __str__(self):
         return self.nombre
 
@@ -89,6 +94,7 @@ class Jornada (models.Model):
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'jornadas'
+        ordering = ['id']
     def __str__(self):
         return f"{self.nombre} ({self.hora_inicio}-{self.hora_finalizacion})"
 
@@ -102,6 +108,7 @@ class Curso(models.Model):
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'cursos'
+        ordering = ['id']
     def __str__(self):
         return self.nombre
 
@@ -119,6 +126,7 @@ class Grado(models.Model):
     estudiantes = models.ManyToManyField('Estudiante', through='DetalleGrado', related_name='grados')
     class Meta:
         db_table = 'grados'
+        ordering = ['id']
     def __str__(self):
         return f"{self.paralelo} ({self.periodo_lectivo.nombre})"
 
@@ -144,6 +152,7 @@ class Representante(models.Model):
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'representantes'
+        ordering = ['id']
     def __str__(self):
         nombres = f"{self.primer_nombre} {self.segundo_nombre or ''}".strip()
         apellidos = f"{self.apellido_paterno} {self.apellido_materno or ''}".strip()
@@ -163,6 +172,7 @@ class Estudiante(models.Model):
     
     class Meta:
         db_table = 'estudiantes'
+        ordering = ['id']
     def __str__(self):
         nombres = f"{self.primer_nombre} {self.segundo_nombre or ''}".strip()
         apellidos = f"{self.apellido_paterno} {self.apellido_materno or ''}".strip()
@@ -175,6 +185,7 @@ class Asignatura(models.Model):
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'asignaturas'
+        ordering = ['id']
     def __str__(self):
         return self.nombre
 
@@ -189,6 +200,7 @@ class PlanEstudio(models.Model):
     asignaturas = models.ManyToManyField('Asignatura', through='DetallePlanEstudio', related_name='planes_estudio')
     class Meta:
         db_table = 'planes_estudio'
+        ordering = ['id']
     def __str__(self):
         return f"{self.curso}"
 

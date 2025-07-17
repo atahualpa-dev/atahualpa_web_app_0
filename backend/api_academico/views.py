@@ -11,7 +11,7 @@ from rest_framework import filters
 from django.db import models as models_dj
 
 class RelacionLaboralViewSet(viewsets.ModelViewSet):
-    queryset = models.RelacionLaboral.objects.all()
+    queryset = models.RelacionLaboral.objects.all().order_by('id')
     serializer_class = serializers.RelacionLaboralSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter]
@@ -37,7 +37,7 @@ class RelacionLaboralViewSet(viewsets.ModelViewSet):
         return Response({'exists': exists}, status=status.HTTP_200_OK)
 
 class FuncionViewSet(viewsets.ModelViewSet):
-    queryset = models.Funcion.objects.all()
+    queryset = models.Funcion.objects.all().order_by('id')
     serializer_class = serializers.FuncionSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter]
@@ -63,7 +63,7 @@ class FuncionViewSet(viewsets.ModelViewSet):
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     
 class EspecialidadViewSet(viewsets.ModelViewSet):
-    queryset = models.Especialidad.objects.all()
+    queryset = models.Especialidad.objects.all().order_by('id')
     serializer_class = serializers.EspecialidadSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter]
@@ -89,7 +89,7 @@ class EspecialidadViewSet(viewsets.ModelViewSet):
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     
 class DocenteViewSet(viewsets.ModelViewSet):
-    queryset = models.Docente.objects.all()
+    queryset = models.Docente.objects.all().order_by('id')
     serializer_class = serializers.DocenteSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter]
@@ -116,7 +116,7 @@ class DocenteViewSet(viewsets.ModelViewSet):
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     
 class PeriodoLectivoViewSet(viewsets.ModelViewSet):
-    queryset = models.PeriodoLectivo.objects.all()
+    queryset = models.PeriodoLectivo.objects.all().order_by('id')
     serializer_class = serializers.PeriodoLectivoSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter]
@@ -172,7 +172,7 @@ class PeriodoLectivoViewSet(viewsets.ModelViewSet):
         return Response({'success:' : True},status=status.HTTP_200_OK)
 
 class JornadaViewSet(viewsets.ModelViewSet):
-    queryset = models.Jornada.objects.all()
+    queryset = models.Jornada.objects.all().order_by('id')
     serializer_class = serializers.JornadaSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter]
@@ -198,7 +198,7 @@ class JornadaViewSet(viewsets.ModelViewSet):
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     
 class CursoViewSet(viewsets.ModelViewSet):
-    queryset = models.Curso.objects.all()
+    queryset = models.Curso.objects.all().order_by('id')
     serializer_class = serializers.CursoSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter]
@@ -233,7 +233,7 @@ class CursoViewSet(viewsets.ModelViewSet):
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     
 class GradoViewSet(viewsets.ModelViewSet):
-    queryset = models.Grado.objects.all()
+    queryset = models.Grado.objects.all().order_by ('id')
     serializer_class = serializers.GradoSerializer
     permission_classes = [IsAuthenticated]
     def get_queryset(self):
@@ -251,7 +251,7 @@ class DetalleGradoViewSet(viewsets.ModelViewSet):
         grado__periodo_lectivo__eliminado=False, 
         grado__periodo_lectivo__en_curso=True,
         grado__activo=True
-    )
+    ).order_by('id')
     serializer_class = serializers.DetalleGradoSerializer
     permission_classes = [IsAuthenticated]
     
@@ -265,7 +265,7 @@ class DetalleGradoViewSet(viewsets.ModelViewSet):
         return Response(status=status.HTTP_204_NO_CONTENT)
     
 class RepresentanteViewSet(viewsets.ModelViewSet):
-    queryset = models.Representante.objects.all()
+    queryset = models.Representante.objects.all().order_by('id')
     serializer_class = serializers.RepresentanteSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter]
@@ -292,7 +292,7 @@ class RepresentanteViewSet(viewsets.ModelViewSet):
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     
 class EstudianteViewSet(viewsets.ModelViewSet):
-    queryset = models.Estudiante.objects.all()
+    queryset = models.Estudiante.objects.all().order_by('id')
     serializer_class = serializers.EstudianteSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter]
@@ -319,7 +319,7 @@ class EstudianteViewSet(viewsets.ModelViewSet):
         return Response({'exists': exists}, status=status.HTTP_200_OK)
 
 class AsignaturaViewSet(viewsets.ModelViewSet):
-    queryset = models.Asignatura.objects.all()
+    queryset = models.Asignatura.objects.all().order_by('id')
     serializer_class = serializers.AsignaturaSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter]
@@ -352,7 +352,7 @@ class AsignaturaViewSet(viewsets.ModelViewSet):
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     
 class PlanEstudioViewSet(viewsets.ModelViewSet):
-    queryset = models.PlanEstudio.objects.all()
+    queryset = models.PlanEstudio.objects.all().order_by('id')
     serializer_class = serializers.PlanEstudioSerializer
     permission_classes = [IsAuthenticated]
     filter_backends = [filters.SearchFilter]
@@ -366,7 +366,7 @@ class PlanEstudioViewSet(viewsets.ModelViewSet):
         return Response(status=status.HTTP_204_NO_CONTENT)
     
 class DetallePlanEstudioViewSet(viewsets.ModelViewSet):
-    queryset = models.DetallePlanEstudio.objects.all()
+    queryset = models.DetallePlanEstudio.objects.all().order_by('id')
     serializer_class = serializers.DetallePlanEstudioSerializer
     permission_classes = [IsAuthenticated]
     def get_queryset(self):

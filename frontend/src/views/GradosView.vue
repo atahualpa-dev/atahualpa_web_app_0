@@ -145,6 +145,7 @@ const loadGrados = async (page, query = null) => {
     errorLoading.value = true;
   }
   loading.value = false;
+  console.log('Grados cargados:', grados.value);
 };
 
 const abrirFormularioNuevo = () => {

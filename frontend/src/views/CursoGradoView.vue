@@ -1,6 +1,6 @@
 <template>
   <div class="w-full h-full mx-auto p-0 m-0 justify-center bg-white-200">
-    <div class="md:fixed">
+    <div class="md:fixed" >
       <SideBarView />
     </div>
 
@@ -39,7 +39,7 @@
         </ul>
       </nav>
 
-      <section class="w-full max-w-5xl">
+      <section class="w-full">
         <CursosView v-if="currentView === 'cursos'" />
         <GradosView v-if="currentView === 'grados'" />
       </section>
