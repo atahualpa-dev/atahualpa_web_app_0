@@ -13,7 +13,10 @@
           <p class="p-1 text-gray-600 font-medium">Estamos encantados de tenerte de vuelta</p>
         </div>
 
-        <p class="p-1 text-gray-600 font-semibold text-lg " v-if="periodoLectivoStore.currentPeriodo">{{ periodoLectivoStore.currentPeriodo.nombre }}</p>
+        <p class="p-1 text-gray-600 font-semibold text-lg "
+        :class="currentPeriodoLectivo ? '': 'text-red-500'">
+          {{ currentPeriodoLectivo ? currentPeriodoLectivo.nombre : 'Periodo finalizado/eliminado' }}
+        </p>
       </div>
       
 
@@ -43,13 +46,12 @@ import { ref, onMounted } from 'vue';
 import imagen from '../assets/fondo.webp';
 import SideBarView from '../components/SideBarView.vue';
 import { useUserStore } from '../stores/userStore.js';
-import { usePeriodoLectivoStore } from '../stores/periodoLectivoStore.js';
+import periodoLectivoService from '../services/periodoLectivoService.js';
 const userStore = useUserStore();
-const periodoLectivoStore = usePeriodoLectivoStore();
+const currentPeriodoLectivo = ref(null);
 
 onMounted(async () =>{
-  await periodoLectivoStore.setCurrentPeriodo();
+  currentPeriodoLectivo.value = await periodoLectivoService.getCurrentPeriodoLectivo();
 })
-
 const fondo = ref(imagen);
 </script>

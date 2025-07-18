@@ -28,7 +28,8 @@
             <div class="flex flex-col relative">
               <label class="text-sm font-medium text-gray-700 mb-1 obligatorio">Periodo Lectivo:</label>
               <input class="base-input text-sm py-2 px-3 cursor-not-allowed bg-gray-100" type="text" 
-              placeholder="Click para buscar periodos" 
+              :placeholder="selectedPeriodo ? '' : 'Periodo eliminado o finalizado !' " 
+              :class="selectedPeriodo ? '': 'border-red-500 placeholder:text-red-500' "
               readonly
               :value="selectedPeriodo ? selectedPeriodo.nombre : ''"/>
             </div>
@@ -138,6 +139,7 @@ import BusquedaEstudiantes from '../estudiantes/BusquedaEstudiantes.vue';
 import VentanaConfirmacion from '../VentanaConfirmacion.vue';
 import gradoService from '../../services/gradoService';
 import detalleGradoService from '../../services/detalleGradoService';
+import periodoLectivoService from '../../services/periodoLectivoService';
 const visibleCursoSearch = ref(false);
 const visibleDocenteSearch = ref(false);
 const visibleJornadaSearch = ref(false);
@@ -193,30 +195,47 @@ watch(() => selectedEstudiantes.value, (newEstudiantes) => {
 }, {deep: true});
 
 const setSelectedCurso = (curso) => {
+  visibleCursoSearch.value = false;
+  if (!curso){
+    selectedCurso.value = null;
+    return
+  };
   gradoDataForm.value.curso = curso.id;
   selectedCurso.value = curso;
-  visibleCursoSearch.value = false;
 };
 
-const setSelectedPeriodo = () => {
-  const periodo = localStorage.getItem('periodoLectivo')
-  selectedPeriodo.value =JSON.parse(periodo).currentPeriodo;
-  gradoDataForm.value.periodo_lectivo = selectedPeriodo.value.id;
+const setSelectedPeriodo = async () => {
+  const periodo = await periodoLectivoService.getCurrentPeriodoLectivo();
+  if(!periodo) return
+  selectedPeriodo.value = periodo;
+  gradoDataForm.value.periodo_lectivo =periodo.id;
 };
 const setSelectedDocente = (docente) => {
-  selectedDocente.value = docente;
   visibleDocenteSearch.value = false;
+  if(!docente) {
+    selectedDocente.value = null;
+    return
+  }
+  selectedDocente.value = docente;
   gradoDataForm.value.docente = docente.id;
 };
 
 const setSelectedJornada = (jornada) => {
-  selectedJornada.value = jornada;
   visibleJornadaSearch.value = false;
+  if(!jornada) {
+    selectedJornada.value = null;
+    return
+  }
+  selectedJornada.value = jornada;
   gradoDataForm.value.jornada = jornada.id;
 };
 const setSelectedEstudiante = (estudiante) => {
-  selectedEstudiante.value = estudiante;
   visibleEstudianteSearch.value = false;
+  if(!estudiante) {
+    selectedEstudiante.value = null;
+    return
+  }
+  selectedEstudiante.value = estudiante;
 };
 
 const addEstudiante = () => {
@@ -263,7 +282,6 @@ onMounted ( () =>{
       activo: props.grado.activo
     }
     setSelectedDocente(props.grado.docente_detalle);
-    console.log(props.grado.docente_detalle)
     setSelectedCurso(props.grado.curso_detalle);
     setSelectedPeriodo(props.grado.periodo_lectivo_detalle);
     setSelectedJornada(props.grado.jornada_detalle);

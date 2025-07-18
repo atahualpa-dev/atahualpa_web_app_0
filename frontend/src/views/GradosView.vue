@@ -13,7 +13,7 @@
     <!-- Contenido principal -->
     <section id="grado-content" >
       <h2 class="base-h2 text-base mt-2 md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
-        Registro de paralelos (grados)
+        Registro de paralelos
       </h2>
 
       <!-- Barra de búsqueda + botón crear -->
@@ -127,9 +127,11 @@ onMounted(() => {
   loadGrados(1);
 });
 
-watch(() => search.value, (val) => {
-  setTimeout(() => {
-    loadGrados(1, val);
+let debouncerTimer = null;
+watch(() => search.value, async (val) => {
+  if (debouncerTimer) clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => {
+    await loadGrados(1, val);
   }, 900);
 });
 
@@ -145,7 +147,6 @@ const loadGrados = async (page, query = null) => {
     errorLoading.value = true;
   }
   loading.value = false;
-  console.log('Grados cargados:', grados.value);
 };
 
 const abrirFormularioNuevo = () => {

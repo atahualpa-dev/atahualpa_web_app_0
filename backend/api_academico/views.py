@@ -236,6 +236,8 @@ class GradoViewSet(viewsets.ModelViewSet):
     queryset = models.Grado.objects.all().order_by ('id')
     serializer_class = serializers.GradoSerializer
     permission_classes = [IsAuthenticated]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['curso__nombre']
     def get_queryset(self):
         return models.Grado.objects.filter(activo=True, 
                                             periodo_lectivo__eliminado=False, 

@@ -7,7 +7,9 @@ const getCurrentPeriodo = async() =>{
         id: periodo.id,
         nombre: periodo.nombre,
         inicio: periodo.inicio,
-        finalizacion: periodo.finalizacion
+        finalizacion: periodo.finalizacion,
+        en_curso: periodo.en_curso,
+        eliminado: periodo.eliminado
     }
 }
 
