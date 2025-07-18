@@ -14,10 +14,10 @@ const createUser = async (userData) => {
   return result;
 };
 
-const existsUsername = async (username, user_id=null) => {
+const existsUsername = async (username, user_id=null, exclude_inactive=false ) => {
   let result = false;
   try {
-    const response = await api.post("usuarios/exists_username/", { username, user_id });
+    const response = await api.post("usuarios/exists_username/", { username, user_id, exclude_inactive });
     if (response.status === 200) {
       result = response.data.exists;
     } else {

@@ -6,7 +6,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework import status
 from django.shortcuts import get_object_or_404
 from rest_framework.decorators import authentication_classes, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import (IsAuthenticated, AllowAny)
 from rest_framework.authentication import TokenAuthentication
 from rest_framework.decorators import action
 from rest_framework.views import APIView
@@ -29,6 +29,10 @@ class UserViewSet(viewsets.ModelViewSet):
     
     def get_queryset(self):
         return CustomUser.objects.filter(borrado=False)
+    def get_permissions(self):
+        if self.action in ['exists_username', ]:
+            return [AllowAny()]  
+        return super().get_permissions()
 
     def update(self, request, *args, **kwargs):
         if int(kwargs['pk']) == request.user.id:
@@ -55,11 +59,14 @@ class UserViewSet(viewsets.ModelViewSet):
     def exists_username(self, request):
         username = request.data.get('username')
         user_id = request.data.get('user_id')
+        exclude_inactive = request.data.get('exclude_inactive')
         if not username:
             return Response({'error': 'El nombre de usuario es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
         qs = CustomUser.objects.filter(username=username, borrado=False)
         if user_id:
             qs = qs.exclude(id=user_id)
+        if exclude_inactive == True:
+            qs = qs.filter(is_active=True)
         exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
     

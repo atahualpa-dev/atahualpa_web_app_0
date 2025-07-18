@@ -28,6 +28,13 @@
         </form>
         <p class="base-p mt-3 md:mt-5 font-semibold text-center mx-auto w-2/3 text-red-600"
             :style="{ block: intentos < 3 }">{{ mensaje }}</p>
+        
+        <p class="text-gray-600 text-sm mt-2">
+            ¿Olvidó su contraseña?
+            <router-link to="/recuperar-cuenta">
+                <span class="text-sky-600 font-medium underline">Haga click aquí</span>
+            </router-link>
+        </p>
     </div>
 </template>
 
