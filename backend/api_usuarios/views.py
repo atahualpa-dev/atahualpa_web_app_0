@@ -125,8 +125,7 @@ class ConfirmPasswordView(APIView):
     
 class SolicitudRecuperacionView(generics.ListCreateAPIView):
     queryset = models.SolicitudRecuperacionCuenta.objects.all().order_by('id')
-    permission_classes = [IsAuthenticated, IsInGroup]
-    required_groups = ['super usuario']
+    permission_classes = [IsAuthenticated]
     def get_serializer_class(self):
         if self.request.method == 'POST':
             return serializers.SolicitudEmailSerializer
@@ -138,13 +137,15 @@ class SolicitudRecuperacionView(generics.ListCreateAPIView):
         return super().get_permissions()
     
     def get_queryset(self):
+        if not self.request.user.groups.filter(name='super usuario').exists():
+            return models.SolicitudRecuperacionCuenta.objects.none()
         return models.SolicitudRecuperacionCuenta.objects.filter(activo=True)
     def perform_create(self, serializer):
         email = serializer.validated_data['email']
         try:
             user = CustomUser.objects.get(email=email, borrado=False, is_active=True)
         except CustomUser.DoesNotExist:
-            raise serializers.ValidationError({'error'})
+            raise serializers.ValidationError({'error': 'El usuario no existe.'})
         models.SolicitudRecuperacionCuenta.objects.create(user=user)
 
 class AprobarSolicitudRecuperacionView(generics.GenericAPIView):
@@ -163,14 +164,13 @@ class AprobarSolicitudRecuperacionView(generics.GenericAPIView):
         if serializer.validated_data['aprobado']:
             solicitud.aprobar(request.user)
             solicitud.generate_token()
-            solicitud.aprobado = True
             solicitud.save()
             self._enviar_email_recuperacion(solicitud)
-            return Response({'success': 'Solicitud aprobada.'}, status=status.HTTP_200_OK)
+            return Response({'success': True}, status=status.HTTP_200_OK)
         elif serializer.validated_data['aprobado'] == False:
-            solicitud.aprobado = False
+            solicitud.rechazar(request.user)
             solicitud.save()
-            return Response({'success': 'Solicitud rechazada.'}, status=status.HTTP_200_OK)
+            return Response({'success': False}, status=status.HTTP_200_OK)
     def _enviar_email_recuperacion(self, solicitud):
         print(solicitud.token)
         print(solicitud.user.email)
@@ -205,3 +205,10 @@ class DeleteSolicitudRecuperacionView(generics.DestroyAPIView):
         instance.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def count_solicitudes_recuperacion(request):
+    if not request.user.groups.filter(name='super usuario').exists():
+        return Response({'error': "No cuentas con los permisos"}, status=status.HTTP_403_FORBIDDEN)
+    count = models.SolicitudRecuperacionCuenta.objects.filter(activo=True, admin=None).count()
+    return Response({'count': count}, status=status.HTTP_200_OK)

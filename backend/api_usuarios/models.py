@@ -24,22 +24,20 @@ class SolicitudRecuperacionCuenta(models.Model):
     def generate_token(self):
         if self.aprobado and self.activo and not self.token:
             self.token = secrets.token_urlsafe(50)
-            self.expires_at = timezone.now() + timedelta(days=1)
+            self.expires_at = timezone.now() + timedelta(days=2)
             self.save()
         return self.token
 
     def aprobar(self, admin):
         self.admin = admin
         self.aprobado = True
-        self.activo = True
         self.fecha_aprobacion = timezone.now()
         self.generate_token()  
         self.save()
     def rechazar(self, admin):
         self.admin = admin
         self.aprobado = False
-        self.activo = False
-        self.fecha_atendido = timezone.now()
+        self.fecha_aprobacion = timezone.now()
         self.save()
     def token_valido(self):
         return (

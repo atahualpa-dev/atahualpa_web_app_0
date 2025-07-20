@@ -16,13 +16,20 @@
       <FormularioUsuario :formularioActivo="formularioActivo" @closeForm="formularioActivo = false" :mode="mode"
         :usuario="usuarioEditar" @formResult="showNotification"></FormularioUsuario>
     </div>
-
     <div>
       <SideBarView />
     </div>
-
     <div id="content" class="md:fixed inset-0 md:ml-[25%] lg:ml-[20%] p-4 overflow-y-auto">
       <section class="base-flex-col items-center md:mt-2 xl:mt-3 px-5 text-sm">
+        <div class="fixed p-1 left-5 md:left-1/4 md:ml-2 group"  id="notificaciones-solicitudes">
+          <router-link to="/gestion-solicitudes-recuperacion">
+          <img :src="notificationIcon" class="w-9 h-9" alt="Notificaciones solicitudes de recuperación de cuenta"/>
+          </router-link>
+          <p class="text-white bg-red-600 rounded-full text-xs absolute right-0 top-0 px-2 py-0.5">{{ solicitudesCount }}</p>
+          <span class="absolute top-full left-0 mt-2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            Solicitudes recuperación de cuenta
+          </span>
+        </div>
         <h2
           class="base-h2 text-lg md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
           Usuarios y roles</h2>
@@ -120,6 +127,8 @@ import editIcon from '../assets/icons/edit-icon.ico'
 import deleteIcon from '../assets/icons/delete-icon.ico'
 import backArrowIcon from '../assets/icons/back-arrow-icon.ico'
 import nextArrowIcon from '../assets/icons/next-arrow-icon.ico'
+import notificationIcon from '../assets/icons/notification-icon.ico'
+import solicitudRecuperacionCuentaService from '../services/solicitudRecuperacionCuentaService.js';
 const userStore = useUserStore();
 const formularioActivo = ref(false);
 const notificacionActiva = ref(false);
@@ -138,6 +147,12 @@ const busqueda = ref('')
 const currentPage = ref(1)
 const totalPages = ref(1)
 const pageSize = ref(10)
+
+const solicitudesCount = ref(0);
+
+const setSolitudesCount = async () =>{
+  solicitudesCount.value = await solicitudRecuperacionCuentaService.getSolicitudesCount()
+}
 
 function getGroupName(groupId) {
   const group = grupos.value.find(g => g.id === groupId)
@@ -239,9 +254,10 @@ function prevPage() {
   }
 }
 
-onMounted(() => {
+onMounted(async () => {
   cargarUsuarios(1)
   cargarGrupos()
+  await setSolitudesCount();
 })
 </script>
 

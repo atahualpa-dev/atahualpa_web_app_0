@@ -14,7 +14,8 @@ import CursosView from "../views/CursosView.vue";
 import PlanesEstudioView from "../views/PlanesEstudioView.vue";
 import FormularioPlanesEstudios from "../components/planes_estudios/FormularioPlanesEstudios.vue";
 import CursoGradoView from "../views/CursoGradoView.vue";
-import SolicitudRecuperacionCuenta from "../views/SolicitudRecuperacionCuenta.vue";
+import SolicitudRecuperacionCuenta from "../views/FormSolicitudRecuperacionCuenta.vue";
+import SolicitudesRecuperacionView from "../views/SolicitudesRecuperacionView.vue";
 import api from '../axios.js'
 
 const routes = [
@@ -44,6 +45,7 @@ const routes = [
     },
     {path: '/cursos-paralelos', name:'cursos-paralelos', component: CursoGradoView , meta: { requiresAuth: true }},
     {path: '/solicitud-recuperar-cuenta', name:'recuperar-cuenta', component: SolicitudRecuperacionCuenta },
+    {path: '/gestion-solicitudes-recuperacion', name:'gestion-solicitudes-recuperacion', component: SolicitudesRecuperacionView, meta: { requiresAuth: true }},
 ]
 
 const router = createRouter({

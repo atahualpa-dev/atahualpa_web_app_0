@@ -20,5 +20,6 @@ urlpatterns = [
     path('solicitudes-recuperacion-cuenta/<int:pk>', views.DeleteSolicitudRecuperacionView.as_view(), name='solicitudes-recuperacion-borrar'),
     path('aprobar-solicitud-recuperacion-cuenta/', views.AprobarSolicitudRecuperacionView.as_view(), name='aprobar-solicitud'),
     path('restablecer-contrasena/', views.RestablecerPasswordView.as_view(), name='restablecer-contrasena'),
+    path('solicitudes-recuperacion-cuenta/count', views.count_solicitudes_recuperacion, name='count-solicitudes-recuperacion'),
     path('', include(router.urls)),
 ]
