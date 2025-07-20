@@ -31,7 +31,7 @@
         
         <p class="text-gray-600 text-sm mt-2">
             ¿Olvidó su contraseña?
-            <router-link to="/recuperar-cuenta">
+            <router-link to="/solicitud-recuperar-cuenta">
                 <span class="text-sky-600 font-medium underline">Haga click aquí</span>
             </router-link>
         </p>

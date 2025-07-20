@@ -39,7 +39,7 @@ class UserViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         return CustomUser.objects.filter(borrado=False)
     def get_permissions(self):
-        if self.action in ['exists_username', ]:
+        if self.action in ['exists_username', 'exists_email' ]:
             return [AllowAny()]  
         return super().get_permissions()
 
