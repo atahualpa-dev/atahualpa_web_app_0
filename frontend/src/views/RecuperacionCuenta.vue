@@ -26,13 +26,6 @@
         placeholder="Nombre de usuario"
       />
       
-      <input class="bg-white py-2 px-3 rounded-lg border-2 text-gray-600 border-gray-300 text-lg md:text-base 
-               outline-none focus:border-2 focus:border-amber-500 placeholder:text-gray-400 
-               transition-all duration-150 ease-in-out"
-      v-model="email"
-      type="email" 
-      required 
-      placeholder="Email de recuperación" />
       <button
         class="base-p text-xl md:text-base mt-3 w-full py-2 px-4 bg-amber-400 hover:bg-amber-500 
                text-white font-medium rounded-lg shadow-md transition-colors duration-200
@@ -61,11 +54,10 @@ import userService from "../services/userService";
 const username = ref('');
 const message = ref('');
 const userExists = ref(false);
-const email = ref('');
 const isError = ref(false);
 
 const isSendButtonDisabled = computed(() =>{
-  return !userExists.value || !username.value.trim() || !email.value.trim();
+  return !userExists.value || !username.value.trim();
 })
 
 watch(() => username.value, (newValue) => {

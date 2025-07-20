@@ -1,6 +1,7 @@
 <template>
   <div class="w-full h-full mx-auto p-0 m-0 justify-center bg-white-200">
-    <div class="md:fixed" >
+    <div class="md:fixed w-full"
+     :class="currentView === 'grados'? 'z-30': 'z-50'">
       <SideBarView />
     </div>
 

@@ -29,10 +29,10 @@ const existsUsername = async (username, user_id=null, exclude_inactive=false ) =
   return result;
 };
 
-const existsUserEmail = async (email, user_id=null) =>{
+const existsUserEmail = async (email, user_id=null, exclude_inactive=false) =>{
   let result = false;
   try{
-    const response = await api.post("usuarios/exists_email/", { email, user_id }); 
+    const response = await api.post("usuarios/exists_email/", { email, user_id, exclude_inactive }); 
     if (response.status === 200) {
       result = response.data.exists;
     } else {

@@ -1,7 +1,8 @@
 from django.contrib.auth.models import (User, Group)
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from . models import CustomUser
+from . models import (CustomUser, SolicitudRecuperacionCuenta)
+from . import simple_serializers
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
     def validate(self, attrs):
@@ -53,3 +54,30 @@ class UserSerializer(serializers.ModelSerializer):
         if groups_data is not None:
             instance.groups.set(groups_data)
         return instance
+    
+class SolicitudRecuperacionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SolicitudRecuperacionCuenta
+        fields = ['id', 'fecha_solicitud', 'fecha_aprobacion', 'aprobado', 'activo', 'user_detalle', 'admin_detalle']
+        read_only_fields = ['id', 'fecha_solicitud', 'fecha_aprobacion', 'aprobado', 'activo']
+    admin_detalle = serializers.SerializerMethodField()
+    user_detalle = serializers.SerializerMethodField()
+    
+    def get_admin_detalle(self, instance):
+        if instance.admin:
+            return simple_serializers.CustomUserSimpleSerializer(instance.admin).data
+    def get_user_detalle(self, instance):
+        if instance.user:
+            return simple_serializers.CustomUserSimpleSerializer(instance.user).data
+class SolicitudEmailSerializer(serializers.Serializer):
+    email = serializers.EmailField(required=True)
+    def validate_email(self, email):
+        if SolicitudRecuperacionCuenta.objects.filter(user__email=email, activo=True, token_used=False).exists():
+            raise serializers.ValidationError("Ya se ha enviado una solicitud de recuperación de contraseña para este correo.")
+        return email
+class AprobarSolicitudSerializer(serializers.Serializer):
+    solicitud_id = serializers.IntegerField(required=True)
+    aprobado = serializers.BooleanField(required=True)
+class ReestablecerPasswordSerializer(serializers.Serializer):
+    token = serializers.CharField(required=True)
+    new_password = serializers.CharField(required=True)

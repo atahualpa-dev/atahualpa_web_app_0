@@ -15,7 +15,16 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 from .serializers import CustomTokenObtainPairSerializer
 from rest_framework import viewsets
 from . models import CustomUser
-from rest_framework import filters
+from rest_framework import filters, generics
+from . import models
+from django.core.mail import send_mail
+from rest_framework.permissions import BasePermission
+
+class IsInGroup(BasePermission):
+    def has_permission(self, request, view):
+        required_groups = getattr(view, 'required_groups', [])
+        return request.user and request.user.is_authenticated and request.user.groups.filter(name__in=required_groups).exists()
+
 
 class CustomTokenObtainPairView(TokenObtainPairView):
     serializer_class = CustomTokenObtainPairSerializer
@@ -74,11 +83,14 @@ class UserViewSet(viewsets.ModelViewSet):
     def exists_email(self, request):
         email = request.data.get('email')
         user_id = request.data.get('user_id')
+        exclude_inactive = request.data.get('exclude_inactive')
         if not email:
             return Response({'error': 'El email es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
         qs = CustomUser.objects.filter(email=email, borrado=False)
         if user_id:
             qs = qs.exclude(id=user_id)
+        if exclude_inactive == True:
+            qs = qs.filter(is_active=True)
         exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
 
@@ -110,3 +122,86 @@ class ConfirmPasswordView(APIView):
         if user.check_password(password):
             return Response({'success': True}, status=status.HTTP_200_OK)
         return Response({'error': 'La contraseña es incorrecta.', 'success': False}, status=status.HTTP_400_BAD_REQUEST)
+    
+class SolicitudRecuperacionView(generics.ListCreateAPIView):
+    queryset = models.SolicitudRecuperacionCuenta.objects.all().order_by('id')
+    permission_classes = [IsAuthenticated, IsInGroup]
+    required_groups = ['super usuario']
+    def get_serializer_class(self):
+        if self.request.method == 'POST':
+            return serializers.SolicitudEmailSerializer
+        return serializers.SolicitudRecuperacionSerializer
+    
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [AllowAny()]
+        return super().get_permissions()
+    
+    def get_queryset(self):
+        return models.SolicitudRecuperacionCuenta.objects.filter(activo=True)
+    def perform_create(self, serializer):
+        email = serializer.validated_data['email']
+        try:
+            user = CustomUser.objects.get(email=email, borrado=False, is_active=True)
+        except CustomUser.DoesNotExist:
+            raise serializers.ValidationError({'error'})
+        models.SolicitudRecuperacionCuenta.objects.create(user=user)
+
+class AprobarSolicitudRecuperacionView(generics.GenericAPIView):
+    serializer_class = serializers.AprobarSolicitudSerializer
+    permission_classes = [IsAuthenticated, IsInGroup]
+    required_groups = ['super usuario']
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        solicitud = models.SolicitudRecuperacionCuenta.objects.get(
+            id=serializer.validated_data['solicitud_id'],
+            aprobado=False
+        )
+        if not solicitud:
+            return Response({'error': 'Solicitud no encontrada.'}, status=status.HTTP_404_NOT_FOUND)
+        if serializer.validated_data['aprobado']:
+            solicitud.aprobar(request.user)
+            solicitud.generate_token()
+            solicitud.aprobado = True
+            solicitud.save()
+            self._enviar_email_recuperacion(solicitud)
+            return Response({'success': 'Solicitud aprobada.'}, status=status.HTTP_200_OK)
+        elif serializer.validated_data['aprobado'] == False:
+            solicitud.aprobado = False
+            solicitud.save()
+            return Response({'success': 'Solicitud rechazada.'}, status=status.HTTP_200_OK)
+    def _enviar_email_recuperacion(self, solicitud):
+        print(solicitud.token)
+        print(solicitud.user.email)
+        
+class RestablecerPasswordView(generics.GenericAPIView):
+    serializer_class = serializers.ReestablecerPasswordSerializer
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        token = serializer.validated_data['token']
+        new_password = serializer.validated_data['new_password']
+        try:
+            solicitud = models.SolicitudRecuperacionCuenta.objects.filter(token=token, activo=True, token_used=False).first()
+            if not solicitud or not solicitud.token_valido():
+                return Response({'error': 'Token inválido o ya utilizado.'}, status=status.HTTP_400_BAD_REQUEST)
+            user = solicitud.user
+            user.set_password(new_password)
+            user.save()
+            solicitud.marcar_token_usado()
+        except models.SolicitudRecuperacionCuenta.DoesNotExist:
+            return Response({'error': 'Token inválido'},status=status.HTTP_400_BAD_REQUEST)
+        return Response({'success': 'Contraseña restablecida.'}, status=status.HTTP_200_OK)
+
+class DeleteSolicitudRecuperacionView(generics.DestroyAPIView):
+    queryset = models.SolicitudRecuperacionCuenta.objects.all()
+    serializer_class = serializers.SolicitudRecuperacionSerializer
+    permission_classes = [IsAuthenticated, IsInGroup]
+    required_groups = ['super usuario']
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        instance.activo = False
+        instance.save()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+

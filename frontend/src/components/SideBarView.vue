@@ -1,6 +1,6 @@
 <template>
-    <div v-if="abrirSalirVentana" id="overlay" class="fixed inset-0 bg-black opacity-50 w-full h-full z-40"></div>
-    <div v-if="abrirSalirVentana" id="salir-ventana" class="absolute top-1/4 md:top-1/3 left-1/2 
+    <div v-if="abrirSalirVentana" id="overlay" class="fixed inset-0 bg-black opacity-50 w-full h-full z-50"></div>
+    <div v-if="abrirSalirVentana" id="salir-ventana" class="fixed top-1/4 md:top-1/3 left-1/2 
         transform -translate-x-1/2 -translate-y-1/2 p-4 rounded-md bg-white z-50">
         <p class="font-bold">¿Está seguro que desea salir?</p>
         <div class="flex justify-end gap-2 md:gap-4 mt-4 flex-wrap">
