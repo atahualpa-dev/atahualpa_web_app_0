@@ -19,6 +19,8 @@ from rest_framework import filters, generics
 from . import models
 from django.core.mail import send_mail
 from rest_framework.permissions import BasePermission
+import api.settings as settings
+
 
 class IsInGroup(BasePermission):
     def has_permission(self, request, view):
@@ -150,14 +152,15 @@ class SolicitudRecuperacionView(generics.ListCreateAPIView):
 
 class AprobarSolicitudRecuperacionView(generics.GenericAPIView):
     serializer_class = serializers.AprobarSolicitudSerializer
-    permission_classes = [IsAuthenticated, IsInGroup]
-    required_groups = ['super usuario']
+    permission_classes = [IsAuthenticated]
     def post(self, request):
+        if not request.user.groups.filter(name='super usuario').exists():
+            return Response({'error': "No cuentas con los permisos"}, status=status.HTTP_403_FORBIDDEN)
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         solicitud = models.SolicitudRecuperacionCuenta.objects.get(
             id=serializer.validated_data['solicitud_id'],
-            aprobado=False
+            activo=True
         )
         if not solicitud:
             return Response({'error': 'Solicitud no encontrada.'}, status=status.HTTP_404_NOT_FOUND)
@@ -172,8 +175,26 @@ class AprobarSolicitudRecuperacionView(generics.GenericAPIView):
             solicitud.save()
             return Response({'success': False}, status=status.HTTP_200_OK)
     def _enviar_email_recuperacion(self, solicitud):
-        print(solicitud.token)
-        print(solicitud.user.email)
+        asunto = "Recuperación de cuenta de usuario - Atahualpa System"
+        mensaje = f"""
+        Hola {solicitud.user.username},\n
+        Se ha aprobado su solicitud de recuperación de contraseña.
+        Haga clic en el siguiente enlace y configure una nueva contraseña:\n
+        {settings.FRONTEND_RESTORE_PASSWORD_VIEW}/?token={solicitud.token}\n
+        \n
+        El enlace expirará en 24 horas.\n
+        """
+        destinatario = solicitud.user.email
+        try:
+            send_mail(
+                subject=asunto,
+                message=mensaje,
+                from_email=settings.EMAIL_HOST_USER,
+                recipient_list=[destinatario],
+                fail_silently=False
+            )
+        except Exception as e:
+            print(f"Error al enviar el correo: {str(e)}")
         
 class RestablecerPasswordView(generics.GenericAPIView):
     serializer_class = serializers.ReestablecerPasswordSerializer
