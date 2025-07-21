@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'api_usuarios',
     'api_academico',
+    'api_horarios',
     'rest_framework_simplejwt.token_blacklist',
 ]
 

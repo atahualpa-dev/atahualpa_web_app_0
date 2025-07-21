@@ -66,6 +66,7 @@ class Docente(models.Model):
     #Relaciones muchos a muchos
     funciones = models.ManyToManyField(Funcion, related_name='docentes')
     especialidades = models.ManyToManyField(Especialidad, related_name='docentes')
+    periodos_complementarios = models.ManyToManyField('api_horarios.ActividadComplementaria', through='api_horarios.PeriodoComplementarioDocente', related_name='periodos_complementarios_docentes')
     class Meta:
         db_table = 'docentes'
         ordering = ['id']
