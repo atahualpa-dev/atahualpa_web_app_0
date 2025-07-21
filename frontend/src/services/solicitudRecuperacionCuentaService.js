@@ -66,11 +66,28 @@ const handleSolicitud = async(solicitudData) =>{
     }
     return result || {estadoSolicitud: null, error: true};
 }
+const resetPassword = async(tokenReinicio, newPassword) =>{
+    let result = false;
+    try{
+        const response = await api.post('/usuarios/restablecer-contrasena/', {
+            token: tokenReinicio, 
+            new_password: newPassword
+        });
+        if (response.status !== 200) {
+            throw new Error("Fallo al manejar la solicitud de recuperación de cuenta");
+        }
+        result = true;
+    }catch(error){
+        console.error("Error al manejar la solicitud de recuperación de cuenta:", error);
+    }
+    return result;
+}
 
 const solicitudRecuperacionCuentaService = {
     createSolicitud,
     getSolicitudesCount,
     getSolicitudes,
-    handleSolicitud
+    handleSolicitud,
+    resetPassword
 }
 export default solicitudRecuperacionCuentaService;

@@ -180,7 +180,7 @@ class AprobarSolicitudRecuperacionView(generics.GenericAPIView):
         Hola {solicitud.user.username},\n
         Se ha aprobado su solicitud de recuperación de contraseña.
         Haga clic en el siguiente enlace y configure una nueva contraseña:\n
-        {settings.FRONTEND_RESTORE_PASSWORD_VIEW}/?token={solicitud.token}\n
+        {settings.FRONTEND_RESTORE_PASSWORD_VIEW}?token={solicitud.token}\n
         \n
         El enlace expirará en 24 horas.\n
         """

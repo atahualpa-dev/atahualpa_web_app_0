@@ -3,7 +3,7 @@
     class="flex flex-col items-center bg-white border-2 border-gray-300 rounded-md shadow-2xl shadow-black/40
            px-5 py-3 md:px-10 md:py-8 md:w-2/5 mt-16 md:mt-0"
   >
-    <h1 class="base-h1 text-xl md:text-2xl text-center">Recuperar contraseña</h1>
+    <h1 class="base-h1 text-xl md:text-2xl text-center">Recuperar cuenta</h1>
 
     <p class="info-text base-p text-sm mt-1 lg:mt-2 text-center">
       Escribe tu correo asociado a tu cuenta y envía la solicitud para recuperar el acceso.
@@ -43,6 +43,13 @@
       <p>{{ success? "Solicitud enviada exitosamente" : "Error al enviar la solicitud" }}</p>
       <img :src="success ? CorrectIcon : ErrorIcon" alt="resultado de la solicitud" class="h-7 md:h-8 object-contain" />
     </div>
+
+    <p class="text-gray-600 text-sm mt-3">
+        ¿Regresar a login?
+        <router-link to="/login">
+            <span class="text-sky-600 font-medium underline">Haga click aquí</span>
+        </router-link>
+    </p>
     
   </div>
 </template>
