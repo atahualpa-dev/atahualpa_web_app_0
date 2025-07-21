@@ -249,7 +249,13 @@ class AsignaturaSerializer(serializers.ModelSerializer):
         if qs.exists():
             raise serializers.ValidationError({'error': 'La asignatura ya existe.'})
         return attrs
-
+    #POST, PUT Y PATCH
+    especialidad = serializers.PrimaryKeyRelatedField(queryset=academico_models.Especialidad.objects.all(), write_only=True)
+    #Campos de lectura
+    especialidad_detalle = serializers.SerializerMethodField()
+    def get_especialidad_detalle(self, instance):
+        if instance.especialidad:
+            return simple_serializers.EspecialidadSimpleSerializer(instance.especialidad).data
 class PlanEstudioSerializer(serializers.ModelSerializer):
     class Meta:
         model = academico_models.PlanEstudio

@@ -183,6 +183,7 @@ class Asignatura(models.Model):
     nombre = models.CharField(max_length=60, unique=True)
     es_optativa = models.BooleanField(default=False)
     es_tecnica = models.BooleanField(default=False)
+    especialidad = models.ForeignKey(Especialidad, on_delete=models.PROTECT, null=True, blank=True)
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'asignaturas'
