@@ -43,6 +43,7 @@ class BloqueHorario(models.Model):
     jornada = models.ForeignKey('api_academico.Jornada', on_delete=models.PROTECT)
     hora_inicio = models.TimeField()
     hora_fin = models.TimeField()
+    activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'bloques_horarios'
         ordering = ['id']

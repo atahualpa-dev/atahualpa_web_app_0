@@ -76,7 +76,7 @@ class CursoSimpleSerializer(serializers.ModelSerializer):
     def get_nombre(self, obj):
         if not obj.activo:
             return obj.nombre.split('_')[1]
-        return obj.subnivel
+        return obj.nombre
 
 class GradoSimpleSerializer(serializers.ModelSerializer):
     docente = DocenteSimpleSerializer()

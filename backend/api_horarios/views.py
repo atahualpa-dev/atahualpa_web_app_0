@@ -1,3 +1,134 @@
 from django.shortcuts import render
+from rest_framework import viewsets
+from rest_framework.decorators import action, api_view, permission_classes
+from rest_framework.response import Response
+from rest_framework import status
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from . import models
+import api_academico.models as academico_models
+from ortools.sat.python import cp_model 
+import api_academico.simple_serializers as academico_simple_serializers
 
-# Create your views here.
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def generar_horarios(request):
+    model = cp_model.CpModel()
+    grados = academico_models.Grado.objects.filter(periodo_lectivo__en_curso=True, activo=True)
+    bloques_horarios = models.BloqueHorario.objects.filter(activo = True)
+    docentes = academico_models.Docente.objects.filter(activo = True)
+    periodos_pedagogicos = {}
+    
+    def bloque_valido_para_docente(docente, jornada_grado, bloque):
+        if docente.horario == 'AMBAS':
+            return True
+        return (docente.horario.upper() == jornada_grado.nombre.upper() 
+                and bloque.jornada.nombre.upper() == docente.horario.upper())
+    
+    #DEFINICION DE VARIABLES
+    for grado in grados:
+        plan_estudio = academico_models.PlanEstudio.objects.filter(curso=grado.curso, activo=True).first()
+        detalle_asignaturas = academico_models.DetallePlanEstudio.objects.filter(plan_estudio=plan_estudio)
+        jornada_grado = grado.jornada
+
+        plan_estudio = academico_models.PlanEstudio.objects.filter(curso=grado.curso, activo=True).first()
+        if not plan_estudio:
+            print(f"⚠️ No hay plan de estudio activo para el curso del grado {grado.nombre}")
+            continue
+
+        for detalle in detalle_asignaturas:
+            asignatura = detalle.asignatura
+            for docente in docentes:
+                funciones = [f.nombre.upper() for f in docente.funciones.all()]
+                if "DIRECTIVO" in funciones:
+                    continue
+                if (not asignatura.especialidad) or (asignatura.especialidad and docente.especialidades.filter(pk=asignatura.especialidad.id).exists()): #Asignación por especialidad del docente y asignatura
+                    for bloque in bloques_horarios:
+                        #if bloque_valido_para_docente(docente, jornada_grado, bloque): #Comprobación de jornadas (MATUTINA, VESPERTINA, AMBAS)
+                            key = (docente.id, grado.id, asignatura.id, bloque.id)
+                            periodos_pedagogicos[key] = model.NewBoolVar(f"asignacion_{key}")
+    
+    #Variable para controlar la carga de cada docente
+    cargas_docentes = {}
+    for docente in docentes:
+        total_pedagogico = sum(periodos_pedagogicos[key] for key in periodos_pedagogicos if key[0] == docente.id)
+        cargas_docentes[docente.id] = total_pedagogico
+    
+    #RESTRICCIONES
+    #Cada clase se imparte el número de veces del plan de estudio
+    for grado in grados:
+        plan = academico_models.PlanEstudio.objects.filter(curso=grado.curso, activo=True).first()
+        detalles = academico_models.DetallePlanEstudio.objects.filter(plan_estudio=plan)
+        for detalle in detalles:
+            asignatura = detalle.asignatura
+            expr = []
+            for docente in docentes:
+                for bloque in bloques_horarios:
+                    key = (docente.id, grado.id, asignatura.id, bloque.id)
+                    if key in periodos_pedagogicos:
+                        expr.append(periodos_pedagogicos[key])
+            if not expr:
+                print(f"No hay opciones para grado {grado.id} - asignatura {asignatura.nombre}")
+            model.Add(sum(expr) == detalle.nro_periodos)
+    
+    #Ningún docente puede dar 2 clases al mismo tiempo
+    for docente in docentes:
+        for bloque in bloques_horarios:
+            expr = []
+            for grado in grados:
+                plan = academico_models.PlanEstudio.objects.get(curso=grado.curso, activo=True)
+                detalles = academico_models.DetallePlanEstudio.objects.filter(plan_estudio=plan)
+                for detalle in detalles:
+                    key = (docente.id, grado.id, detalle.asignatura.id, bloque.id)
+                    if key in periodos_pedagogicos:
+                        expr.append(periodos_pedagogicos[key])
+            model.Add(sum(expr) <= 1)
+    
+    #Limite semanal pedagógico (25 periodos pedagógicos)
+    for docente in docentes:
+        expr = []
+        for key in periodos_pedagogicos:
+            if key[0] == docente.id:
+                expr.append(periodos_pedagogicos[key])
+        model.Add(sum(expr) <= 25)
+
+    #Optmización de cargas
+    max_carga = model.NewIntVar(0, 25, "max_carga")
+    min_carga = model.NewIntVar(0, 25, "min_carga")
+
+    for carga in cargas_docentes.values():
+        model.Add(carga <= max_carga)
+        model.Add(carga >= min_carga)
+    diferencia = model.NewIntVar(0, 25, "diferencia")
+    model.Add(diferencia == max_carga - min_carga)
+    model.Minimize(diferencia)
+    
+    
+    solver = cp_model.CpSolver()
+    solver.parameters.log_search_progress = True
+    solver_status = solver.Solve(model)
+    
+    if solver_status == cp_model.MODEL_INVALID:
+        return Response({"status": "MODEL_INVALID", "message": "El modelo tiene errores internos"}, status=status.HTTP_400_BAD_REQUEST)
+    elif solver_status == cp_model.INFEASIBLE:
+        return Response({"status": "INFEASIBLE", "message": "No hay solución posible con las restricciones actuales"}, status=status.HTTP_400_BAD_REQUEST)
+    
+    if solver_status in(cp_model.OPTIMAL, cp_model.FEASIBLE):
+        resultados = []
+        for key, var in periodos_pedagogicos.items():
+            if solver.Value(var):
+                docente_id, grado_id, asignatura_id, bloque_id = key
+                docente = academico_models.Docente.objects.get(id=docente_id)
+                grado = academico_models.Grado.objects.get(id=grado_id)
+                asignatura = academico_models.Asignatura.objects.get(id=asignatura_id)
+                resultados.append({
+                    "docente_id": academico_simple_serializers.DocenteSimpleSerializer(docente).data,
+                    "grado_id": academico_simple_serializers.GradoSimpleSerializer(grado).data,
+                    "asignatura_id": academico_simple_serializers.AsignaturaSimpleSerializer(asignatura).data,
+                    "bloque_id": bloque_id
+                })
+        return Response({
+                "resultados": resultados,
+                "status": "OK"
+            }, status=status.HTTP_200_OK)
+    else:
+        return Response({"status": "NO_OPTIMAL"}, status=status.HTTP_400_BAD_REQUEST)
