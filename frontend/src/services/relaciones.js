@@ -1,8 +1,10 @@
 import api from '../axios.js';
 
+// Servicio para operaciones CRUD y paginación de relaciones laborales
 const getRelaciones = async (page = 1, search = null, extraFilters = {}) => {
   const pageSize = 20;
   try {
+    // Construye la URL con paginación, búsqueda y filtros extra
     let url = `/academico/relaciones_laborales/?page=${page}`;
     if (search) {
       url += `&search=${encodeURIComponent(search)}`;
@@ -13,9 +15,11 @@ const getRelaciones = async (page = 1, search = null, extraFilters = {}) => {
       });
     }
 
+    // Llama a la API para obtener las relaciones laborales
     const response = await api.get(url);
     if (response.status !== 200) throw new Error('Fallo al obtener relaciones');
 
+    // Procesa la respuesta y calcula la paginación
     const relaciones = Array.isArray(response.data.results)
       ? response.data.results.filter((r) => r)
       : [];
@@ -29,6 +33,7 @@ const getRelaciones = async (page = 1, search = null, extraFilters = {}) => {
       success: true,
     };
   } catch (error) {
+    // Manejo de error: log y respuesta amigable
     console.error('Error al obtener relaciones:', error);
     return {
       relaciones: [],
@@ -39,11 +44,12 @@ const getRelaciones = async (page = 1, search = null, extraFilters = {}) => {
   }
 };
 
+// Exporta los métodos CRUD y paginados del servicio de relaciones laborales
 export default {
-  list: () => api.get('/academico/relaciones_laborales/'),
-  retrieve: (id) => api.get(`/academico/relaciones_laborales/${id}/`),
-  create: (data) => api.post('/academico/relaciones_laborales/', data),
-  update: (id, data) => api.put(`/academico/relaciones_laborales/${id}/`, data),
-  delete: (id) => api.delete(`/academico/relaciones_laborales/${id}/`),
-  getRelaciones,
+  list: () => api.get('/academico/relaciones_laborales/'), // Listar todas (sin paginación)
+  retrieve: (id) => api.get(`/academico/relaciones_laborales/${id}/`), // Obtener una por ID
+  create: (data) => api.post('/academico/relaciones_laborales/', data), // Crear nueva relación
+  update: (id, data) => api.put(`/academico/relaciones_laborales/${id}/`, data), // Editar relación
+  delete: (id) => api.delete(`/academico/relaciones_laborales/${id}/`), // Eliminar relación
+  getRelaciones, // Listar paginado y con búsqueda
 };

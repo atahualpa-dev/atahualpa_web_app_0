@@ -1,151 +1,196 @@
 <template>
-  <div class="w-full max-w-4xl bg-white rounded-lg shadow-xl p-6 mt-4">
-    <!-- Encabezado estilo tarjeta -->
-    <h2 class="base-h2 text-lg md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-blue-700">Relaciones Laborales</h2>
-    <!-- Barra de búsqueda y botón -->
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4 mt-4">
+  <!-- Contenedor principal de la lista de relaciones laborales -->
+  <div class="w-full max-w-4xl p-6 mt-4">
+    <!-- Título de la sección -->
+    <h2 class="base-h2 text-base mt-2 md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
+      Registro de relaciones laborales
+    </h2>
+    <!-- Barra de búsqueda y botón de nueva relación -->
+    <section class="w-full mt-5 flex flex-wrap justify-center items-start gap-3 lg:gap-5 py-2">
       <input
         v-model="search"
         type="text"
-        placeholder="Buscar por nombre"
-        class="w-full md:w-1/7 px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-200 transition"
+        placeholder="Buscar relaciones laborales"
+        class="base-input w-full md:w-2/5 border-2 border-gray-400"
+        maxlength="150"
       />
       <button
         @click="abrirFormulario()"
-        class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+        class="base-button py-2 text-sm px-3 hover:scale-100"
       >
-        + Nueva Relación
+        + Nueva relación
       </button>
+    </section>
+    <!-- Tabla responsive de relaciones laborales -->
+    <section class="mt-2 md:mt-3 min-w-full px-3 overflow-x-auto md:overflow-visible">
+      <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
+        <thead class="bg-gray-100 text-sm hidden lg:table-header-group">
+          <tr>
+            <th class="py-2 px-4">Nombre</th>
+            <th class="py-2 px-4">Activo</th>
+            <th class="py-2 px-4">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-if="!loading && relaciones.length === 0">
+            <td colspan="3" class="text-center py-6 text-gray-500">No hay relaciones laborales para mostrar.</td>
+          </tr>
+          <tr v-else v-for="relacion in relaciones" :key="relacion.id"
+            class="text-xs text-gray-800 border-b border-gray-300 block md:table-row mb-2 md:mb-0 align-top">
+            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Nombre">{{ relacion.nombre }}</td>
+            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Activo">
+              <span :class="relacion.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="px-2 py-1 rounded text-xs font-semibold">
+                {{ relacion.activo ? 'Sí' : 'No' }}
+              </span>
+            </td>
+            <td class="py-2 px-4 block md:table-cell" data-label="Acciones">
+              <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+                <button @click="abrirFormulario(relacion)"
+                  class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
+                  title="Editar" aria-label="Editar relación laboral" :disabled="loading">
+                  <img :src="editIcon" class="w-7 h-7" alt="Editar" />
+                </button>
+                <button @click="abrirEliminar(relacion)"
+                  class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
+                  title="Eliminar" aria-label="Eliminar relación laboral" :disabled="loading">
+                  <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <!-- Spinner de carga -->
+    <div v-if="loading" class="flex justify-center items-center py-8">
+      <span class="loader"></span>
+      <span class="ml-2 text-gray-500">Cargando...</span>
     </div>
-    <table class="min-w-full bg-gray-50 rounded-lg overflow-hidden">
-      <thead class="bg-gray-200">
-        <tr>
-          <th class="px-4 py-2 text-left font-semibold">Nombre</th>
-          <th class="px-4 py-2 text-left font-semibold">Activo</th>
-          <th class="px-4 py-2 text-left font-semibold">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="relacion in relaciones"
-          :key="relacion.id"
-          class="border-b hover:bg-gray-100 transition"
-        >
-          <td class="px-4 py-2">{{ relacion.nombre }}</td>
-          <td class="px-4 py-2">
-            <span
-              :class="relacion.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
-              class="px-2 py-1 rounded text-xs font-semibold"
-            >
-              {{ relacion.activo ? 'Sí' : 'No' }}
-            </span>
-          </td>
-          <td class="px-4 py-2 flex gap-2">
-            <button
-              @click="abrirFormulario(relacion)"
-              class="p-2 rounded bg-yellow-300 hover:bg-yellow-400 transition"
-              title="Editar"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6-6m2 2l-6 6m-2 2h2v2H7v-2h2z" />
-              </svg>
-            </button>
-            <button
-              @click="abrirEliminar(relacion)"
-              class="p-2 rounded bg-red-500 hover:bg-red-600 text-white transition"
-              title="Eliminar"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <!-- Mensaje de error de la API -->
+    <div v-if="errorApi" class="text-center text-red-600 py-2">{{ errorApi }}</div>
+    <!-- Formulario de agregar/editar relación -->
     <RelacionesForm
       v-if="mostrarFormulario"
       :relacion="relacionSeleccionada"
       @close="cerrarFormulario"
       @saved="() => cargarRelaciones(currentPage, search)"
     />
+    <!-- Diálogo de confirmación de borrado -->
     <RelacionesDeleteDialog
       v-if="mostrarEliminar"
       :relacion="relacionSeleccionada"
       @close="cerrarEliminar"
       @deleted="() => cargarRelaciones(currentPage, search)"
     />
+    <!-- Paginación -->
     <div class="flex justify-center items-center gap-2 mt-4">
-      <button class="px-3 py-1 rounded" :disabled="currentPage === 1" @click="prevPage"
-        :class="{ 'cursor-not-allowed': currentPage === 1 }">
+      <button class="px-3 py-1 rounded" :disabled="currentPage === 1 || loading" @click="prevPage"
+        :class="{ 'cursor-not-allowed': currentPage === 1 || loading }" aria-label="Página anterior">
         <img :src="backArrowIcon" alt="previous page" class="w-9 h-9 hover:scale-105" />
       </button>
       <span class="font-medium">Página {{ currentPage }} de {{ totalPages }}</span>
-      <button class="px-3 py-1 rounded" :disabled="currentPage >= totalPages || relaciones.length === 0"
+      <button class="px-3 py-1 rounded" :disabled="currentPage >= totalPages || relaciones.length === 0 || loading"
         @click="nextPage"
-        :class="{ 'cursor-not-allowed': currentPage >= totalPages || relaciones.length === 0 }">
+        :class="{ 'cursor-not-allowed': currentPage >= totalPages || relaciones.length === 0 || loading }" aria-label="Página siguiente">
         <img :src="nextArrowIcon" alt="next page" class="w-9 h-9 hover:scale-110" />
       </button>
     </div>
   </div>
 </template>
 
+<style scoped>
+.loader {
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #3498db;
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+</style>
+
 <script setup>
+// Importaciones de Vue y componentes relacionados
 import { ref, onMounted, watch } from 'vue';
 import RelacionesForm from './RelacionesForm.vue';
 import RelacionesDeleteDialog from './RelacionesDeleteDialog.vue';
 import relacionesService from '@/services/relaciones';
 import backArrowIcon from '@/assets/icons/back-arrow-icon.ico';
 import nextArrowIcon from '@/assets/icons/next-arrow-icon.ico';
+import editIcon from '@/assets/icons/edit-icon.ico';
+import deleteIcon from '@/assets/icons/delete-icon.ico';
 
-const relaciones = ref([]);
-const mostrarFormulario = ref(false);
-const mostrarEliminar = ref(false);
-const relacionSeleccionada = ref(null);
-const search = ref('');
-const totalPages = ref(1);
-const currentPage = ref(1);
-const loading = ref(true);
+// Estado reactivo para la lista de relaciones y la UI
+const relaciones = ref([]); // Lista de relaciones laborales
+const mostrarFormulario = ref(false); // Controla la visibilidad del formulario
+const mostrarEliminar = ref(false); // Controla la visibilidad del diálogo de borrado
+const relacionSeleccionada = ref(null); // Relación seleccionada para editar/eliminar
+const search = ref(''); // Término de búsqueda
+const totalPages = ref(1); // Total de páginas para paginación
+const currentPage = ref(1); // Página actual
+const loading = ref(true); // Estado de carga
+const errorApi = ref(''); // Mensaje de error de la API
 
+// Abre el formulario para crear o editar una relación
 function abrirFormulario(relacion = null) {
   relacionSeleccionada.value = relacion;
   mostrarFormulario.value = true;
 }
 
+// Cierra el formulario
 function cerrarFormulario() {
   mostrarFormulario.value = false;
   relacionSeleccionada.value = null;
 }
 
+// Abre el diálogo de confirmación de borrado
 function abrirEliminar(relacion) {
   relacionSeleccionada.value = relacion;
   mostrarEliminar.value = true;
 }
 
+// Cierra el diálogo de borrado
 function cerrarEliminar() {
   mostrarEliminar.value = false;
   relacionSeleccionada.value = null;
 }
 
+// Carga la lista de relaciones laborales desde la API, con paginación y búsqueda
 const cargarRelaciones = async (page = 1, query = null) => {
   loading.value = true;
-  const res = await relacionesService.getRelaciones(page, query);
-  relaciones.value = res.relaciones;
-  totalPages.value = res.totalPages;
-  currentPage.value = page;
-  loading.value = false;
+  errorApi.value = '';
+  try {
+    const res = await relacionesService.getRelaciones(page, query);
+    relaciones.value = res.relaciones;
+    totalPages.value = res.totalPages;
+    currentPage.value = page;
+  } catch (e) {
+    errorApi.value = e?.message || 'Error al cargar relaciones.';
+    relaciones.value = [];
+  } finally {
+    loading.value = false;
+  }
 };
 
+// Cargar relaciones al montar el componente
 onMounted(() => cargarRelaciones(1));
 
+// Recargar al cambiar el término de búsqueda (con debounce)
 watch(search, (newSearch) => {
   setTimeout(() => cargarRelaciones(1, newSearch), 900);
 });
 
+// Ir a la página siguiente
 function nextPage() {
   if (currentPage.value < totalPages.value) cargarRelaciones(currentPage.value + 1, search.value);
 }
 
+// Ir a la página anterior
 function prevPage() {
   if (currentPage.value > 1) cargarRelaciones(currentPage.value - 1, search.value);
 }
