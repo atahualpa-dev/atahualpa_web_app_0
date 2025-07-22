@@ -63,6 +63,7 @@
                 { name: "asignaturas", url: "/asignaturas", description: "Planificación de asignaturas", color: "#8B5CF6" },
                 { name: "planes de estudio", url: "/planes-estudio", description: "Currículo nacional", color: "#F97316" },
                 {name: "cursos y paralelos", url: "/cursos-paralelos", description: "Organización académica de grupos", color: "#14B8A6" },
+                { name: "jornadas", url: "/jornadas", description: "Gestión de jornadas académicas", color: "#0EA5E9" }
             ]
         }
     ]);

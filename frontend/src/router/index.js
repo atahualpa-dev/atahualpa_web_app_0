@@ -11,6 +11,7 @@ import RepresentantesView from "../views/RepresentantesView.vue";
 import GestionPeriodosLectivosView from "../views/GestionPeriodosLectivosView.vue";
 import AsignaturasView from "../views/AsignaturasView.vue";
 import CursosView from "../views/CursosView.vue";
+import JornadasView from "../views/JornadasView.vue";
 import PlanesEstudioView from "../views/PlanesEstudioView.vue";
 import FormularioPlanesEstudios from "../components/planes_estudios/FormularioPlanesEstudios.vue";
 import CursoGradoView from "../views/CursoGradoView.vue";
@@ -34,6 +35,7 @@ const routes = [
     { path: '/gestion-periodos-lectivos', name:'periodos', component: GestionPeriodosLectivosView, meta: { requiresAuth: true }} ,
     { path: '/asignaturas', name: 'asignaturas', component: AsignaturasView, meta: { requiresAuth: true }},
     { path: '/cursos', name: 'cursos', component: CursosView, meta: { requiresAuth: true }},
+    { path: '/jornadas', name: 'jornadas', component: JornadasView, meta: { requiresAuth: true }},
     { path: '/planes-estudio', name: 'planes', component: PlanesEstudioView, meta: { requiresAuth: true }},
     { path: '/formulario-planes-estudio', 
         name: 'form-planes-estudio', 
