@@ -83,6 +83,7 @@
   <DocentesForm
     v-if="mostrarFormulario"
     :docente="docenteSeleccionado"
+    :mode="docenteSeleccionado ? 'update' : 'create'"
     @close="cerrarFormulario"
     @saved="() => cargarDocentes(currentPage, search)"
   />
