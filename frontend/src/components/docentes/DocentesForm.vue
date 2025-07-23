@@ -122,9 +122,16 @@
               </option>
             </select>
           </div>
+          <div v-if="errorApi" class="text-xs text-red-600 mt-2">{{ errorApi }}</div>
           <div class="flex justify-end gap-2 mt-6">
             <button type="button" @click="$emit('close')" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition">Cancelar</button>
-            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">Guardar</button>
+            <button type="submit"
+              :disabled="errorCedula || errorPrimerNombre || errorApellidoPaterno || errorCorreo || errorUsuario || errorRelacionLaboral || loading ||
+                (!form.id && (!form.cedula.trim() || !form.primer_nombre.trim() || !form.apellido_paterno.trim() || !form.correo_electronico.trim() || !form.usuario || !form.relacion_laboral))"
+              class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition focus:outline focus:ring-2 focus:ring-blue-400 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2">
+              <span v-if="loading" class="loader mr-2"></span>
+              Guardar
+            </button>
           </div>
         </form>
       </div>
@@ -167,6 +174,14 @@ const form = reactive({
 const usuarios = ref([]);
 const relaciones = ref([]);
 const mensaje = reactive({ text: '', exito: true });
+const errorCedula = ref(false);
+const errorPrimerNombre = ref(false);
+const errorApellidoPaterno = ref(false);
+const errorCorreo = ref(false);
+const errorUsuario = ref(false);
+const errorRelacionLaboral = ref(false);
+const errorApi = ref('');
+const loading = ref(false);
 
 onMounted(async () => {
   try {
@@ -194,9 +209,44 @@ watch(() => props.docente, (nuevo) => {
     form.usuario_id = null;
     form.relacion_laboral_id = null;
   }
+  errorCedula.value = false;
+  errorPrimerNombre.value = false;
+  errorApellidoPaterno.value = false;
+  errorCorreo.value = false;
+  errorUsuario.value = false;
+  errorRelacionLaboral.value = false;
+  errorApi.value = '';
 }, { immediate: true });
 
+function validarCedula() {
+  errorCedula.value = !form.cedula.trim();
+}
+function validarPrimerNombre() {
+  errorPrimerNombre.value = !form.primer_nombre.trim();
+}
+function validarApellidoPaterno() {
+  errorApellidoPaterno.value = !form.apellido_paterno.trim();
+}
+function validarCorreo() {
+  errorCorreo.value = !form.correo_electronico.trim();
+}
+function validarUsuario() {
+  errorUsuario.value = !form.usuario;
+}
+function validarRelacionLaboral() {
+  errorRelacionLaboral.value = !form.relacion_laboral;
+}
+
 const guardar = async () => {
+  validarCedula();
+  validarPrimerNombre();
+  validarApellidoPaterno();
+  validarCorreo();
+  validarUsuario();
+  validarRelacionLaboral();
+  if (errorCedula.value || errorPrimerNombre.value || errorApellidoPaterno.value || errorCorreo.value || errorUsuario.value || errorRelacionLaboral.value) return;
+  loading.value = true;
+  errorApi.value = '';
   try {
     if (props.docente && props.docente.id) {
       await docenteService.update(props.docente.id, form);
@@ -212,9 +262,12 @@ const guardar = async () => {
       emit('close');
     }, 1200);
   } catch (e) {
-    mensaje.text = 'Ocurrió un error al guardar el docente.';
+    errorApi.value = e?.message || 'Ocurrió un error al guardar el docente.';
+    mensaje.text = errorApi.value;
     mensaje.exito = false;
     setTimeout(() => mensaje.text = '', 2500);
+  } finally {
+    loading.value = false;
   }
 };
 
@@ -236,5 +289,18 @@ function confirmarActivo(event) {
 <style scoped>
 .input-form {
   @apply w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-200 transition;
+}
+.loader {
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #3498db;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 </style>

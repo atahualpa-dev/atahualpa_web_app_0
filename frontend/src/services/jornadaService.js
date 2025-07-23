@@ -1,45 +1,42 @@
 import api from "../axios.js";
 
 const createJornada = async (jornadaData) => {
-  let result = false;
   try {
     const response = await api.post("/academico/jornadas/", jornadaData);
     if (response.status !== 201) {
       throw new Error("Fallo al crear la jornada");
     }
-    result = true;
+    return { success: true };
   } catch (error) {
     console.error("Error al crear jornada:", error);
+    return { success: false, message: error?.message || 'Error al crear jornada.' };
   }
-  return result;
 };
 
 const updateJornada = async (id, jornadaData) => {
-  let result = false;
   try {
     const response = await api.put(`/academico/jornadas/${id}/`, jornadaData);
     if (response.status !== 200) {
       throw new Error("Fallo al actualizar la jornada");
     }
-    result = true;
+    return { success: true };
   } catch (error) {
     console.error("Error al actualizar jornada:", error);
+    return { success: false, message: error?.message || 'Error al actualizar jornada.' };
   }
-  return result;
 };
 
 const deleteJornada = async (id) => {
-  let result = false;
   try {
     const response = await api.delete(`/academico/jornadas/${id}/`);
     if (response.status !== 204) {
       throw new Error("Fallo al eliminar la jornada");
     }
-    result = true;
+    return { success: true };
   } catch (error) {
     console.error("Error al eliminar jornada:", error);
+    return { success: false, message: error?.message || 'Error al eliminar jornada.' };
   }
-  return result;
 };
 
 const existsJornada = async (nombre, id = null) => {

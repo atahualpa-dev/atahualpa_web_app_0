@@ -1,155 +1,220 @@
 <template>
-  <div class="w-full max-w-4xl bg-white rounded-lg shadow-xl p-6 mt-4">
-    <h2 class="base-h2 text-lg md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-blue-700">Estudiantes</h2>
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4 mt-4">
+  <!-- Contenedor principal de la vista de estudiantes -->
+  <div class="w-full max-w-4xl p-6 mt-4">
+    <!-- Título de la sección -->
+    <h2 class="base-h2 text-base mt-2 md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
+      Registro de estudiantes
+    </h2>
+    <!-- Sección de búsqueda y botón para nuevo estudiante -->
+    <section class="w-full mt-5 flex flex-wrap justify-center items-start gap-3 lg:gap-5 py-2">
+      <!-- Input de búsqueda -->
       <input
         v-model="search"
         type="text"
-        placeholder="Buscar por cédula, nombre o apellido paterno"
-        class="w-full md:w-1/7 px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-200 transition"
+        placeholder="Buscar estudiantes"
+        class="base-input w-full md:w-2/5 border-2 border-gray-400"
+        maxlength="150"
       />
+      <!-- Botón para abrir el formulario de nuevo estudiante -->
       <button
         @click="abrirFormulario()"
-        class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
+        class="base-button py-2 text-sm px-3 hover:scale-100"
       >
-        + Nuevo Estudiante
+        + Nuevo estudiante
       </button>
+    </section>
+    <!-- Tabla de estudiantes -->
+    <section class="mt-2 md:mt-3 min-w-full px-3 overflow-x-auto md:overflow-visible">
+      <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
+        <thead class="bg-gray-100 text-sm hidden lg:table-header-group">
+          <tr>
+            <th class="py-2 px-4">Cédula</th>
+            <th class="py-2 px-4">Primer Nombre</th>
+            <th class="py-2 px-4">Apellido Paterno</th>
+            <th class="py-2 px-4">Correo</th>
+            <th class="py-2 px-4">Teléfono</th>
+            <th class="py-2 px-4">Representante</th>
+            <th class="py-2 px-4">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Mensaje cuando no hay estudiantes -->
+          <tr v-if="!loading && estudiantes.length === 0">
+            <td colspan="7" class="text-center py-6 text-gray-500">No hay estudiantes para mostrar.</td>
+          </tr>
+          <!-- Fila por cada estudiante -->
+          <tr v-else v-for="estudiante in estudiantes" :key="estudiante.id"
+            class="text-xs text-gray-800 border-b border-gray-300 block md:table-row mb-2 md:mb-0 align-top">
+            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Cédula">{{ estudiante.cedula }}</td>
+            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Primer Nombre">{{ estudiante.primer_nombre }}</td>
+            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Apellido Paterno">{{ estudiante.apellido_paterno }}</td>
+            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Correo">{{ estudiante.correo_electronico }}</td>
+            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Teléfono">{{ estudiante.telefono }}</td>
+            <!-- Columna de representante: muestra nombre si existe representante_detalle -->
+            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Representante">
+              <span v-if="estudiante.representante_detalle">
+                {{ estudiante.representante_detalle.primer_nombre }} {{ estudiante.representante_detalle.apellido_paterno }}
+              </span>
+              <span v-else>
+                <pre class="text-xs text-orange-600">{{ estudiante }}</pre>
+              </span>
+            </td>
+            <!-- Acciones: editar y eliminar -->
+            <td class="py-2 px-4 block md:table-cell" data-label="Acciones">
+              <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+                <!-- Botón editar -->
+                <button @click="abrirFormulario(estudiante)"
+                  class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
+                  title="Editar" aria-label="Editar estudiante" :disabled="loading">
+                  <img :src="editIcon" class="w-7 h-7" alt="Editar" />
+                </button>
+                <!-- Botón eliminar -->
+                <button @click="abrirEliminar(estudiante)"
+                  class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
+                  title="Eliminar" aria-label="Eliminar estudiante" :disabled="loading">
+                  <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <!-- Loader de carga -->
+    <div v-if="loading" class="flex justify-center items-center py-8">
+      <span class="loader"></span>
+      <span class="ml-2 text-gray-500">Cargando...</span>
     </div>
-    <table class="min-w-full bg-gray-50 rounded-lg overflow-hidden">
-      <thead class="bg-gray-200">
-        <tr>
-          <th class="px-4 py-2 text-left font-semibold">Cédula</th>
-          <th class="px-4 py-2 text-left font-semibold">Primer Nombre</th>
-          <th class="px-4 py-2 text-left font-semibold">Apellido Paterno</th>
-          <th class="px-4 py-2 text-left font-semibold">Correo</th>
-          <th class="px-4 py-2 text-left font-semibold">Teléfono</th>
-          <th class="px-4 py-2 text-left font-semibold">Representante</th>
-          <th class="px-4 py-2 text-left font-semibold">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr
-          v-for="estudiante in estudiantes"
-          :key="estudiante.id"
-          class="border-b hover:bg-gray-100 transition"
-        >
-          <td class="px-4 py-2">{{ estudiante.cedula }}</td>
-          <td class="px-4 py-2">{{ estudiante.primer_nombre }}</td>
-          <td class="px-4 py-2">{{ estudiante.apellido_paterno }}</td>
-          <td class="px-4 py-2">{{ estudiante.correo_electronico }}</td>
-          <td class="px-4 py-2">{{ estudiante.telefono }}</td>
-          <td class="px-4 py-2">
-            <span v-if="estudiante.representante_detalle">
-              {{ estudiante.representante_detalle.nombre_completo }}
-            </span>
-            <span v-else class="text-gray-400 italic">Sin representante</span>
-          </td>
-          <td class="px-4 py-2 flex gap-2">
-            <button
-              @click="abrirFormulario(estudiante)"
-              class="p-2 rounded bg-yellow-300 hover:bg-yellow-400 transition"
-              title="Editar"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6-6m2 2l-6 6m-2 2h2v2H7v-2h2z" />
-              </svg>
-            </button>
-            <button
-              @click="abrirEliminar(estudiante)"
-              class="p-2 rounded bg-red-500 hover:bg-red-600 text-white transition"
-              title="Eliminar"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <div class="flex justify-center items-center gap-2 mt-4">
-      <button class="px-3 py-1 rounded" :disabled="currentPage === 1" @click="prevPage"
-        :class="{ 'cursor-not-allowed': currentPage === 1 }">
-        <img :src="backArrowIcon" alt="previous page" class="w-9 h-9 hover:scale-105" />
-      </button>
-      <span class="font-medium">Página {{ currentPage }} de {{ totalPages }}</span>
-      <button class="px-3 py-1 rounded" :disabled="currentPage >= totalPages || estudiantes.length === 0"
-        @click="nextPage"
-        :class="{ 'cursor-not-allowed': currentPage >= totalPages || estudiantes.length === 0 }">
-        <img :src="nextArrowIcon" alt="next page" class="w-9 h-9 hover:scale-110" />
-      </button>
-    </div>
+    <!-- Formulario de estudiantes (crear/editar) -->
     <EstudiantesForm
       v-if="mostrarFormulario"
       :estudiante="estudianteSeleccionado"
       @close="cerrarFormulario"
       @saved="() => cargarEstudiantes(currentPage, search)"
     />
+    <!-- Diálogo de confirmación de eliminación -->
     <EstudiantesDeleteDialog
       v-if="mostrarEliminar"
       :estudiante="estudianteSeleccionado"
       @close="cerrarEliminar"
       @deleted="() => cargarEstudiantes(currentPage, search)"
     />
+    <!-- Paginación -->
+    <div class="flex justify-center items-center gap-2 mt-4">
+      <button class="px-3 py-1 rounded" :disabled="currentPage === 1 || loading" @click="prevPage"
+        :class="{ 'cursor-not-allowed': currentPage === 1 || loading }">
+        <img :src="backArrowIcon" alt="previous page" class="w-9 h-9 hover:scale-105" />
+      </button>
+      <span class="font-medium">Página {{ currentPage }} de {{ totalPages }}</span>
+      <button class="px-3 py-1 rounded" :disabled="currentPage >= totalPages || estudiantes.length === 0 || loading"
+        @click="nextPage"
+        :class="{ 'cursor-not-allowed': currentPage >= totalPages || estudiantes.length === 0 || loading }">
+        <img :src="nextArrowIcon" alt="next page" class="w-9 h-9 hover:scale-110" />
+      </button>
+    </div>
   </div>
 </template>
 
 <script setup>
+// Importaciones de Vue y componentes
 import { ref, onMounted, watch } from 'vue';
 import EstudiantesForm from './EstudiantesForm.vue';
 import EstudiantesDeleteDialog from './EstudiantesDeleteDialog.vue';
 import estudianteService from '@/services/estudiantes';
+import representantesService from '@/services/representantes';
 import backArrowIcon from '@/assets/icons/back-arrow-icon.ico';
 import nextArrowIcon from '@/assets/icons/next-arrow-icon.ico';
+import editIcon from '@/assets/icons/edit-icon.ico';
+import deleteIcon from '@/assets/icons/delete-icon.ico';
 
-const estudiantes = ref([]);
-const mostrarFormulario = ref(false);
-const mostrarEliminar = ref(false);
-const estudianteSeleccionado = ref(null);
-const search = ref('');
-const totalPages = ref(1);
-const currentPage = ref(1);
-const loading = ref(true);
+// Estado reactivo principal
+const estudiantes = ref([]); // Lista de estudiantes
+const representantes = ref([]); // Lista de representantes (para mapeo de nombres)
+const mostrarFormulario = ref(false); // Controla visibilidad del formulario
+const mostrarEliminar = ref(false); // Controla visibilidad del diálogo de eliminación
+const estudianteSeleccionado = ref(null); // Estudiante seleccionado para editar/eliminar
+const search = ref(''); // Texto de búsqueda
+const totalPages = ref(1); // Total de páginas de resultados
+const currentPage = ref(1); // Página actual
+const loading = ref(true); // Estado de carga
 
+// Abre el formulario para crear o editar un estudiante
 function abrirFormulario(estudiante = null) {
   estudianteSeleccionado.value = estudiante;
   mostrarFormulario.value = true;
 }
 
+// Cierra el formulario de estudiantes
 function cerrarFormulario() {
   mostrarFormulario.value = false;
   estudianteSeleccionado.value = null;
 }
 
+// Abre el diálogo de confirmación de eliminación
 function abrirEliminar(estudiante) {
   estudianteSeleccionado.value = estudiante;
   mostrarEliminar.value = true;
 }
 
+// Cierra el diálogo de eliminación
 function cerrarEliminar() {
   mostrarEliminar.value = false;
   estudianteSeleccionado.value = null;
 }
 
+// Carga la lista de representantes para mapeo de nombres
+const cargarRepresentantes = async () => {
+  try {
+    const res = await representantesService.list();
+    representantes.value = Array.isArray(res.data.results) ? res.data.results : [];
+  } catch (e) {
+    representantes.value = [];
+  }
+};
+
+// Carga la lista de estudiantes y mapea el nombre del representante
 const cargarEstudiantes = async (page = 1, query = null) => {
   loading.value = true;
   const res = await estudianteService.getEstudiantes(page, query);
-  estudiantes.value = res.estudiantes;
+  // Si el backend no envía representante_detalle, lo mapeamos usando la lista de representantes
+  estudiantes.value = res.estudiantes.map(est => {
+    if (!est.representante_detalle && est.representante) {
+      // Busca el representante por id (comparando como string por robustez)
+      const rep = representantes.value.find(r => String(r.id) === String(est.representante));
+      if (rep) {
+        return {
+          ...est,
+          representante_detalle: {
+            primer_nombre: rep.primer_nombre,
+            apellido_paterno: rep.apellido_paterno
+          }
+        };
+      }
+    }
+    return est;
+  });
   totalPages.value = res.totalPages;
   currentPage.value = page;
   loading.value = false;
 };
 
-onMounted(() => cargarEstudiantes(1));
+// Al montar el componente, carga representantes y estudiantes
+onMounted(async () => {
+  await cargarRepresentantes();
+  await cargarEstudiantes(1);
+});
 
+// Observa cambios en la búsqueda y recarga estudiantes con debounce
 watch(search, (newSearch) => {
   setTimeout(() => cargarEstudiantes(1, newSearch), 900);
 });
 
+// Paginación: siguiente página
 function nextPage() {
   if (currentPage.value < totalPages.value) cargarEstudiantes(currentPage.value + 1, search.value);
 }
 
+// Paginación: página anterior
 function prevPage() {
   if (currentPage.value > 1) cargarEstudiantes(currentPage.value - 1, search.value);
 }

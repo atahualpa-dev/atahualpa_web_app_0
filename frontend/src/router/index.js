@@ -6,6 +6,8 @@ import RegistrosView from "../views/RegistrosView.vue";
 import DocentesView from "../views/DocentesView.vue";
 import EstudiantesView from "../views/EstudiantesView.vue";
 import FuncionesView from "../views/FuncionesView.vue";
+import EspecialidadesView from "../views/EspecialidadesView.vue";
+import ActividadesComplementariasView from "../views/ActividadesComplementariasView.vue";
 import RelacionesView from "../views/RelacionesView.vue";
 import RepresentantesView from "../views/RepresentantesView.vue";
 import GestionPeriodosLectivosView from "../views/GestionPeriodosLectivosView.vue";
@@ -30,6 +32,8 @@ const routes = [
     { path: '/docentes', name: 'docentes', component: DocentesView, meta: { requiresAuth: true }},
     { path: '/estudiantes', name: 'estudiantes', component: EstudiantesView, meta: { requiresAuth: true }},
     { path: '/funciones', name: 'funciones', component: FuncionesView, meta: { requiresAuth: true }},
+    { path: '/especialidades', name: 'especialidades', component: EspecialidadesView, meta: { requiresAuth: true }},
+    { path: '//actividades_complementarias', name: 'actividades_complementarias', component: ActividadesComplementariasView, meta: { requiresAuth: true }},
     { path: '/relaciones', name: 'relaciones', component: RelacionesView, meta: { requiresAuth: true }},
     { path: '/representantes', name: 'representantes', component: RepresentantesView, meta: { requiresAuth: true }},
     { path: '/gestion-periodos-lectivos', name:'periodos', component: GestionPeriodosLectivosView, meta: { requiresAuth: true }} ,
