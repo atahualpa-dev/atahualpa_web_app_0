@@ -20,7 +20,7 @@ class Funcion (models.Model):
         return self.nombre
     
 class Especialidad (models.Model):
-    nombre = models.CharField(max_length=60, unique=True)
+    nombre = models.CharField(max_length=200, unique=True)
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'especialidades'

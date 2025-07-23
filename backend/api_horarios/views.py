@@ -14,9 +14,24 @@ import api_academico.simple_serializers as academico_simple_serializers
 def generar_horarios(request):
     model = cp_model.CpModel()
     grados = academico_models.Grado.objects.filter(periodo_lectivo__en_curso=True, activo=True)
-    bloques_horarios = models.BloqueHorario.objects.filter(activo = True)
-    docentes = academico_models.Docente.objects.filter(activo = True)
+    bloques_horarios = models.BloqueHorario.objects.filter(activo = True, jornada__activo =True) 
+    docentes = academico_models.Docente.objects.filter(activo = True)\
+        .prefetch_related('funciones', 'especialidades')
     periodos_pedagogicos = {}
+    
+    planes_estudio = {
+        grado.id: academico_models.PlanEstudio.objects.filter(curso=grado.curso, activo=True).first()
+        for grado in grados
+    }
+    detalles_por_grado ={
+        grado.id: academico_models.DetallePlanEstudio.objects.filter(plan_estudio=planes_estudio[grado.id], asignatura__activo=True)
+        for grado in grados if planes_estudio[grado.id]
+    }
+    asignaturas_dict = {}
+    for detalles in detalles_por_grado.values():
+        for detalle in detalles:
+            asignatura = detalle.asignatura
+            asignaturas_dict[asignatura.id] = asignatura
     
     def bloque_valido_para_docente(docente, jornada_grado, bloque):
         if docente.horario == 'AMBAS':
@@ -26,24 +41,22 @@ def generar_horarios(request):
     
     #DEFINICION DE VARIABLES
     for grado in grados:
-        plan_estudio = academico_models.PlanEstudio.objects.filter(curso=grado.curso, activo=True).first()
-        detalle_asignaturas = academico_models.DetallePlanEstudio.objects.filter(plan_estudio=plan_estudio)
-        jornada_grado = grado.jornada
-
-        plan_estudio = academico_models.PlanEstudio.objects.filter(curso=grado.curso, activo=True).first()
-        if not plan_estudio:
+        plan = planes_estudio.get(grado.id)
+        if not plan:
             print(f"⚠️ No hay plan de estudio activo para el curso del grado {grado.nombre}")
             continue
+        detalles_plan = detalles_por_grado.get(grado.id, [])
+        jornada_grado = grado.jornada
 
-        for detalle in detalle_asignaturas:
-            asignatura = detalle.asignatura
+        for detalle in detalles_plan:
+            asignatura = asignaturas_dict.get(detalle.asignatura.id)
             for docente in docentes:
                 funciones = [f.nombre.upper() for f in docente.funciones.all()]
                 if "DIRECTIVO" in funciones:
                     continue
-                if (not asignatura.especialidad) or (asignatura.especialidad and docente.especialidades.filter(pk=asignatura.especialidad.id).exists()): #Asignación por especialidad del docente y asignatura
+                if not asignatura.especialidad or docente.especialidades.filter(pk=asignatura.especialidad.id).exists(): #Asignación por especialidad del docente y asignatura
                     for bloque in bloques_horarios:
-                        #if bloque_valido_para_docente(docente, jornada_grado, bloque): #Comprobación de jornadas (MATUTINA, VESPERTINA, AMBAS)
+                        if bloque_valido_para_docente(docente, jornada_grado, bloque): #Comprobación de jornadas (MATUTINA, VESPERTINA, AMBAS)
                             key = (docente.id, grado.id, asignatura.id, bloque.id)
                             periodos_pedagogicos[key] = model.NewBoolVar(f"asignacion_{key}")
     
@@ -56,8 +69,8 @@ def generar_horarios(request):
     #RESTRICCIONES
     #Cada clase se imparte el número de veces del plan de estudio
     for grado in grados:
-        plan = academico_models.PlanEstudio.objects.filter(curso=grado.curso, activo=True).first()
-        detalles = academico_models.DetallePlanEstudio.objects.filter(plan_estudio=plan)
+        plan = planes_estudio.get(grado.id)
+        detalles = detalles_por_grado.get(grado.id, [])
         for detalle in detalles:
             asignatura = detalle.asignatura
             expr = []
@@ -75,8 +88,8 @@ def generar_horarios(request):
         for bloque in bloques_horarios:
             expr = []
             for grado in grados:
-                plan = academico_models.PlanEstudio.objects.get(curso=grado.curso, activo=True)
-                detalles = academico_models.DetallePlanEstudio.objects.filter(plan_estudio=plan)
+                plan = planes_estudio.get(grado.id)
+                detalles = detalles_por_grado.get(grado.id, [])
                 for detalle in detalles:
                     key = (docente.id, grado.id, detalle.asignatura.id, bloque.id)
                     if key in periodos_pedagogicos:
@@ -112,14 +125,18 @@ def generar_horarios(request):
     elif solver_status == cp_model.INFEASIBLE:
         return Response({"status": "INFEASIBLE", "message": "No hay solución posible con las restricciones actuales"}, status=status.HTTP_400_BAD_REQUEST)
     
+
     if solver_status in(cp_model.OPTIMAL, cp_model.FEASIBLE):
+        
+        docentes_dict = {d.id: d for d in docentes}
+        grados_dict = {g.id : g for g in grados}
         resultados = []
         for key, var in periodos_pedagogicos.items():
             if solver.Value(var):
                 docente_id, grado_id, asignatura_id, bloque_id = key
-                docente = academico_models.Docente.objects.get(id=docente_id)
-                grado = academico_models.Grado.objects.get(id=grado_id)
-                asignatura = academico_models.Asignatura.objects.get(id=asignatura_id)
+                docente = docentes_dict[docente_id]
+                grado = grados_dict[grado_id]
+                asignatura = asignaturas_dict[asignatura_id]
                 resultados.append({
                     "docente_id": academico_simple_serializers.DocenteSimpleSerializer(docente).data,
                     "grado_id": academico_simple_serializers.GradoSimpleSerializer(grado).data,

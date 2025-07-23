@@ -250,7 +250,7 @@ class AsignaturaSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({'error': 'La asignatura ya existe.'})
         return attrs
     #POST, PUT Y PATCH
-    especialidad = serializers.PrimaryKeyRelatedField(queryset=academico_models.Especialidad.objects.all(), write_only=True)
+    especialidad = serializers.PrimaryKeyRelatedField(queryset=academico_models.Especialidad.objects.all(), write_only=True, required=False)
     #Campos de lectura
     especialidad_detalle = serializers.SerializerMethodField()
     def get_especialidad_detalle(self, instance):
