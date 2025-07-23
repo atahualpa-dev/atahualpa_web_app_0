@@ -43,7 +43,7 @@ def generar_horarios(request):
     for grado in grados:
         plan = planes_estudio.get(grado.id)
         if not plan:
-            print(f"⚠️ No hay plan de estudio activo para el curso del grado {grado.nombre}")
+            print(f"No hay plan de estudio activo para el curso del grado {grado.nombre}")
             continue
         detalles_plan = detalles_por_grado.get(grado.id, [])
         jornada_grado = grado.jornada
@@ -96,26 +96,24 @@ def generar_horarios(request):
                         expr.append(periodos_pedagogicos[key])
             model.Add(sum(expr) <= 1)
     
+    MAX_PERIODOS_DOCENTES = 25
+    MAX_PERIODOS_DIRECTIVOS = 6
     #Limite semanal pedagógico (25 periodos pedagógicos)
     for docente in docentes:
         expr = []
         for key in periodos_pedagogicos:
             if key[0] == docente.id:
                 expr.append(periodos_pedagogicos[key])
-        model.Add(sum(expr) <= 25)
-
+        funciones = [f.nombre.upper() for f in docente.funciones.all()]
+        if "VICERRECTOR" in funciones:
+            model.Add(sum(expr) <= MAX_PERIODOS_DIRECTIVOS)
+        else:
+            model.Add(sum(expr) <= MAX_PERIODOS_DOCENTES)
     #Optmización de cargas
-    max_carga = model.NewIntVar(0, 25, "max_carga")
-    min_carga = model.NewIntVar(0, 25, "min_carga")
+    total_carga = model.NewIntVar(0, len(docentes) * MAX_PERIODOS_DOCENTES, "total_carga")
+    model.Add(total_carga == sum(cargas_docentes.values()))
+    model.Maximize(total_carga)
 
-    for carga in cargas_docentes.values():
-        model.Add(carga <= max_carga)
-        model.Add(carga >= min_carga)
-    diferencia = model.NewIntVar(0, 25, "diferencia")
-    model.Add(diferencia == max_carga - min_carga)
-    model.Minimize(diferencia)
-    
-    
     solver = cp_model.CpSolver()
     solver.parameters.log_search_progress = True
     solver_status = solver.Solve(model)
@@ -127,9 +125,9 @@ def generar_horarios(request):
     
 
     if solver_status in(cp_model.OPTIMAL, cp_model.FEASIBLE):
-        
         docentes_dict = {d.id: d for d in docentes}
-        grados_dict = {g.id : g for g in grados}
+        grados_dict = {g.id: g for g in grados}
+        periodos_por_docente = {docente.id: 0 for docente in docentes}
         resultados = []
         for key, var in periodos_pedagogicos.items():
             if solver.Value(var):
@@ -137,15 +135,32 @@ def generar_horarios(request):
                 docente = docentes_dict[docente_id]
                 grado = grados_dict[grado_id]
                 asignatura = asignaturas_dict[asignatura_id]
+                # Incrementar el contador de periodos para este docente
+                periodos_por_docente[docente_id] += 1
+                
                 resultados.append({
                     "docente_id": academico_simple_serializers.DocenteSimpleSerializer(docente).data,
                     "grado_id": academico_simple_serializers.GradoSimpleSerializer(grado).data,
                     "asignatura_id": academico_simple_serializers.AsignaturaSimpleSerializer(asignatura).data,
                     "bloque_id": bloque_id
                 })
+        
+        # Preparar resumen de carga docente
+        resumen_docentes = []
+        for docente_id, total_periodos in periodos_por_docente.items():
+            if total_periodos > 0:  # Solo incluir docentes con asignaciones
+                docente = docentes_dict[docente_id]
+                resumen_docentes.append({
+                    "docente_id": docente.id,
+                    "docente_nombre": f"{docente.primer_nombre} {docente.apellido_paterno}",
+                    "total_periodos": total_periodos,
+                    "max_permitido": MAX_PERIODOS_DIRECTIVOS if "VICERRECTOR" in [f.nombre.upper() for f in docente.funciones.all()] else MAX_PERIODOS_DOCENTES
+                })
+        
         return Response({
-                "resultados": resultados,
-                "status": "OK"
-            }, status=status.HTTP_200_OK)
+            "resultados": resultados,
+            "resumen_docentes": resumen_docentes,
+            "status": "OK"
+        }, status=status.HTTP_200_OK)
     else:
         return Response({"status": "NO_OPTIMAL"}, status=status.HTTP_400_BAD_REQUEST)
