@@ -16,17 +16,21 @@
           ?
         </p>
       </div>
+      <div v-if="errorApi" class="text-xs text-red-600 mb-2">{{ errorApi }}</div>
       <div class="flex justify-end gap-2 mt-6">
         <button
           @click="$emit('close')"
-          class="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 transition"
+          class="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 transition focus:outline focus:ring-2 focus:ring-gray-400"
+          :disabled="loading"
         >
           Cancelar
         </button>
         <button
           @click="eliminar"
-          class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition"
+          class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 transition focus:outline focus:ring-2 focus:ring-red-400 flex items-center gap-2"
+          :disabled="loading"
         >
+          <span v-if="loading" class="loader mr-2"></span>
           Eliminar
         </button>
       </div>
@@ -35,13 +39,40 @@
 </template>
 
 <script setup>
+import { ref } from 'vue';
 import funcionesService from '@/services/funciones';
 const props = defineProps({ funcion: Object });
 const emit = defineEmits(['close', 'deleted']);
+const loading = ref(false);
+const errorApi = ref('');
 
 const eliminar = async () => {
-  await funcionesService.delete(props.funcion.id);
-  emit('deleted');
-  emit('close');
+  loading.value = true;
+  errorApi.value = '';
+  try {
+    await funcionesService.delete(props.funcion.id);
+    emit('deleted');
+    emit('close');
+  } catch (e) {
+    errorApi.value = e?.message || 'Error al eliminar. Intenta nuevamente.';
+  } finally {
+    loading.value = false;
+  }
 };
 </script>
+
+<style scoped>
+.loader {
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #e3342f;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+</style>

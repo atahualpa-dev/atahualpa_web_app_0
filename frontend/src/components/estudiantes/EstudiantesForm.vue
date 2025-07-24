@@ -8,52 +8,53 @@
         title="Cerrar"
       >×</button>
       <h2 class="text-xl font-bold mb-6">{{ form.id ? 'Editar' : 'Nuevo' }} Estudiante</h2>
-      <div v-if="mensaje.text" :class="mensaje.exito ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="mb-4 px-4 py-2 rounded text-center font-semibold">
-        {{ mensaje.text }}
-      </div>
       <div style="overflow-y: auto; flex: 1;">
         <form @submit.prevent="guardar" class="space-y-4">
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-sm font-semibold mb-1">Cédula*</label>
-              <input v-model="form.cedula" required class="input-form" />
+              <input v-model="form.cedula" required class="input-form" :class="{'border-red-500': errorCedula}" @blur="validarCedula" maxlength="20" />
+              <p v-if="errorCedula" class="text-xs text-red-600 mt-1">La cédula es obligatoria.</p>
             </div>
             <div>
               <label class="block text-sm font-semibold mb-1">Primer Nombre*</label>
-              <input v-model="form.primer_nombre" required class="input-form" />
+              <input v-model="form.primer_nombre" required class="input-form" :class="{'border-red-500': errorPrimerNombre}" @blur="validarPrimerNombre" maxlength="60" />
+              <p v-if="errorPrimerNombre" class="text-xs text-red-600 mt-1">El primer nombre es obligatorio.</p>
             </div>
             <div>
               <label class="block text-sm font-semibold mb-1">Segundo Nombre</label>
-              <input v-model="form.segundo_nombre" class="input-form" />
+              <input v-model="form.segundo_nombre" class="input-form" maxlength="60" />
             </div>
             <div>
               <label class="block text-sm font-semibold mb-1">Apellido Paterno*</label>
-              <input v-model="form.apellido_paterno" required class="input-form" />
+              <input v-model="form.apellido_paterno" required class="input-form" :class="{'border-red-500': errorApellidoPaterno}" @blur="validarApellidoPaterno" maxlength="60" />
+              <p v-if="errorApellidoPaterno" class="text-xs text-red-600 mt-1">El apellido paterno es obligatorio.</p>
             </div>
             <div>
               <label class="block text-sm font-semibold mb-1">Apellido Materno</label>
-              <input v-model="form.apellido_materno" class="input-form" />
+              <input v-model="form.apellido_materno" class="input-form" maxlength="60" />
             </div>
             <div>
-              <label class="block text-sm font-semibold mb-1">Correo Electrónico</label>
-              <input v-model="form.correo_electronico" type="email" class="input-form" />
+              <label class="block text-sm font-semibold mb-1">Correo Electrónico*</label>
+              <input v-model="form.correo_electronico" type="email" class="input-form" maxlength="100" />
             </div>
             <div>
               <label class="block text-sm font-semibold mb-1">Teléfono</label>
-              <input v-model="form.telefono" class="input-form" />
+              <input v-model="form.telefono" class="input-form" maxlength="20" />
             </div>
             <div>
-              <label class="block text-sm font-semibold mb-1">Fecha Nacimiento</label>
+              <label class="block text-sm font-semibold mb-1">Fecha Nacimiento*</label>
               <input v-model="form.fecha_nacimiento" type="date" class="input-form" />
             </div>
             <div>
               <label class="block text-sm font-semibold mb-1">Representante*</label>
-              <select v-model="form.representante" required class="input-form">
+              <select v-model="form.representante" required class="input-form" :class="{'border-red-500': errorRepresentante}">
                 <option disabled value="">Seleccione un representante</option>
                 <option v-for="rep in representantes" :key="rep.id" :value="rep.id">
                   {{ rep.primer_nombre }} {{ rep.apellido_paterno }}
                 </option>
               </select>
+              <p v-if="errorRepresentante" class="text-xs text-red-600 mt-1">El representante es obligatorio.</p>
             </div>
           </div>
           <div class="flex items-center gap-2 mt-2">
@@ -66,9 +67,18 @@
             />
             <label for="activo" class="text-sm">Activo</label>
           </div>
+          <div v-if="errorApi" class="text-xs text-red-600 mt-2">{{ errorApi }}</div>
           <div class="flex justify-end gap-2 mt-6">
-            <button type="button" @click="$emit('close')" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition">Cancelar</button>
-            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition">Guardar</button>
+            <button type="button" @click="$emit('close')" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition focus:outline focus:ring-2 focus:ring-red-400">Cancelar</button>
+            <button type="submit"
+              :disabled="
+                errorCedula || errorPrimerNombre || errorApellidoPaterno || errorRepresentante || loading ||
+                (!form.id && (!form.cedula.trim() || !form.primer_nombre.trim() || !form.apellido_paterno.trim() || !form.representante))
+              "
+              class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition focus:outline focus:ring-2 focus:ring-blue-400 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2">
+              <span v-if="loading" class="loader mr-2"></span>
+              Guardar
+            </button>
           </div>
         </form>
       </div>
@@ -98,7 +108,12 @@ const form = reactive({
   activo: true,
 });
 
-const mensaje = reactive({ text: '', exito: true });
+const errorCedula = ref(false);
+const errorPrimerNombre = ref(false);
+const errorApellidoPaterno = ref(false);
+const errorRepresentante = ref(false);
+const errorApi = ref('');
+const loading = ref(false);
 const representantes = ref([]);
 
 onMounted(async () => {
@@ -111,8 +126,17 @@ onMounted(async () => {
 });
 
 watch(() => props.estudiante, (nuevo) => {
-  if (nuevo) Object.assign(form, nuevo);
-  else {
+  if (nuevo) {
+    Object.assign(form, nuevo);
+    // Asegura que form.representante sea el id del representante
+    if (nuevo.representante_detalle && nuevo.representante_detalle.id) {
+      form.representante = nuevo.representante_detalle.id;
+    } else if (nuevo.representante) {
+      form.representante = nuevo.representante;
+    } else {
+      form.representante = '';
+    }
+  } else {
     form.id = null;
     form.cedula = '';
     form.primer_nombre = '';
@@ -125,27 +149,46 @@ watch(() => props.estudiante, (nuevo) => {
     form.representante = '';
     form.activo = true;
   }
+  errorCedula.value = false;
+  errorPrimerNombre.value = false;
+  errorApellidoPaterno.value = false;
+  errorRepresentante.value = false;
+  errorApi.value = '';
 }, { immediate: true });
 
+function validarCedula() {
+  errorCedula.value = !form.cedula.trim();
+}
+function validarPrimerNombre() {
+  errorPrimerNombre.value = !form.primer_nombre.trim();
+}
+function validarApellidoPaterno() {
+  errorApellidoPaterno.value = !form.apellido_paterno.trim();
+}
+function validarRepresentante() {
+  errorRepresentante.value = !form.representante;
+}
+
 const guardar = async () => {
+  validarCedula();
+  validarPrimerNombre();
+  validarApellidoPaterno();
+  validarRepresentante();
+  if (errorCedula.value || errorPrimerNombre.value || errorApellidoPaterno.value || errorRepresentante.value) return;
+  loading.value = true;
+  errorApi.value = '';
   try {
     if (form.id) {
       await estudianteService.update(form.id, form);
-      mensaje.text = 'Estudiante actualizado correctamente.';
     } else {
       await estudianteService.create(form);
-      mensaje.text = 'Estudiante creado correctamente.';
     }
-    mensaje.exito = true;
     emit('saved');
-    setTimeout(() => {
-      mensaje.text = '';
-      emit('close');
-    }, 1200);
+    emit('close');
   } catch (e) {
-    mensaje.text = 'Ocurrió un error al guardar el estudiante.';
-    mensaje.exito = false;
-    setTimeout(() => mensaje.text = '', 2500);
+    errorApi.value = e?.message || 'Ocurrió un error al guardar el estudiante.';
+  } finally {
+    loading.value = false;
   }
 };
 
@@ -167,5 +210,18 @@ function confirmarActivo(event) {
 <style scoped>
 .input-form {
   @apply w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-200 transition;
+}
+.loader {
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #3498db;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 }
 </style>

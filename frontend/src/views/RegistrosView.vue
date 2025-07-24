@@ -48,6 +48,10 @@
                 { name: "docentes", url: "/docentes", description: "Información de docentes", color: "#3B82F6" },
                 { name: "relaciones laborales", url: "/relaciones", description: "Tipos de contrato", color: "#10B981" },
                 { name: "funciones", url: "/funciones", description: "Roles y responsabilidades", color: "#F59E0B" },
+                { name: "especialidades", url: "/especialidades", description: "Tipos de especialidades", color: "#8B5CF6" },
+                { name: "actividades_complementarias", url: "/actividades_complementarias", description: "Actividades complementarias registradas", color: "#14B8A6" },
+
+
             ]
         },
         {
@@ -63,6 +67,7 @@
                 { name: "asignaturas", url: "/asignaturas", description: "Planificación de asignaturas", color: "#8B5CF6" },
                 { name: "planes de estudio", url: "/planes-estudio", description: "Currículo nacional", color: "#F97316" },
                 {name: "cursos y paralelos", url: "/cursos-paralelos", description: "Organización académica de grupos", color: "#14B8A6" },
+                { name: "jornadas", url: "/jornadas", description: "Gestión de jornadas académicas", color: "#0EA5E9" }
             ]
         }
     ]);

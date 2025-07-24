@@ -1,125 +1,152 @@
 <template>
-  <div class="p-6 bg-gray-100 min-h-screen">
-    <div class="bg-white rounded-lg shadow p-6">
-      <h2 class="base-h2 text-lg md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-blue-700">Funciones</h2>
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4 mt-4">
-        <input
-          v-model="search"
-          type="text"
-          placeholder="Buscar por nombre"
-          class="w-full md:w-1/7 px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-200 transition"
-        />
-        <button
-          @click="abrirFormulario()"
-          class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition"
-        >
-          + Nueva Función
-        </button>
-      </div>
-      <table class="min-w-full bg-gray-50 rounded-lg overflow-hidden">
-        <thead class="bg-gray-200">
+  <div class="w-full max-w-4xl p-6 mt-4">
+    <h2 class="base-h2 text-base mt-2 md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
+      Registro de funciones
+    </h2>
+    <section class="w-full mt-5 flex flex-wrap justify-center items-start gap-3 lg:gap-5 py-2">
+      <input
+        v-model="search"
+        type="text"
+        placeholder="Buscar funciones"
+        class="base-input w-full md:w-2/5 border-2 border-gray-400"
+        maxlength="150"
+      />
+      <button
+        @click="abrirFormulario()"
+        class="base-button py-2 text-sm px-3 hover:scale-100"
+      >
+        + Nueva función
+      </button>
+    </section>
+    <section class="mt-2 md:mt-3 min-w-full px-3 overflow-x-auto md:overflow-visible">
+      <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
+        <thead class="bg-gray-100 text-sm hidden lg:table-header-group">
           <tr>
-            <th class="px-4 py-2 text-left font-semibold">Nombre</th>
-            <th class="px-4 py-2 text-left font-semibold">Activo</th>
-            <th class="px-4 py-2 text-left font-semibold">Acciones</th>
+            <th class="py-2 px-4">Nombre</th>
+            <th class="py-2 px-4">Activo</th>
+            <th class="py-2 px-4">Acciones</th>
           </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="funcion in funcionesFiltradas"
-            :key="funcion.id"
-            class="border-b hover:bg-gray-100 transition"
-          >
-            <td class="px-4 py-2">{{ funcion.nombre }}</td>
-            <td class="px-4 py-2">
-              <span
-                :class="funcion.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
-                class="px-2 py-1 rounded text-xs font-semibold"
-              >
+          <tr v-if="!loading && funciones.length === 0">
+            <td colspan="3" class="text-center py-6 text-gray-500">No hay funciones para mostrar.</td>
+          </tr>
+          <tr v-else v-for="funcion in funciones" :key="funcion.id"
+            class="text-xs text-gray-800 border-b border-gray-300 block md:table-row mb-2 md:mb-0 align-top">
+            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Nombre">{{ funcion.nombre }}</td>
+            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Activo">
+              <span :class="funcion.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="px-2 py-1 rounded text-xs font-semibold">
                 {{ funcion.activo ? 'Sí' : 'No' }}
               </span>
             </td>
-            <td class="px-4 py-2 flex gap-2">
-              <button
-                @click="abrirFormulario(funcion)"
-                class="p-2 rounded bg-yellow-300 hover:bg-yellow-400 transition"
-                title="Editar"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6-6m2 2l-6 6m-2 2h2v2H7v-2h2z" />
-                </svg>
-              </button>
-              <button
-                @click="abrirEliminar(funcion)"
-                class="p-2 rounded bg-red-500 hover:bg-red-600 text-white transition"
-                title="Eliminar"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+            <td class="py-2 px-4 block md:table-cell" data-label="Acciones">
+              <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+                <button @click="abrirFormulario(funcion)"
+                  class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
+                  title="Editar" aria-label="Editar función" :disabled="loading">
+                  <img :src="editIcon" class="w-7 h-7" alt="Editar" />
+                </button>
+                <button @click="abrirEliminar(funcion)"
+                  class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
+                  title="Eliminar" aria-label="Eliminar función" :disabled="loading">
+                  <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
+                </button>
+              </div>
             </td>
           </tr>
         </tbody>
       </table>
-      <FuncionesForm
-        v-if="mostrarFormulario"
-        :funcion="funcionSeleccionada"
-        @close="cerrarFormulario"
-        @saved="cargarFunciones"
-      />
-      <FuncionesDeleteDialog
-        v-if="mostrarEliminar"
-        :funcion="funcionSeleccionada"
-        @close="cerrarEliminar"
-        @deleted="cargarFunciones"
-      />
+    </section>
+    <div v-if="loading" class="flex justify-center items-center py-8">
+      <span class="loader"></span>
+      <span class="ml-2 text-gray-500">Cargando...</span>
+    </div>
+    <FuncionesForm
+      v-if="mostrarFormulario"
+      :funcion="funcionSeleccionada"
+      @close="cerrarFormulario"
+      @saved="() => cargarFunciones(currentPage, search)"
+    />
+    <FuncionesDeleteDialog
+      v-if="mostrarEliminar"
+      :funcion="funcionSeleccionada"
+      @close="cerrarEliminar"
+      @deleted="() => cargarFunciones(currentPage, search)"
+    />
+    <div class="flex justify-center items-center gap-2 mt-4">
+      <button class="px-3 py-1 rounded" :disabled="currentPage === 1 || loading" @click="prevPage"
+        :class="{ 'cursor-not-allowed': currentPage === 1 || loading }">
+        <img :src="backArrowIcon" alt="previous page" class="w-9 h-9 hover:scale-105" />
+      </button>
+      <span class="font-medium">Página {{ currentPage }} de {{ totalPages }}</span>
+      <button class="px-3 py-1 rounded" :disabled="currentPage >= totalPages || funciones.length === 0 || loading"
+        @click="nextPage"
+        :class="{ 'cursor-not-allowed': currentPage >= totalPages || funciones.length === 0 || loading }">
+        <img :src="nextArrowIcon" alt="next page" class="w-9 h-9 hover:scale-110" />
+      </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, onMounted, watch } from 'vue';
 import FuncionesForm from './FuncionesForm.vue';
 import FuncionesDeleteDialog from './FuncionesDeleteDialog.vue';
 import funcionesService from '@/services/funciones';
+import backArrowIcon from '@/assets/icons/back-arrow-icon.ico';
+import nextArrowIcon from '@/assets/icons/next-arrow-icon.ico';
+import editIcon from '@/assets/icons/edit-icon.ico';
+import deleteIcon from '@/assets/icons/delete-icon.ico';
 
 const funciones = ref([]);
 const mostrarFormulario = ref(false);
 const mostrarEliminar = ref(false);
 const funcionSeleccionada = ref(null);
 const search = ref('');
+const totalPages = ref(1);
+const currentPage = ref(1);
+const loading = ref(true);
 
-const cargarFunciones = async () => {
-  const res = await funcionesService.list();
-  funciones.value = Array.isArray(res.data.results) ? res.data.results : res.data;
-};
-
-const abrirFormulario = (funcion = null) => {
+function abrirFormulario(funcion = null) {
   funcionSeleccionada.value = funcion;
   mostrarFormulario.value = true;
-};
-const cerrarFormulario = () => {
+}
+
+function cerrarFormulario() {
   mostrarFormulario.value = false;
   funcionSeleccionada.value = null;
-};
+}
 
-const abrirEliminar = (funcion) => {
+function abrirEliminar(funcion) {
   funcionSeleccionada.value = funcion;
   mostrarEliminar.value = true;
-};
-const cerrarEliminar = () => {
+}
+
+function cerrarEliminar() {
   mostrarEliminar.value = false;
   funcionSeleccionada.value = null;
+}
+
+const cargarFunciones = async (page = 1, query = null) => {
+  loading.value = true;
+  const res = await funcionesService.getFunciones(page, query);
+  funciones.value = res.funciones;
+  totalPages.value = res.totalPages;
+  currentPage.value = page;
+  loading.value = false;
 };
 
-onMounted(cargarFunciones);
+onMounted(() => cargarFunciones(1));
 
-const funcionesFiltradas = computed(() => {
-  if (!search.value) return funciones.value;
-  const term = search.value.toLowerCase();
-  return funciones.value.filter(f =>
-    f.nombre && f.nombre.toLowerCase().includes(term)
-  );
+watch(search, (newSearch) => {
+  setTimeout(() => cargarFunciones(1, newSearch), 900);
 });
+
+function nextPage() {
+  if (currentPage.value < totalPages.value) cargarFunciones(currentPage.value + 1, search.value);
+}
+
+function prevPage() {
+  if (currentPage.value > 1) cargarFunciones(currentPage.value - 1, search.value);
+}
 </script>
