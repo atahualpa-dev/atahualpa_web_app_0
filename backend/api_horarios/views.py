@@ -7,7 +7,7 @@ from rest_framework.permissions import IsAuthenticated, AllowAny
 from . import models
 import api_academico.models as academico_models
 from ortools.sat.python import cp_model 
-import api_academico.simple_serializers as academico_simple_serializers
+import api_academico.extra_simple_serializers as academico_serializers
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
@@ -128,38 +128,48 @@ def generar_horarios(request):
         docentes_dict = {d.id: d for d in docentes}
         grados_dict = {g.id: g for g in grados}
         periodos_por_docente = {docente.id: 0 for docente in docentes}
-        resultados = []
+        horarios_por_grado = {g.id: [] for g in grados}
+        periodos_docentes_por_grado = {(d.id, g.id):0 for d in docentes for g in grados}
         for key, var in periodos_pedagogicos.items():
             if solver.Value(var):
                 docente_id, grado_id, asignatura_id, bloque_id = key
                 docente = docentes_dict[docente_id]
                 grado = grados_dict[grado_id]
                 asignatura = asignaturas_dict[asignatura_id]
-                # Incrementar el contador de periodos para este docente
-                periodos_por_docente[docente_id] += 1
-                
-                resultados.append({
-                    "docente_id": academico_simple_serializers.DocenteSimpleSerializer(docente).data,
-                    "grado_id": academico_simple_serializers.GradoSimpleSerializer(grado).data,
-                    "asignatura_id": academico_simple_serializers.AsignaturaSimpleSerializer(asignatura).data,
-                    "bloque_id": bloque_id
+                horarios_por_grado[grado_id].append({
+                    "docente": academico_serializers.DocenteExtraSimpleSerializer(docente).data,
+                    "bloque_horario": bloque_id,
+                    "asignatura": academico_serializers.AsignaturaExtraSimpleSerializer(asignatura).data
                 })
-        
+                periodos_por_docente[docente_id] += 1
+                periodos_docentes_por_grado[(docente_id, grado_id)] += 1
+                
+
         # Preparar resumen de carga docente
         resumen_docentes = []
+        
         for docente_id, total_periodos in periodos_por_docente.items():
-            if total_periodos > 0:  # Solo incluir docentes con asignaciones
-                docente = docentes_dict[docente_id]
-                resumen_docentes.append({
-                    "docente_id": docente.id,
-                    "docente_nombre": f"{docente.primer_nombre} {docente.apellido_paterno}",
-                    "total_periodos": total_periodos,
-                    "max_permitido": MAX_PERIODOS_DIRECTIVOS if "VICERRECTOR" in [f.nombre.upper() for f in docente.funciones.all()] else MAX_PERIODOS_DOCENTES
-                })
+            docente = docentes_dict[docente_id]
+            resumen_docentes.append({
+                "docente_id": docente.id,
+                "docente_nombre": f"{docente.primer_nombre} {docente.apellido_paterno}",
+                "total_periodos": total_periodos,
+                "max_permitido": MAX_PERIODOS_DIRECTIVOS if "VICERRECTOR" in [f.nombre.upper() for f in docente.funciones.all()] else MAX_PERIODOS_DOCENTES
+            })
+        
+        resumen_docentes_grado = {d.id:{} for d in docentes}
+        for key, var in periodos_docentes_por_grado.items():
+            docente_id, grado_id = key
+            grado = grados_dict[grado_id]
+            resumen_docentes_grado[docente_id][grado_id] = {
+                "detalle_grado": academico_serializers.GradoExtraSimpleSerializer(grado).data,
+                "total_periodos": var
+            }
         
         return Response({
-            "resultados": resultados,
             "resumen_docentes": resumen_docentes,
+            "horarios_por_grado": horarios_por_grado,
+            "periodos_docentes_por_grado": resumen_docentes_grado,
             "status": "OK"
         }, status=status.HTTP_200_OK)
     else:
