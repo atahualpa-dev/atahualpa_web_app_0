@@ -9,6 +9,7 @@ from rest_framework.decorators import permission_classes
 from rest_framework import viewsets
 from rest_framework import filters
 from django.db import models as models_dj
+from . import simple_serializers
 
 class RelacionLaboralViewSet(viewsets.ModelViewSet):
     queryset = models.RelacionLaboral.objects.all().order_by('id')
@@ -247,6 +248,17 @@ class GradoViewSet(viewsets.ModelViewSet):
         grado.activo = False
         grado.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
+    
+    @action(detail=False, methods=['POST'])
+    def get_grados_by_periodo(self, request):
+        periodo_lectivo_id = request.data.get('periodo_lectivo_id')
+        if not periodo_lectivo_id:
+            return Response({'error': 'El ID del periodo lectivo es requerido.'}, status=status.HTTP_400_BAD_REQUEST)
+        grados = models.Grado.objects.filter(periodo_lectivo_id=periodo_lectivo_id, activo=True)
+        if not grados:
+            return Response({'error': 'No hay grados para el periodo lectivo.'}, status=status.HTTP_404_NOT_FOUND)
+        serializer = simple_serializers.GradoSimpleSerializer(grados,many=True)
+        return Response({'grados': serializer.data}, status=status.HTTP_200_OK)
 
 class DetalleGradoViewSet(viewsets.ModelViewSet):
     queryset = models.DetalleGrado.objects.filter(

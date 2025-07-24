@@ -20,6 +20,7 @@ import CursoGradoView from "../views/CursoGradoView.vue";
 import SolicitudRecuperacionCuenta from "../views/FormSolicitudRecuperacionCuenta.vue";
 import SolicitudesRecuperacionView from "../views/SolicitudesRecuperacionView.vue";
 import RestablecerPassword from "../views/RestablecerPassword.vue";
+import HorariosDistributivosView from "../views/HorariosDistributivosView.vue";
 import api from '../axios.js'
 
 const routes = [
@@ -54,6 +55,7 @@ const routes = [
     {path: '/solicitud-recuperar-cuenta', name:'recuperar-cuenta', component: SolicitudRecuperacionCuenta },
     {path: '/gestion-solicitudes-recuperacion', name:'gestion-solicitudes-recuperacion', component: SolicitudesRecuperacionView, meta: { requiresAuth: true }},
     {path: '/restablecer-password', name:'restablecer-password', component: RestablecerPassword },
+    {path: '/horarios-distributivos', name:'horarios-distributivos', component: HorariosDistributivosView, meta: { requiresAuth: true }},
 ]
 
 const router = createRouter({

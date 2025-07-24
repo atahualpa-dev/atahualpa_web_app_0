@@ -63,12 +63,30 @@ const getGradoById = async (id) => {
   }
 };
 
+const getGradosByPeriodoLectivo =async (periodoLectivoId) => {
+  let results = null;
+  try{
+    const response = await api.post(`/academico/grados/get_grados_by_periodo/`, {
+      periodo_lectivo_id: periodoLectivoId
+    });
+    if(response.status !== 200){
+      throw new Error("Fallo al obtener los grados por periodo lectivo");
+    }
+    results = response.data.grados;
+    console.log(results);
+  }catch(error){
+    console.error("Error al obtener grados por periodo lectivo:", error);
+  }
+  return results
+}
+
 const gradoService = {
   createGrado,
   updateGrado,
   deleteGrado,
   getGrados,
   getGradoById,
+  getGradosByPeriodoLectivo
 };
 
 export default gradoService;

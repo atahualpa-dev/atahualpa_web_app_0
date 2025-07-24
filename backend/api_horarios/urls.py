@@ -8,4 +8,5 @@ router.register(r'actividades_complementarias', views.ActividadComplementariaVie
 urlpatterns = [
     path('', include(router.urls)),
     path('generar/', views.generar_horarios, name='generar-horario'),
+    path('exists-horario-distributivo/', views.exists_horario_distributivo, name='exists-horario-distributivo'),
 ]

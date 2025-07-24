@@ -187,25 +187,33 @@ def generar_horarios(request):
                 "max_permitido": MAX_PERIODOS_DIRECTIVOS if "VICERRECTOR" in [f.nombre.upper() for f in docente.funciones.all()] else MAX_PERIODOS_DOCENTES
             })
         
-        resumen_docentes_grado = {d.id:{} for d in docentes}
+        resumen_docentes_grado = {}
         for key, var in periodos_docentes_por_grado.items():
             docente_id, grado_id = key
-            grado = grados_dict[grado_id]
             if var == 0:
                 continue
-            resumen_docentes_grado[docente_id][grado_id] = {
+            docente = docentes_dict[docente_id]
+            grado = grados_dict[grado_id]
+            if docente_id not in resumen_docentes_grado:
+                resumen_docentes_grado[docente_id] = {
+                    "docente": academico_serializers.DocenteExtraSimpleSerializer(docente).data,
+                    "grados": {}
+                }
+            resumen_docentes_grado[docente_id]["grados"][grado_id] = {
                 "detalle_grado": academico_serializers.GradoExtraSimpleSerializer(grado).data,
-                "total_periodos": var
+                "total_periodos": var,
+                "asignaturas": []
             }
-            asignaturas = [a for a in asignaturas_dict.values() 
+            asignaturas = [
+                a for a in asignaturas_dict.values()
                 if periodos_asignaturas_por_grado.get((docente_id, grado_id, a.id), 0) > 0
             ]
-            resumen_docentes_grado[docente_id][grado_id]["asignaturas"] = []
             for a in asignaturas:
-                resumen_docentes_grado[docente_id][grado_id]["asignaturas"].append({
+                resumen_docentes_grado[docente_id]["grados"][grado_id]["asignaturas"].append({
                     "asignatura": academico_serializers.AsignaturaExtraSimpleSerializer(a).data,
                     "total_periodos": periodos_asignaturas_por_grado[(docente_id, grado_id, a.id)]
                 })
+
         return Response({
             "resumen_docentes": resumen_docentes,
             "horarios_por_grado": horarios_por_grado,
@@ -214,3 +222,10 @@ def generar_horarios(request):
         }, status=status.HTTP_200_OK)
     else:
         return Response({"status": "NO_OPTIMAL"}, status=status.HTTP_400_BAD_REQUEST)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def exists_horario_distributivo(request):
+    verify_periodos_pedagogicos_docentes = models.PeriodoPedagogicoDocente.objects.filter(periodo_lectivo__en_curso=True).exists()
+    return Response({"exists": verify_periodos_pedagogicos_docentes}, status=status.HTTP_200_OK)
