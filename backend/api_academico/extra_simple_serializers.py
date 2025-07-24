@@ -6,7 +6,7 @@ class RelacionLaboralExtraSimpleSerializer(serializers.ModelSerializer):
     nombre = serializers.SerializerMethodField()
     class Meta:
         model = academico_models.RelacionLaboral
-        fields = ['id', 'nombre', 'activo']
+        fields = ['id', 'nombre']
     def get_nombre(self, obj):
         if not obj.activo:
             return obj.nombre.split('_')[1]
@@ -16,7 +16,7 @@ class FuncionExtraSimpleSerializer(serializers.ModelSerializer):
     nombre = serializers.SerializerMethodField()
     class Meta:
         model = academico_models.Funcion
-        fields = ['id', 'nombre', 'activo']
+        fields = ['id', 'nombre']
     def get_nombre(self, obj):
         if not obj.activo:
             return obj.nombre.split('_')[1]
@@ -26,7 +26,7 @@ class EspecialidadExtraSimpleSerializer(serializers.ModelSerializer):
     nombre = serializers.SerializerMethodField()
     class Meta:
         model = academico_models.Especialidad
-        fields = ['id', 'nombre', 'activo']
+        fields = ['id', 'nombre']
 
     def get_nombre(self, obj):
         if not obj.activo:
@@ -34,14 +34,9 @@ class EspecialidadExtraSimpleSerializer(serializers.ModelSerializer):
         return obj.nombre
 
 class DocenteExtraSimpleSerializer(serializers.ModelSerializer):
-    cedula = serializers.SerializerMethodField()
     class Meta:
         model = academico_models.Docente
-        fields = ['id', 'cedula', 'primer_nombre', 'apellido_paterno', 'activo']
-    def get_cedula(self, obj):
-        if not obj.activo:
-            return obj.cedula.split('_')[1]
-        return obj.cedula
+        fields = ['id', 'primer_nombre', 'apellido_paterno']
 
 class PeriodoLectivoExtraSimpleSerializer(serializers.ModelSerializer):
     nombre = serializers.SerializerMethodField()
@@ -57,7 +52,7 @@ class JornadaExtraSimpleSerializer(serializers.ModelSerializer):
     nombre = serializers.SerializerMethodField()
     class Meta:
         model = academico_models.Jornada
-        fields = ['id', 'nombre', 'activo']
+        fields = ['id', 'nombre']
     def get_nombre(self, obj):
         if not obj.activo:
             return obj.nombre.split('_')[1]
@@ -67,7 +62,7 @@ class CursoExtraSimpleSerializer(serializers.ModelSerializer):
     nombre = serializers.SerializerMethodField()
     class Meta:
         model = academico_models.Curso
-        fields = ['id', 'nombre', 'subnivel', 'activo']
+        fields = ['id', 'nombre', 'subnivel']
     def get_nombre(self, obj):
         if not obj.activo:
             return obj.nombre.split('_')[1]
@@ -77,7 +72,7 @@ class GradoExtraSimpleSerializer(serializers.ModelSerializer):
     curso = CursoExtraSimpleSerializer()
     class Meta:
         model = academico_models.Grado
-        fields = ['id', 'paralelo', 'curso', 'activo']
+        fields = ['id', 'paralelo', 'curso']
 
 class DetalleGradoExtraSimpleSerializer(serializers.ModelSerializer):
     class Meta:
@@ -85,30 +80,21 @@ class DetalleGradoExtraSimpleSerializer(serializers.ModelSerializer):
         fields = ['id', 'aprobado']
 
 class RepresentanteExtraSimpleSerializer(serializers.ModelSerializer):
-    cedula = serializers.SerializerMethodField()
     class Meta:
         model = academico_models.Representante
-        fields = ['id', 'cedula', 'primer_nombre', 'apellido_paterno', 'activo']
-    def get_cedula(self, obj):
-        if not obj.activo:
-            return obj.cedula.split('_')[1]
-        return obj.cedula
+        fields = ['id', 'primer_nombre', 'apellido_paterno']
 
 class EstudianteExtraSimpleSerializer(serializers.ModelSerializer):
     cedula = serializers.SerializerMethodField()
     class Meta:
         model = academico_models.Estudiante
-        fields = ['id', 'cedula', 'primer_nombre', 'apellido_paterno', 'representante', 'activo']
-    def get_cedula(self, obj):
-        if not obj.activo:
-            return obj.cedula.split('_')[1]
-        return obj.cedula
+        fields = ['id', 'primer_nombre', 'apellido_paterno', 'representante']
 
 class AsignaturaExtraSimpleSerializer(serializers.ModelSerializer):
     nombre = serializers.SerializerMethodField()
     class Meta:
         model = academico_models.Asignatura
-        fields = ['id', 'nombre', 'es_optativa', 'es_tecnica', 'activo']
+        fields = ['id', 'nombre', 'activo']
     def get_nombre(self, obj):
         if not obj.activo:
             return obj.nombre.split('_')[1]
@@ -117,7 +103,7 @@ class AsignaturaExtraSimpleSerializer(serializers.ModelSerializer):
 class PlanEstudioExtraSimpleSerializer(serializers.ModelSerializer):
     class Meta:
         model = academico_models.PlanEstudio
-        fields = ['id', 'curso', 'periodos_pedagogicos_requeridos', 'periodos_acompanamiento', 'periodos_asignaturas_optativas', 'periodos_bachillerato_tecnico', 'activo']
+        fields = ['id', 'curso', 'periodos_pedagogicos_requeridos', 'periodos_acompanamiento', 'periodos_asignaturas_optativas', 'periodos_bachillerato_tecnico']
 
 class DetallePlanEstudioSimpleSerializer(serializers.ModelSerializer):
     class Meta:

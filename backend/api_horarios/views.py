@@ -127,9 +127,11 @@ def generar_horarios(request):
     if solver_status in(cp_model.OPTIMAL, cp_model.FEASIBLE):
         docentes_dict = {d.id: d for d in docentes}
         grados_dict = {g.id: g for g in grados}
+        
         periodos_por_docente = {docente.id: 0 for docente in docentes}
         horarios_por_grado = {g.id: [] for g in grados}
         periodos_docentes_por_grado = {(d.id, g.id):0 for d in docentes for g in grados}
+        periodos_asignaturas_por_grado = {(d.id, g.id, a.id):0 for d in docentes for g in grados for a in asignaturas_dict.values()}
         for key, var in periodos_pedagogicos.items():
             if solver.Value(var):
                 docente_id, grado_id, asignatura_id, bloque_id = key
@@ -143,7 +145,7 @@ def generar_horarios(request):
                 })
                 periodos_por_docente[docente_id] += 1
                 periodos_docentes_por_grado[(docente_id, grado_id)] += 1
-                
+                periodos_asignaturas_por_grado[(docente_id, grado_id, asignatura_id)] += 1
 
         # Preparar resumen de carga docente
         resumen_docentes = []
@@ -161,11 +163,21 @@ def generar_horarios(request):
         for key, var in periodos_docentes_por_grado.items():
             docente_id, grado_id = key
             grado = grados_dict[grado_id]
+            if var == 0:
+                continue
             resumen_docentes_grado[docente_id][grado_id] = {
                 "detalle_grado": academico_serializers.GradoExtraSimpleSerializer(grado).data,
                 "total_periodos": var
             }
-        
+            asignaturas = [a for a in asignaturas_dict.values() 
+                if periodos_asignaturas_por_grado.get((docente_id, grado_id, a.id), 0) > 0
+            ]
+            resumen_docentes_grado[docente_id][grado_id]["asignaturas"] = []
+            for a in asignaturas:
+                resumen_docentes_grado[docente_id][grado_id]["asignaturas"].append({
+                    "asignatura": academico_serializers.AsignaturaExtraSimpleSerializer(a).data,
+                    "total_periodos": periodos_asignaturas_por_grado[(docente_id, grado_id, a.id)]
+                })
         return Response({
             "resumen_docentes": resumen_docentes,
             "horarios_por_grado": horarios_por_grado,
