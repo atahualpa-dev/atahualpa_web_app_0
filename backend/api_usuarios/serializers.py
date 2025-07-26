@@ -72,7 +72,7 @@ class SolicitudRecuperacionSerializer(serializers.ModelSerializer):
 class SolicitudEmailSerializer(serializers.Serializer):
     email = serializers.EmailField(required=True)
     def validate_email(self, email):
-        if SolicitudRecuperacionCuenta.objects.filter(user__email=email, activo=True, token_used=False).exists():
+        if SolicitudRecuperacionCuenta.objects.filter(user__email=email, activo=True, token__isnull=False, token_used=False).exists():
             raise serializers.ValidationError("Ya se ha enviado una solicitud de recuperación de contraseña para este correo.")
         return email
 class AprobarSolicitudSerializer(serializers.Serializer):
