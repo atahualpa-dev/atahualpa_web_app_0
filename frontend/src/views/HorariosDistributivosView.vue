@@ -17,9 +17,9 @@
                 <p class="mt-3 text-red-500 text-xs font-medium" v-if="mensaje">{{ mensaje }}</p>
             </section>
 
-            <section class="w-full mt-6 bg-white px-6 py-5 rounded-xl shadow-xl border border-gray-200">
+            <section class="mt-6 w-full bg-white px-6 py-5 rounded-xl shadow-xl border border-gray-200">
                 <p class="text-lg font-semibold text-gray-800 border-b-2 border-amber-400 pb-1 mb-4">Distributivo docente</p>
-                <div v-if="horarioData && currentPeriodoLectivo">
+                <div v-if="horarioData && currentPeriodoLectivo" class="w-full overflow-x-auto">
                     <TablaCargaHoraria 
                     :data="horarioData"
                     :periodo-lectivo="currentPeriodoLectivo">
