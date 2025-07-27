@@ -10,9 +10,21 @@
             <section class="w-full mt-6 bg-white px-6 py-5 rounded-xl shadow-xl border border-gray-200">
                 <p class="text-lg font-semibold text-gray-800 border-b-2 border-amber-400 pb-1 mb-4">Controles disponibles</p>
                 <div class="flex flex-wrap mt-3 md:mt-6 justify-center md:justify-start gap-x-2 gap-y-3  md:gap-4">
-                    <button class="base-button py-1 px-3 bg-blue-600 text-white text-sm"  :disabled="!currentPeriodoLectivo" @click="newHorario">Nueva carga horaria</button>
-                    <button class="base-button py-1 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm" :disabled="!currentPeriodoLectivo">Guardar cambios</button>
-                    <button class="base-button py-1 px-3 bg-red-600 hover:bg-red-700 text-white text-sm"  :disabled="!currentPeriodoLectivo">Eliminar carga horaria actual</button>
+                    <button class="base-button py-1 px-3 bg-blue-600 text-white text-sm"  
+                    :disabled="!currentPeriodoLectivo" 
+                    @click="newHorario">
+                        Nueva carga horaria
+                    </button>
+                    <button class="base-button py-1 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm" 
+                    :disabled="!currentPeriodoLectivo"
+                    @click="confirmarGuardar">
+                        Guardar cambios
+                    </button>
+                    <button class="base-button py-1 px-3 bg-red-600 hover:bg-red-700 text-white text-sm"  
+                    :disabled="!currentPeriodoLectivo"
+                    @click="confirmarEliminar">
+                        Eliminar carga horaria actual
+                    </button>
                 </div>
                 <p class="mt-3 text-red-500 text-xs font-medium" v-if="mensaje">{{ mensaje }}</p>
             </section>
@@ -27,6 +39,16 @@
                 </div>
             </section>
         </main>
+        <div v-if="visibleLoading" id="loading" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30 z-30">
+            <div class="bg-white rounded-xl p-3 flex flex-col items-center justify-center gap-2">
+                <p class="font-semibold text-gray-500">{{ loadingMessage }}</p>
+                <img :src="LoopIcon" alt="Cargando..." class="w-10 h-10 object-contain"
+                :class="visibleLoading? 'animate-spin': ''">
+            </div>
+        </div>
+        <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <VentanaConfirmacion :message="confirmationMessage" @response="handleConfirmationResponse" />
+        </div>
     </div>
 </template>
 
@@ -36,11 +58,17 @@ import periodoLectivoService from '../services/periodoLectivoService';
 import horarioService from '../services/horariosService';
 import {ref, onMounted} from 'vue';
 import TablaCargaHoraria from '../components/TablaCargaHoraria.vue';
+import LoopIcon from '../assets/icons/loop-icon.png';
+import VentanaConfirmacion from '../components/VentanaConfirmacion.vue';
 
 const currentPeriodoLectivo = ref(null);
 const mensaje = ref('');
-const mode = ref('new'); //new o update
+const mode = ref('new'); //new o save o delete
 const horarioData = ref(null);
+const visibleLoading = ref(false);
+const loadingMessage = ref('');
+const visibleConfirmationView = ref(false);
+const confirmationMessage = ref('');
 
 onMounted(async () =>{
     currentPeriodoLectivo.value = await periodoLectivoService.getCurrentPeriodoLectivo();
@@ -54,7 +82,36 @@ onMounted(async () =>{
 })
 
 const newHorario = async () =>{
+    mode.value = 'new';
+    visibleLoading.value = true;
+    loadingMessage.value = 'Generando nueva carga horaria...';
     horarioData.value = await horarioService.generateNewHorario();
+    visibleLoading.value = false;
+}
+
+const confirmarGuardar = () =>{
+    mode.value = 'save';
+    confirmationMessage.value = '¿Desea guardar el horario actual?';
+    visibleConfirmationView.value = true;
+}
+
+const confirmarEliminar = () =>{
+    mode.value = 'delete';
+    confirmationMessage.value = '¿Desea eliminar el horario actual?';
+    visibleConfirmationView.value = true;
+}
+
+const handleConfirmationResponse = async (response) =>{
+    visibleConfirmationView.value = false;
+    if (!response) return;
+    switch(mode.value){
+        case "save":
+            console.log("Guardando horario...");
+            break
+        case "delete":
+            console.log("Eliminando horario...");
+            break
+    }
 }
 
 </script>

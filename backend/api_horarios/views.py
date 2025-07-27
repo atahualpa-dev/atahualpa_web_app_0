@@ -65,7 +65,7 @@ def generar_horarios(request):
         if docente.horario == 'AMBAS':
             return True
         return (docente.horario.upper() == jornada_grado.nombre.upper() 
-                and bloque.jornada.nombre.upper() == docente.horario.upper())
+                and docente.horario.upper() == bloque.jornada.nombre.upper())
     
     #DEFINICION DE VARIABLES
     for grado in grados:
@@ -157,20 +157,29 @@ def generar_horarios(request):
         grados_dict = {g.id: g for g in grados}
         
         periodos_por_docente = {docente.id: 0 for docente in docentes}
-        horarios_por_grado = {g.id: [] for g in grados}
         periodos_docentes_por_grado = {(d.id, g.id):0 for d in docentes for g in grados}
         periodos_asignaturas_por_grado = {(d.id, g.id, a.id):0 for d in docentes for g in grados for a in asignaturas_dict.values()}
+        
+        horarios_por_grado = {}
         for key, var in periodos_pedagogicos.items():
             if solver.Value(var):
                 docente_id, grado_id, asignatura_id, bloque_id = key
                 docente = docentes_dict[docente_id]
                 grado = grados_dict[grado_id]
                 asignatura = asignaturas_dict[asignatura_id]
-                horarios_por_grado[grado_id].append({
-                    "docente": academico_serializers.DocenteExtraSimpleSerializer(docente).data,
-                    "bloque_horario": bloque_id,
-                    "asignatura": academico_serializers.AsignaturaExtraSimpleSerializer(asignatura).data
-                })
+                
+                if grado_id not in horarios_por_grado:
+                    horarios_por_grado[grado_id] = {
+                        "detalle_grado": academico_serializers.GradoExtraSimpleSerializer(grado).data,
+                        "horarios": []
+                    }
+                    
+                horarios_por_grado[grado_id]["horarios"].append({
+                        "docente": academico_serializers.DocenteExtraSimpleSerializer(docente).data,
+                        "bloque_horario": bloque_id,
+                        "asignatura": academico_serializers.AsignaturaExtraSimpleSerializer(asignatura).data
+                    })
+                
                 periodos_por_docente[docente_id] += 1
                 periodos_docentes_por_grado[(docente_id, grado_id)] += 1
                 periodos_asignaturas_por_grado[(docente_id, grado_id, asignatura_id)] += 1

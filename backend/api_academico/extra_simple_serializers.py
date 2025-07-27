@@ -94,7 +94,7 @@ class AsignaturaExtraSimpleSerializer(serializers.ModelSerializer):
     nombre = serializers.SerializerMethodField()
     class Meta:
         model = academico_models.Asignatura
-        fields = ['id', 'nombre', 'activo']
+        fields = ['id', 'nombre']
     def get_nombre(self, obj):
         if not obj.activo:
             return obj.nombre.split('_')[1]
