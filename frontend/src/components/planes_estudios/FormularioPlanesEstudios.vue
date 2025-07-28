@@ -11,6 +11,10 @@
       </h2>
 
       <form class="flex flex-col items-start w-full px-4 md:px-6"  @submit.prevent="showConfirmationView" @keydown.enter.prevent>
+        <!-- Mensaje de confirmación -->
+        <div v-if="mensaje" :class="exito ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="mb-4 px-4 py-2 rounded text-center font-semibold w-full">
+          {{ mensaje }}
+        </div>
         <section id="info-general" class="w-full mt-6 bg-white px-6 py-5 rounded-xl shadow-xl border border-gray-200">
           <p class="text-lg font-semibold text-gray-800 border-b-2 border-amber-400 pb-1 mb-4">Información general</p>
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -154,6 +158,9 @@ import detallePlanEstudioService from '../../services/detallePlanEstudioService'
 import Notificacion from '../Notificacion.vue';
 import router from '../../router/index';
 
+const mensaje = ref('');
+const exito = ref(true);
+
 const props = defineProps({
   mode: {
     type: String,
@@ -185,6 +192,8 @@ onMounted(async () =>{
       es_tecnica: detalle.asignatura.es_tecnica,
     }));
   }
+  mensaje.value = '';
+  exito.value = true;
 });
 
 const closeForm = () => {
@@ -335,24 +344,34 @@ const handleNotification = (result) => {
 const saveData = async () =>{
   let planEstudioResult = null;
   let detallePlanEstudioResult = false;
-  switch (props.mode) {
-    case 'create':
-      planEstudioResult = await planEstudioService.createPlanEstudio(dataFormPlanEstudio.value);
-      if (!planEstudioResult.success) return false;
-      detallePlanEstudioResult = await saveDetallesPlanEstudio(planEstudioResult);
-      break;
-    case 'update':
-      if (!props.id) return false;
-      planEstudioResult = await planEstudioService.updatePlanEstudio(props.id, dataFormPlanEstudio.value);
-      if (!planEstudioResult.success) return false;
-      await detallePlanEstudioService.deleteDetallesByPlan(props.id);
-      detallePlanEstudioResult = await saveDetallesPlanEstudio(planEstudioResult);
-      break;
+  try {
+    switch (props.mode) {
+      case 'create':
+        planEstudioResult = await planEstudioService.createPlanEstudio(dataFormPlanEstudio.value);
+        if (!planEstudioResult.success) throw new Error(planEstudioResult.message || 'Error al crear el plan de estudio.');
+        detallePlanEstudioResult = await saveDetallesPlanEstudio(planEstudioResult);
+        mensaje.value = 'Plan de estudio creado correctamente.';
+        break;
+      case 'update':
+        if (!props.id) throw new Error('ID de plan de estudio no válido.');
+        planEstudioResult = await planEstudioService.updatePlanEstudio(props.id, dataFormPlanEstudio.value);
+        if (!planEstudioResult.success) throw new Error(planEstudioResult.message || 'Error al actualizar el plan de estudio.');
+        await detallePlanEstudioService.deleteDetallesByPlan(props.id);
+        detallePlanEstudioResult = await saveDetallesPlanEstudio(planEstudioResult);
+        mensaje.value = 'Plan de estudio actualizado correctamente.';
+        break;
+    }
+    exito.value = true;
+    handleNotification(planEstudioResult && detallePlanEstudioResult);
+    setTimeout(() => {
+      mensaje.value = '';
+      closeForm();
+    }, 1200);
+  } catch (e) {
+    mensaje.value = e?.message || 'Ocurrió un error al guardar el plan de estudio.';
+    exito.value = false;
+    setTimeout(() => mensaje.value = '', 2500);
   }
-  handleNotification(planEstudioResult && detallePlanEstudioResult);
-  setTimeout(() => {
-    closeForm();
-  }, 900);
 }
 
 const saveDetallesPlanEstudio = async (planEstudioResult) =>{

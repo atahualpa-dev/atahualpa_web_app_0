@@ -66,7 +66,7 @@
             </div>
           </div>
         </section>
-
+<!-- Tabla de paralelos -->
         <section class="w-full bg-white px-6 py-5 rounded-xl shadow-xl border border-gray-200">
           <p class="text-lg font-semibold text-gray-800 border-b-2 border-amber-400 pb-1 mb-4">Estudiantes asignados</p>
           <div class="flex flex-col items-start relative mb-4">

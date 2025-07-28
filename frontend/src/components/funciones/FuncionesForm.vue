@@ -8,6 +8,10 @@
         title="Cerrar"
       >×</button>
       <h2 class="text-xl font-bold mb-6">{{ form.id ? 'Editar' : 'Nueva' }} Función</h2>
+      <!-- Mensaje de confirmación -->
+      <div v-if="mensaje.text" :class="mensaje.exito ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="mb-4 px-4 py-2 rounded text-center font-semibold">
+        {{ mensaje.text }}
+      </div>
       <div style="overflow-y: auto; flex: 1;">
         <form @submit.prevent="guardar" class="space-y-4">
           <!-- Campo nombre con validación visual -->
@@ -59,6 +63,7 @@ const form = reactive({
 const errorNombre = ref(false); // Error de validación del nombre
 const errorApi = ref(''); // Error de la API
 const loading = ref(false); // Estado de carga
+const mensaje = reactive({ text: '', exito: true });
 
 watch(() => props.funcion, (nuevo) => {
   if (nuevo) Object.assign(form, nuevo);
@@ -69,6 +74,7 @@ watch(() => props.funcion, (nuevo) => {
   }
   errorNombre.value = false;
   errorApi.value = '';
+  mensaje.text = '';
 }, { immediate: true });
 
 function validarNombre() {
@@ -83,13 +89,22 @@ const guardar = async () => {
   try {
     if (form.id) {
       await funcionesService.update(form.id, form);
+      mensaje.text = 'Función actualizada correctamente.';
     } else {
       await funcionesService.create(form);
+      mensaje.text = 'Función creada correctamente.';
     }
+    mensaje.exito = true;
     emit('saved');
-    emit('close');
+    setTimeout(() => {
+      mensaje.text = '';
+      emit('close');
+    }, 1200);
   } catch (e) {
     errorApi.value = e?.message || 'Error al guardar. Intenta nuevamente.';
+    mensaje.text = errorApi.value;
+    mensaje.exito = false;
+    setTimeout(() => mensaje.text = '', 2500);
   } finally {
     loading.value = false;
   }

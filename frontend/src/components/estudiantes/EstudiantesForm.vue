@@ -8,6 +8,10 @@
         title="Cerrar"
       >×</button>
       <h2 class="text-xl font-bold mb-6">{{ form.id ? 'Editar' : 'Nuevo' }} Estudiante</h2>
+      <!-- Mensaje de confirmación -->
+      <div v-if="mensaje" :class="exito ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="mb-4 px-4 py-2 rounded text-center font-semibold">
+        {{ mensaje }}
+      </div>
       <div style="overflow-y: auto; flex: 1;">
         <form @submit.prevent="guardar" class="space-y-4">
           <div class="grid grid-cols-2 gap-4">
@@ -115,6 +119,8 @@ const errorRepresentante = ref(false);
 const errorApi = ref('');
 const loading = ref(false);
 const representantes = ref([]);
+const mensaje = ref('');
+const exito = ref(true);
 
 onMounted(async () => {
   try {
@@ -154,6 +160,8 @@ watch(() => props.estudiante, (nuevo) => {
   errorApellidoPaterno.value = false;
   errorRepresentante.value = false;
   errorApi.value = '';
+  mensaje.value = '';
+  exito.value = true;
 }, { immediate: true });
 
 function validarCedula() {
@@ -180,13 +188,22 @@ const guardar = async () => {
   try {
     if (form.id) {
       await estudianteService.update(form.id, form);
+      mensaje.value = 'Estudiante actualizado correctamente.';
     } else {
       await estudianteService.create(form);
+      mensaje.value = 'Estudiante creado correctamente.';
     }
+    exito.value = true;
     emit('saved');
-    emit('close');
+    setTimeout(() => {
+      mensaje.value = '';
+      emit('close');
+    }, 1200);
   } catch (e) {
     errorApi.value = e?.message || 'Ocurrió un error al guardar el estudiante.';
+    mensaje.value = errorApi.value;
+    exito.value = false;
+    setTimeout(() => mensaje.value = '', 2500);
   } finally {
     loading.value = false;
   }

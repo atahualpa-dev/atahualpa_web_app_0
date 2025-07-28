@@ -11,6 +11,10 @@
       >×</button>
       <!-- Título dinámico según modo -->
       <h2 class="text-xl font-bold mb-6">{{ form.id ? 'Editar' : 'Nueva' }} Relación Laboral</h2>
+      <!-- Mensaje de confirmación -->
+      <div v-if="mensaje.text" :class="mensaje.exito ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="mb-4 px-4 py-2 rounded text-center font-semibold">
+        {{ mensaje.text }}
+      </div>
       <div style="overflow-y: auto; flex: 1;">
         <form @submit.prevent="guardar" class="space-y-4">
           <!-- Campo nombre con validación visual -->
@@ -65,6 +69,7 @@ const form = reactive({
 const errorNombre = ref(false); // Error de validación del nombre
 const errorApi = ref(''); // Error de la API
 const loading = ref(false); // Estado de carga
+const mensaje = reactive({ text: '', exito: true });
 
 // Sincroniza el formulario con la relación recibida por props
 watch(() => props.relacion, (nuevo) => {
@@ -76,6 +81,7 @@ watch(() => props.relacion, (nuevo) => {
   }
   errorNombre.value = false;
   errorApi.value = '';
+  mensaje.text = '';
 }, { immediate: true });
 
 // Valida que el nombre no esté vacío
@@ -92,13 +98,22 @@ const guardar = async () => {
   try {
     if (form.id) {
       await relacionesService.update(form.id, form);
+      mensaje.text = 'Relación laboral actualizada correctamente.';
     } else {
       await relacionesService.create(form);
+      mensaje.text = 'Relación laboral creada correctamente.';
     }
+    mensaje.exito = true;
     emit('saved');
-    emit('close');
+    setTimeout(() => {
+      mensaje.text = '';
+      emit('close');
+    }, 1200);
   } catch (e) {
     errorApi.value = e?.message || 'Error al guardar. Intenta nuevamente.';
+    mensaje.text = errorApi.value;
+    mensaje.exito = false;
+    setTimeout(() => mensaje.text = '', 2500);
   } finally {
     loading.value = false;
   }

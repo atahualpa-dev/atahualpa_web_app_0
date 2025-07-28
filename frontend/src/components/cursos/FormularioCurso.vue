@@ -8,6 +8,10 @@
     </div>
 
     <form class="space-y-4 p-6" @submit.prevent="showConfirmationView" @keydown.enter.prevent>
+      <!-- Mensaje de confirmación -->
+      <div v-if="mensaje" :class="exito ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="mb-4 px-4 py-2 rounded text-center font-semibold">
+        {{ mensaje }}
+      </div>
       <div>
         <label class="block text-sm font-medium obligatorio">Nombre</label>
         <input class="base-input w-full" v-model="dataForm.nombre" maxlength="60" required />
@@ -81,6 +85,8 @@ const dataForm = ref({
 const nombreExists = ref(false);
 const visibleConfirmationView = ref(false);
 const confirmationMessage = ref('');
+const mensaje = ref('');
+const exito = ref(true);
 
 onMounted(() => {
   if (props.cursoData && props.mode === 'update') {
@@ -90,6 +96,8 @@ onMounted(() => {
       activo: props.cursoData.activo,
     };
   }
+  mensaje.value = '';
+  exito.value = true;
 });
 
 const clearForm = () => {
@@ -99,6 +107,8 @@ const clearForm = () => {
     activo: true,
   };
   confirmationMessage.value = '';
+  mensaje.value = '';
+  exito.value = true;
 };
 
 watch(() => dataForm.value.nombre, (newValue) => {
@@ -133,16 +143,30 @@ const handleConfirmationResponse = (response) => {
 
 const saveData = async () => {
   let result = false;
-  switch (props.mode) {
-    case 'create':
-      result = await cursoService.createCurso(dataForm.value);
-      break;
-    case 'update':
-      result = await cursoService.updateCurso(props.cursoData.id, dataForm.value);
-      break;
+  try {
+    switch (props.mode) {
+      case 'create':
+        result = await cursoService.createCurso(dataForm.value);
+        mensaje.value = 'Curso creado correctamente.';
+        break;
+      case 'update':
+        result = await cursoService.updateCurso(props.cursoData.id, dataForm.value);
+        mensaje.value = 'Curso actualizado correctamente.';
+        break;
+    }
+    exito.value = true;
+    const shouldReload = result === true ? true : false;
+    emit('success', result);
+    if (shouldReload) emit('shouldReload', shouldReload);
+    setTimeout(() => {
+      mensaje.value = '';
+      closeForm(shouldReload, result);
+    }, 1200);
+  } catch (e) {
+    mensaje.value = e?.message || 'Ocurrió un error al guardar el curso.';
+    exito.value = false;
+    setTimeout(() => mensaje.value = '', 2500);
   }
-  const shouldReload = result === true ? true : false;
-  closeForm(shouldReload, result);
 };
 </script>
 
