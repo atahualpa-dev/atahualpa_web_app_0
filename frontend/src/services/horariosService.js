@@ -47,25 +47,39 @@ const saveHorario = async (horarios_por_grado, periodos_docentes_por_grado) =>{
 }
 
 const deleteHorario = async(periodo_lectivo_id) =>{
-    let result = null;
+    let result = false
     try{
         const response = await api.delete(`/horarios/borrar-horario/${periodo_lectivo_id}/`);
         if (response.status !== 204){
             throw new Error("Fallo al eliminar horario");
         }
-        result = response.data;
+        result = true
     }catch(error){
         console.error("Error al eliminar horario:", error);
-        result = error.response.data;
     }
     return result;
+}
+
+const getHorarioActual = async () =>{
+    let result = null;
+    try{
+        const response = await api.get('/horarios/horario-actual/');
+        if (response.status !== 200){
+            throw new Error("Fallo al obtener horario actual");
+        }
+        result = response.data;
+    }catch(error){
+        console.error("Error al obtener horario actual:", error);
+    }
+    return result
 }
 
 const horarioService = {
     existsHorarioDistributivo,
     generateNewHorario,
     saveHorario,
-    deleteHorario
+    deleteHorario,
+    getHorarioActual
 }
 
 export default horarioService;

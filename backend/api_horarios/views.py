@@ -64,7 +64,7 @@ def generar_horarios(request):
             asignaturas_dict[asignatura.id] = asignatura
     
     def bloque_valido_para_docente(docente, jornada_grado, bloque):
-        if docente.horario == 'AMBAS':
+        if docente.horario == 'AMBOS':
             return True
         return (docente.horario.upper() == jornada_grado.nombre.upper() 
                 and docente.horario.upper() == bloque.jornada.nombre.upper())
@@ -327,3 +327,75 @@ def borrar_horarios(request, periodo_lectivo_id):
             return Response({"success": True}, status=status.HTTP_204_NO_CONTENT)
     except Exception as e:
         return Response({"error": str(e), "success": False}, status=status.HTTP_400_BAD_REQUEST)
+    
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def get_horario_actual(request):
+    try:
+        periodo_lectivo = academico_models.PeriodoLectivo.objects.get(en_curso=True, eliminado=False)
+        horarios = models.Horario.objects.filter(periodo_lectivo=periodo_lectivo)
+        periodos_pedagogicos_docentes = models.PeriodoPedagogicoDocente.objects.filter(periodo_lectivo=periodo_lectivo)
+        if not horarios or not periodos_pedagogicos_docentes:
+            return Response({"error": "No hay horarios o periodos pedagogicos docentes para el periodo lectivo en curso", "success": False}, 
+                            status=status.HTTP_400_BAD_REQUEST)
+    except academico_models.PeriodoLectivo.DoesNotExist:
+        return Response({"error": "No hay un periodo lectivo en curso", "success": False}, 
+                        status=status.HTTP_400_BAD_REQUEST)
+    # Preparar estructuras de datos
+    horarios_por_grado = {}
+    periodos_docentes_por_grado = {}
+    # Obtener datos necesarios
+    grados = academico_models.Grado.objects.filter(periodo_lectivo=periodo_lectivo, activo=True)
+    docentes = academico_models.Docente.objects.filter(activo=True)
+    asignaturas = academico_models.Asignatura.objects.filter(activo=True) 
+    # Serializadores para reutilizar
+    grado_serializer = academico_serializers.GradoExtraSimpleSerializer
+    docente_serializer = academico_serializers.DocenteExtraSimpleSerializer
+    asignatura_serializer = academico_serializers.AsignaturaExtraSimpleSerializer
+    # 1. Construir horarios por grado
+    for grado in grados:
+        horarios = models.Horario.objects.filter(grado=grado, periodo_lectivo=periodo_lectivo)
+        horarios_por_grado[grado.id] = {
+            "detalle_grado": grado_serializer(grado).data,
+            "horarios": [
+                {
+                    "docente": horario.docente.id,
+                    "bloque_horario": horario.bloque_horario.id,
+                    "asignatura": horario.asignatura.id
+                } 
+                for horario in horarios
+            ]
+        }
+    # 2. Construir periodos pedagógicos por docente
+    periodos_pedagogicos = models.PeriodoPedagogicoDocente.objects.filter(
+        periodo_lectivo=periodo_lectivo
+    ).select_related('docente', 'grado', 'asignatura')
+    # Agrupar por docente primero
+    for docente in docentes:
+        periodos_docente = periodos_pedagogicos.filter(docente=docente)
+        if not periodos_docente.exists():
+            continue
+        periodos_docentes_por_grado[docente.id] = {
+            "docente": docente_serializer(docente).data,
+            "grados": {}
+        }
+        # Agrupar por grado para este docente
+        grados_docente = {p.grado for p in periodos_docente}
+        for grado in grados_docente:
+            periodos_grado = periodos_docente.filter(grado=grado)
+            periodos_docentes_por_grado[docente.id]["grados"][grado.id] = {
+                "detalle_grado": grado_serializer(grado).data,
+                "asignaturas": [],
+                "total_periodos": 0
+            }
+            # Agregar asignaturas para este grado
+            for periodo in periodos_grado:
+                periodos_docentes_por_grado[docente.id]["grados"][grado.id]["asignaturas"].append({
+                    "asignatura": asignatura_serializer(periodo.asignatura).data,
+                    "total_periodos": periodo.nro_periodos
+                })
+                periodos_docentes_por_grado[docente.id]["grados"][grado.id]["total_periodos"] += periodo.nro_periodos
+    return Response({
+        "horarios_por_grado": horarios_por_grado, 
+        "periodos_docentes_por_grado": periodos_docentes_por_grado
+    }, status=status.HTTP_200_OK)
