@@ -9,4 +9,6 @@ urlpatterns = [
     path('', include(router.urls)),
     path('generar/', views.generar_horarios, name='generar-horario'),
     path('exists-horario-distributivo/', views.exists_horario_distributivo, name='exists-horario-distributivo'),
+    path('guardar-horario/', views.GuardarHorariosView.as_view(), name='guardar-horario'),
+    path('borrar-horario/<int:periodo_lectivo_id>/', views.borrar_horarios, name='borrar-horario'),
 ]

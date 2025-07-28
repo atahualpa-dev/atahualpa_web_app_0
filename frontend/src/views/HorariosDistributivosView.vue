@@ -77,15 +77,17 @@ onMounted(async () =>{
     }
     const existsHorario = await horarioService.existsHorarioDistributivo();
     if(existsHorario){
-        mode.value = 'update';
+        mode.value = 'save';
     }
 })
 
 const newHorario = async () =>{
-    mode.value = 'new';
     visibleLoading.value = true;
     loadingMessage.value = 'Generando nueva carga horaria...';
     horarioData.value = await horarioService.generateNewHorario();
+    if (horarioData.value){
+        mode.value = 'new';
+    }
     visibleLoading.value = false;
 }
 
@@ -106,11 +108,21 @@ const handleConfirmationResponse = async (response) =>{
     if (!response) return;
     switch(mode.value){
         case "save":
-            console.log("Guardando horario...");
-            break
+            const horarios_por_grado = horarioData.value.horarios_por_grado;
+            const periodos_docentes_por_grado = horarioData.value.periodos_docentes_por_grado;
+            visibleLoading.value = true;
+            loadingMessage.value = 'Guardando horario...';
+            await horarioService.saveHorario(horarios_por_grado, periodos_docentes_por_grado);
+            visibleLoading.value = false;
+            mode.value = 'save';
+            break;
         case "delete":
-            console.log("Eliminando horario...");
-            break
+            visibleLoading.value = true;
+            loadingMessage.value = 'Eliminando horario...';
+            await horarioService.deleteHorario(currentPeriodoLectivo.value.id);
+            visibleLoading.value = false;
+            mode.value = 'new';
+            break;
     }
 }
 

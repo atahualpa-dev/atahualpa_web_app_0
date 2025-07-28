@@ -25,7 +25,7 @@ class PeriodoPedagogicoDocente(models.Model):
     docente = models.ForeignKey('api_academico.Docente', on_delete=models.PROTECT)
     asignatura = models.ForeignKey('api_academico.Asignatura', on_delete=models.PROTECT)
     grado = models.ForeignKey('api_academico.Grado', on_delete=models.PROTECT)
-    especialidad = models.ForeignKey('api_academico.Especialidad', on_delete=models.PROTECT)
+    especialidad = models.ForeignKey('api_academico.Especialidad', on_delete=models.PROTECT, null=True, blank=True)
     periodo_lectivo = models.ForeignKey('api_academico.PeriodoLectivo', on_delete=models.PROTECT)
     nro_periodos = models.IntegerField(default=0)
     class Meta:
@@ -46,6 +46,16 @@ class BloqueHorario(models.Model):
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'bloques_horarios'
+        ordering = ['id']
+        
+class Horario(models.Model):
+    asignatura = models.ForeignKey('api_academico.Asignatura', on_delete=models.PROTECT)
+    bloque_horario = models.ForeignKey(BloqueHorario, on_delete=models.PROTECT)
+    docente = models.ForeignKey('api_academico.Docente', on_delete=models.PROTECT, related_name='horarios_docente')
+    grado = models.ForeignKey('api_academico.Grado', on_delete=models.PROTECT)
+    periodo_lectivo = models.ForeignKey('api_academico.PeriodoLectivo', on_delete=models.PROTECT)
+    class Meta:
+        db_table = 'horarios'
         ordering = ['id']
 
 

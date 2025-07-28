@@ -9,6 +9,8 @@ from . import models
 import api_academico.models as academico_models
 from ortools.sat.python import cp_model 
 import api_academico.extra_simple_serializers as academico_serializers
+from rest_framework.views import APIView
+from django.db import transaction
 
 class ActividadComplementariaViewSet(viewsets.ModelViewSet):
     queryset = ActividadComplementaria.objects.all().order_by('id')
@@ -82,7 +84,9 @@ def generar_horarios(request):
                 funciones = [f.nombre.upper() for f in docente.funciones.all()]
                 if "DIRECTIVO" in funciones:
                     continue
-                if not asignatura.especialidad or docente.especialidades.filter(pk=asignatura.especialidad.id).exists(): #Asignación por especialidad del docente y asignatura
+                if not asignatura.especialidad or (
+                    docente.especialidades.exists() and 
+                    docente.especialidades.filter(pk=asignatura.especialidad.id).exists()): #Asignación por especialidad del docente y asignatura
                     for bloque in bloques_horarios:
                         if bloque_valido_para_docente(docente, jornada_grado, bloque): #Comprobación de jornadas (MATUTINA, VESPERTINA, AMBAS)
                             key = (docente.id, grado.id, asignatura.id, bloque.id)
@@ -175,9 +179,9 @@ def generar_horarios(request):
                     }
                     
                 horarios_por_grado[grado_id]["horarios"].append({
-                        "docente": academico_serializers.DocenteExtraSimpleSerializer(docente).data,
+                        "docente": docente_id,
                         "bloque_horario": bloque_id,
-                        "asignatura": academico_serializers.AsignaturaExtraSimpleSerializer(asignatura).data
+                        "asignatura": asignatura_id
                     })
                 
                 periodos_por_docente[docente_id] += 1
@@ -238,3 +242,88 @@ def generar_horarios(request):
 def exists_horario_distributivo(request):
     verify_periodos_pedagogicos_docentes = models.PeriodoPedagogicoDocente.objects.filter(periodo_lectivo__en_curso=True).exists()
     return Response({"exists": verify_periodos_pedagogicos_docentes}, status=status.HTTP_200_OK)
+
+class GuardarHorariosView(APIView):
+    permission_classes = [IsAuthenticated]
+    def post(self, request):
+        periodos_docentes_por_grado:dict = request.data.get("periodos_docentes_por_grado", {})
+        horarios_por_grado:dict = request.data.get("horarios_por_grado", {})
+        if not periodos_docentes_por_grado or not horarios_por_grado:
+            return Response({"error": "Faltan datos", "success": False}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            with transaction.atomic():
+                existe_periodo_lectivo = academico_models.PeriodoLectivo.objects.filter(en_curso=True, eliminado=False).exists()
+                if not existe_periodo_lectivo:
+                    return Response({"error": "No hay un periodo lectivo en curso.", "success": False}, status=status.HTTP_400_BAD_REQUEST)
+                periodo_lectivo = academico_models.PeriodoLectivo.objects.get(en_curso=True, eliminado=False)
+                models.Horario.objects.filter(periodo_lectivo=periodo_lectivo).delete()
+                models.PeriodoPedagogicoDocente.objects.filter(periodo_lectivo=periodo_lectivo).delete()
+                models.Horario.objects.filter(periodo_lectivo=periodo_lectivo).delete()
+                #REGISTROS EN TABLA DE PERIODOS_PEDAGOGICOS_DOCENTES
+                registros_periodos_pedagogicos_docentes = []
+                for docente_data in periodos_docentes_por_grado.values():
+                    docente_id = docente_data["docente"]["id"]
+                    docente = academico_models.Docente.objects.get(id=docente_id)
+                    for grado_id, grado_data in docente_data["grados"].items():
+                        grado = academico_models.Grado.objects.get(id=grado_id)
+                        for asignatura_data in grado_data["asignaturas"]:
+                            asignatura_id = asignatura_data["asignatura"]["id"]
+                            asignatura = academico_models.Asignatura.objects.get(id=asignatura_id)
+                            total_periodos = asignatura_data["total_periodos"]
+                            registros_periodos_pedagogicos_docentes.append(
+                                models.PeriodoPedagogicoDocente(
+                                docente=docente,
+                                periodo_lectivo=periodo_lectivo,
+                                asignatura=asignatura,
+                                grado=grado,
+                                nro_periodos=total_periodos,
+                                especialidad=asignatura.especialidad
+                            ))
+                models.PeriodoPedagogicoDocente.objects.bulk_create(
+                    registros_periodos_pedagogicos_docentes, batch_size=100)
+                
+                #REGISTRO EN TABLA DE HORARIOS
+                registros_horarios = []
+                for grado_data in horarios_por_grado.values():
+                    grado_id = grado_data["detalle_grado"]["id"]
+                    grado = academico_models.Grado.objects.get(id=grado_id)
+                    for horario_data in grado_data["horarios"]:
+                        docente_id = horario_data["docente"]
+                        bloque_horario_id = horario_data["bloque_horario"]
+                        asignatura_id = horario_data["asignatura"]
+                        docente = academico_models.Docente.objects.get(id=docente_id)
+                        bloque_horario = models.BloqueHorario.objects.get(id=bloque_horario_id)
+                        asignatura = academico_models.Asignatura.objects.get(id=asignatura_id)
+                        registros_horarios.append(
+                            models.Horario(
+                                docente=docente,
+                                bloque_horario=bloque_horario,
+                                asignatura=asignatura,
+                                grado=grado,
+                                periodo_lectivo=periodo_lectivo
+                            )
+                        )
+                models.Horario.objects.bulk_create(registros_horarios, batch_size=100)
+                
+            return Response({
+                "success": True,
+                "registros_periodos_pedagogicos_docentes_guardados": len(registros_periodos_pedagogicos_docentes),
+                "registros_horarios_guardados": len(registros_horarios)
+            }, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response({"error": str(e), "success": False}, status=status.HTTP_400_BAD_REQUEST)
+        
+@api_view(['DELETE'])
+@permission_classes([IsAuthenticated])
+def borrar_horarios(request, periodo_lectivo_id):
+    existe_periodo_lectivo = academico_models.PeriodoLectivo.objects.filter(id=periodo_lectivo_id, en_curso=True, eliminado=False).exists()
+    if not existe_periodo_lectivo:
+        return Response({"error": "El periodo lectivo no existe o no está activo", "success": False}, status=status.HTTP_400_BAD_REQUEST)
+    try:
+        with transaction.atomic():
+            periodo_lectivo = academico_models.PeriodoLectivo.objects.get(id=periodo_lectivo_id)
+            models.Horario.objects.filter(periodo_lectivo=periodo_lectivo).delete()
+            models.PeriodoPedagogicoDocente.objects.filter(periodo_lectivo=periodo_lectivo).delete()
+            return Response({"success": True}, status=status.HTTP_204_NO_CONTENT)
+    except Exception as e:
+        return Response({"error": str(e), "success": False}, status=status.HTTP_400_BAD_REQUEST)
