@@ -61,11 +61,27 @@ const deleteHorario = async(periodo_lectivo_id) =>{
     return result;
 }
 
+const getMiHorarioDocente = async () => {
+    let result = null;
+    try {
+        const response = await api.get('/horarios/horario-docente/');
+        if (response.status !== 200) {
+            throw new Error("Fallo al obtener el horario del docente");
+        }
+        result = response.data;
+    } catch (error) {
+        console.error("Error al obtener el horario del docente:", error);
+        throw error;
+    }
+    return result;
+}
+
 const horarioService = {
     existsHorarioDistributivo,
     generateNewHorario,
     saveHorario,
-    deleteHorario
+    deleteHorario,
+    getMiHorarioDocente
 }
 
 export default horarioService;

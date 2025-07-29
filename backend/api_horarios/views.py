@@ -327,3 +327,48 @@ def borrar_horarios(request, periodo_lectivo_id):
             return Response({"success": True}, status=status.HTTP_204_NO_CONTENT)
     except Exception as e:
         return Response({"error": str(e), "success": False}, status=status.HTTP_400_BAD_REQUEST)
+    
+    
+# Endpoint para que el docente autenticado vea su propio horario
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def horario_docente(request):
+    user = request.user
+    try:
+        docente = academico_models.Docente.objects.get(usuario=user, activo=True)
+    except academico_models.Docente.DoesNotExist:
+        return Response({"error": "No existe un docente asociado a este usuario."}, status=status.HTTP_404_NOT_FOUND)
+
+    try:
+        periodo_lectivo = academico_models.PeriodoLectivo.objects.get(en_curso=True, eliminado=False)
+    except academico_models.PeriodoLectivo.DoesNotExist:
+        return Response({"error": "No hay un periodo lectivo en curso."}, status=status.HTTP_404_NOT_FOUND)
+
+    horarios = models.Horario.objects.filter(docente=docente, periodo_lectivo=periodo_lectivo)
+    data = []
+    for h in horarios:
+        bloque = h.bloque_horario
+        asignatura = h.asignatura
+        grado = h.grado
+        data.append({
+            "bloque_horario": {
+                "id": bloque.id,
+                "dia": bloque.dia,
+                "hora_inicio": bloque.hora_inicio.strftime('%H:%M'),
+                "hora_fin": bloque.hora_fin.strftime('%H:%M'),
+                "jornada": str(bloque.jornada),
+                "descripcion": f"{bloque.dia} {bloque.hora_inicio.strftime('%H:%M')} - {bloque.hora_fin.strftime('%H:%M')} ({bloque.jornada})"
+            },
+            "asignatura": {
+                "id": asignatura.id,
+                "nombre": asignatura.nombre
+            },
+            "grado": {
+                "id": grado.id,
+                "curso": str(grado.curso),
+                "paralelo": grado.paralelo,
+                "periodo": str(grado.periodo_lectivo),
+                "descripcion": f"{grado.curso} {grado.paralelo} ({grado.periodo_lectivo})"
+            }
+        })
+    return Response({"horario": data}, status=status.HTTP_200_OK)
