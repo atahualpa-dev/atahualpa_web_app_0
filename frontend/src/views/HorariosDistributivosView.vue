@@ -3,7 +3,7 @@
         <div>
             <SideBarView />
         </div>
-        <main id="content" class="md:fixed inset-0 md:ml-[25%] lg:ml-[20%] p-4 overflow-y-auto flex flex-col items-center">
+        <main id="content" class="md:fixed inset-0 md:ml-[25%] lg:ml-[20%] p-4 overflow-y-auto flex flex-col items-center z-10">
             <h2 class="base-h2 text-base mt-2 md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
                 Gestión de la carga horaria docente
             </h2>
@@ -30,7 +30,8 @@
             </section>
 
             <section class="mt-6 w-full bg-white px-6 py-5 rounded-xl shadow-xl border border-gray-200">
-                <p class="text-lg font-semibold text-gray-800 border-b-2 border-amber-400 pb-1 mb-4">Distributivo docente</p>
+                <p class="text-lg font-semibold text-gray-800 border-b-2 border-amber-400  mb-4">Distributivo docente</p>
+                <p v-if="horarioData && mode === 'new'"  class="text-xs text-emerald-500 font-medium">¡Un nuevo horario ha sido generado!</p>
                 <div v-if="horarioData && currentPeriodoLectivo" class="w-full overflow-x-auto">
                     <TablaCargaHoraria 
                     :data="horarioData"
@@ -78,6 +79,10 @@ onMounted(async () =>{
     const existsHorario = await horarioService.existsHorarioDistributivo();
     if(existsHorario){
         mode.value = 'save';
+        visibleLoading.value = true;
+        loadingMessage.value = 'Cargando horario actual...';
+        horarioData.value = await horarioService.getHorarioActual()
+        visibleLoading.value = false;
     }
 })
 
@@ -119,9 +124,12 @@ const handleConfirmationResponse = async (response) =>{
         case "delete":
             visibleLoading.value = true;
             loadingMessage.value = 'Eliminando horario...';
-            await horarioService.deleteHorario(currentPeriodoLectivo.value.id);
+            const result = await horarioService.deleteHorario(currentPeriodoLectivo.value.id);
+            if (result) {
+                mode.value = 'new';
+                horarioData.value = null;
+            }
             visibleLoading.value = false;
-            mode.value = 'new';
             break;
     }
 }

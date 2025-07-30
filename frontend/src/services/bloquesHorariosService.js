@@ -1,0 +1,22 @@
+import api from "../axios";
+
+const getBloquesHorarios = async () =>{
+    let results = null;
+    try{
+        const response = await api.get('/horarios/bloques-horarios/');
+        if(response.status !== 200){
+            throw new Error("Fallo al obtener los bloques de horarios");
+        }
+        results = response.data;
+    }catch(error){
+        console.error("Error al obtener los bloques de horarios:", error);
+    }
+    return results || [];
+}
+
+
+const bloquesHorariosService = {
+    getBloquesHorarios
+}
+
+export default bloquesHorariosService;

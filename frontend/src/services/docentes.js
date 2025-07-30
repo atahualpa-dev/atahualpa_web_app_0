@@ -44,6 +44,19 @@ const getDocentes = async (page = 1, search = null, extraFilters = {}) => {
   }
 };
 
+const getDocentesByIds = async (list) =>{
+  let results = null;
+  if (!list) return [];
+  try{
+    const response = await api.post('/academico/docentes/get_docentes_by_ids/', {docente_ids: list});
+    if(response.status !== 200) throw new Error("Fallo al obtener docentes");
+    results = response.data;
+  }catch(error){
+    console.error("Error al obtener docentes:", error);
+  }
+  return results || []
+}
+
 export default {
   list: () => api.get('/academico/docentes/'),
   retrieve: (id) => api.get(`/academico/docentes/${id}/`),
@@ -51,4 +64,5 @@ export default {
   update: (id, data) => api.put(`/academico/docentes/${id}/`, data),
   delete: (id) => api.delete(`/academico/docentes/${id}/`),
   getDocentes,
+  getDocentesByIds
 };

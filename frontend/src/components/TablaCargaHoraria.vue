@@ -1,19 +1,30 @@
 <template>
-  <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
+  <div class="relative overflow-x-auto shadow-md sm:rounded-lg" >
     <div class="inline-block min-w-full py-2 align-middle">
-      <div class="overflow-hidden">
+      <div class="overflow-y-auto max-h-[80vh]">
         <table class="min-w-full divide-y divide-gray-200 border border-gray-300">
           <thead class="bg-gray-100">
             <tr>
-              <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">#</th>
-              <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Docente</th>
-              <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Nivel</th>
-              <th scope="col" class="px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Asignatura</th>
+              <th scope="col" class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">#</th>
+              <th scope="col" class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Docente</th>
+              <th scope="col" class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Nivel</th>
+              <th scope="col" class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Asignatura</th>
               <th v-for="grado in grados" :key="grado.id" scope="col" 
-                  class="px-2 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">
-                {{ `${grado.curso.nombre.slice(0, 3)} ${grado.paralelo}` }}
+                  class="sticky top-0 z-20 bg-gray-200 px-2 py-2 text-center text-xs font-medium
+                  text-gray-700 uppercase tracking-wider border hover:cursor-pointer hover:underline"
+                  @click="visibleDetalleHorarioPopup = grado.id">
+                {{ `${grado.curso.nombre} ${grado.paralelo}` }}
+                <div  class="absolute top-full hover:ring-2 ring-azul-oscuro left-1/2 
+                -translate-x-1/2 rounded-lg p-2 bg-blanco border border-gray-300
+                hover:shadow-md hover:shadow-azul-oscuro hover:text-azul-oscuro transition-all duration-200 ease-in-out
+                flex items-center justify-center gap-1 shadow-xl shadow-black/20"
+                  v-if="visibleDetalleHorarioPopup && visibleDetalleHorarioPopup === grado.id">
+                  <p class="font-semibold text-base md:text-xs mt-1" @click="abrirHorarioPreview(grado.id)">Ver horario semanal</p>  
+                  <button class="text-xl md:text-lg font-bold md:absolute hover:text-red-500 top-0 right-1 cursor-pointer"
+                    @click.stop="visibleDetalleHorarioPopup = null">&times;</button>
+                </div>
               </th>
-              <th scope="col" class="px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Total</th>
+              <th scope="col" class="sticky top-0 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Total</th>
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
@@ -25,7 +36,7 @@
                   {{ index + 1 }}
                 </td>
                 <td v-if="i === 0" :rowspan="docente.asignaturas.length" 
-                    class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border font-bold ">
+                    class="px-2 py-2 whitespace-nowrap text-sm text-gray-900 border font-bold ">
                   {{ docente.nombre }}
                 </td>
                 <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-500 border">
@@ -55,17 +66,36 @@
       </div>
     </div>
   </div>
+
+  <div v-if="visiblePreviewHorario" class="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50 ">
+    <HorarioGradoPreview
+    :gradoData="gradoData"
+    @close="visiblePreviewHorario = false"
+    :bloquesHorariosData="bloquesHorariosData">
+    </HorarioGradoPreview>
+  </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import gradoService from '../services/gradoService.js';
+import HorarioGradoPreview from './HorarioGradoPreview.vue';
+import bloquesHorariosService from '../services/bloquesHorariosService.js';
 
 const grados = ref([]);
 const props = defineProps({
   data: { type: Object, required: true },
   periodoLectivo: { type: Object, required: true }
 });
+const visibleDetalleHorarioPopup = ref(null);
+const visiblePreviewHorario = ref(false);
+const gradoData = ref(null);
+const bloquesHorariosData = ref(null);
+
+const abrirHorarioPreview = (gradoId) =>{
+  gradoData.value = props.data.horarios_por_grado[gradoId];
+  visiblePreviewHorario.value = true
+}
 
 // Preprocesamiento de datos para estructura más simple
 const docentesAgrupados = computed(() => {
@@ -106,6 +136,7 @@ const docentesAgrupados = computed(() => {
 
 onMounted(async () => {
   grados.value = await gradoService.getGradosByPeriodoLectivo(props.periodoLectivo.id);
+  bloquesHorariosData.value = await bloquesHorariosService.getBloquesHorarios();
 });
 </script>
 
@@ -117,7 +148,7 @@ table {
 
 @media (max-width: 640px) {
   .overflow-x-auto {
-    -webkit-overflow-scrolling: touch; /* Scroll suave en iOS */
+    -webkit-overflow-scrolling: touch; 
     overflow-x: auto;
     display: block;
     width: 100vw;
@@ -131,7 +162,7 @@ table {
   }
   
   th, td {
-    min-width: 80px; /* Ancho mínimo para celdas */
+    min-width: 80px;
   }
 }
 
