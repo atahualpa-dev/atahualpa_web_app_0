@@ -11,6 +11,7 @@ from ortools.sat.python import cp_model
 import api_academico.extra_simple_serializers as academico_serializers
 from rest_framework.views import APIView
 from django.db import transaction
+from . import serializers
 
 class ActividadComplementariaViewSet(viewsets.ModelViewSet):
     queryset = ActividadComplementaria.objects.all().order_by('id')
@@ -159,6 +160,7 @@ def generar_horarios(request):
     if solver_status in(cp_model.OPTIMAL, cp_model.FEASIBLE):
         docentes_dict = {d.id: d for d in docentes}
         grados_dict = {g.id: g for g in grados}
+        bloques_horarios_dict = {b.id: b for b in bloques_horarios}
         
         periodos_por_docente = {docente.id: 0 for docente in docentes}
         periodos_docentes_por_grado = {(d.id, g.id):0 for d in docentes for g in grados}
@@ -181,7 +183,8 @@ def generar_horarios(request):
                 horarios_por_grado[grado_id]["horarios"].append({
                         "docente": docente_id,
                         "bloque_horario": bloque_id,
-                        "asignatura": asignatura_id
+                        "asignatura": asignatura_id,
+                        "dia": bloques_horarios_dict.get(bloque_id, '').dia,
                     })
                 
                 periodos_por_docente[docente_id] += 1
@@ -361,7 +364,8 @@ def get_horario_actual(request):
                 {
                     "docente": horario.docente.id,
                     "bloque_horario": horario.bloque_horario.id,
-                    "asignatura": horario.asignatura.id
+                    "asignatura": horario.asignatura.id,
+                    "dia": horario.bloque_horario.dia
                 } 
                 for horario in horarios
             ]
@@ -399,3 +403,14 @@ def get_horario_actual(request):
         "horarios_por_grado": horarios_por_grado, 
         "periodos_docentes_por_grado": periodos_docentes_por_grado
     }, status=status.HTTP_200_OK)
+    
+
+class BloquesHorariosView(APIView):
+    def get(self, request, format=None):
+        bloques_horarios = models.BloqueHorario.objects.filter(activo=True).order_by('dia').order_by('hora_inicio')
+        if not bloques_horarios.exists():
+            return Response({"error": "No hay bloques horarios activos", "success": False}, 
+                            status=status.HTTP_400_BAD_REQUEST)
+        serializer = serializers.BloqueHorarioSerializer(instance=bloques_horarios, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+        

@@ -94,12 +94,27 @@ const getAsignaturas = async (page = 1, search = null, extraFilters = {}) => {
   return results || { asignaturas: [], count: 0, totalPages: 1, success: false };
 };
 
+const getAsignaturasByIds = async (list) =>{
+  let results = null;
+  if (!list) return []
+  try{
+    const response = await api.post('/academico/asignaturas/get_asignaturas_by_ids/', {asignatura_ids: list});
+    if(response.status !== 200) throw new Error("Fallo al obtener asignaturas");
+    results = response.data;
+  }catch(error){
+    console.error("Error al obtener asignaturas:", error);
+  }
+  return results || []
+}
+  
+
 const asignaturaService = {
   createAsignatura,
   updateAsignatura,
   deleteAsignatura,
   existsAsignatura,
   getAsignaturas,
+  getAsignaturasByIds
 };
 
 export default asignaturaService;

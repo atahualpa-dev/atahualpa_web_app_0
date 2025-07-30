@@ -10,6 +10,7 @@ from rest_framework import viewsets
 from rest_framework import filters
 from django.db import models as models_dj
 from . import simple_serializers
+from . import extra_simple_serializers
 
 class RelacionLaboralViewSet(viewsets.ModelViewSet):
     queryset = models.RelacionLaboral.objects.all().order_by('id')
@@ -115,6 +116,14 @@ class DocenteViewSet(viewsets.ModelViewSet):
             qs = qs.exclude(id=docente_id)
         exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
+    @action(detail=False, methods=['POST'])
+    def get_docentes_by_ids(self, request):
+        docente_ids = request.data.get('docente_ids')
+        if not docente_ids:
+            return Response({'error': 'Los ids de los docentes son requeridos.'}, status=status.HTTP_400_BAD_REQUEST)
+        docentes = models.Docente.objects.filter(id__in=docente_ids)
+        serializer = extra_simple_serializers.DocenteExtraSimpleSerializer(docentes, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
     
 class PeriodoLectivoViewSet(viewsets.ModelViewSet):
     queryset = models.PeriodoLectivo.objects.all().order_by('id')
@@ -364,7 +373,14 @@ class AsignaturaViewSet(viewsets.ModelViewSet):
             qs = qs.exclude(id=asignatura_id)
         exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
-    
+    @action(detail=False, methods=['POST'])
+    def get_asignaturas_by_ids(self, request):
+        asignatura_ids = request.data.get('asignatura_ids')
+        if not asignatura_ids:
+            return Response({'error': 'Los ids de las asignaturas son requeridos.'}, status=status.HTTP_400_BAD_REQUEST)
+        asignaturas = models.Asignatura.objects.filter(id__in=asignatura_ids)
+        serializer = extra_simple_serializers.AsignaturaExtraSimpleSerializer(asignaturas, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 class PlanEstudioViewSet(viewsets.ModelViewSet):
     queryset = models.PlanEstudio.objects.all().order_by('id')
     serializer_class = serializers.PlanEstudioSerializer

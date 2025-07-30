@@ -12,4 +12,5 @@ urlpatterns = [
     path('guardar-horario/', views.GuardarHorariosView.as_view(), name='guardar-horario'),
     path('borrar-horario/<int:periodo_lectivo_id>/', views.borrar_horarios, name='borrar-horario'),
     path('horario-actual/', views.get_horario_actual, name='horario-actual'),
+    path('bloques-horarios/', views.BloquesHorariosView.as_view(), name='bloques-horarios'),
 ]
