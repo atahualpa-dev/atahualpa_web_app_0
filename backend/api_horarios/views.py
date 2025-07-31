@@ -43,12 +43,16 @@ class ActividadComplementariaViewSet(viewsets.ModelViewSet):
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def generar_horarios(request):
+    logs = []
     model = cp_model.CpModel()
     grados = academico_models.Grado.objects.filter(periodo_lectivo__en_curso=True, activo=True)
     bloques_horarios = models.BloqueHorario.objects.filter(activo = True, jornada__activo =True) 
     docentes = academico_models.Docente.objects.filter(activo = True)\
         .prefetch_related('funciones', 'especialidades')
     periodos_pedagogicos = {}
+    logs.append(f"Grados activos encontrados: {grados.count()}")
+    logs.append(f"Bloques horarios activos: {bloques_horarios.count()}")
+    logs.append(f"Docentes activos: {docentes.count()}")
     
     planes_estudio = {
         grado.id: academico_models.PlanEstudio.objects.filter(curso=grado.curso, activo=True).first()
@@ -63,6 +67,7 @@ def generar_horarios(request):
         for detalle in detalles:
             asignatura = detalle.asignatura
             asignaturas_dict[asignatura.id] = asignatura
+    logs.append(f"Asignaturas encontradas: {len(asignaturas_dict)}")
     
     def bloque_valido_para_docente(docente, jornada_grado, bloque):
         if docente.horario == 'AMBOS':
@@ -74,7 +79,7 @@ def generar_horarios(request):
     for grado in grados:
         plan = planes_estudio.get(grado.id)
         if not plan:
-            print(f"No hay plan de estudio activo para el curso del grado {grado.nombre}")
+            logs.append(f"Warning: Grado {grado.nombre} no tiene un plan de estudio activo")
             continue
         detalles_plan = detalles_por_grado.get(grado.id, [])
         jornada_grado = grado.jornada
@@ -113,7 +118,7 @@ def generar_horarios(request):
                     if key in periodos_pedagogicos:
                         expr.append(periodos_pedagogicos[key])
             if not expr:
-                print(f"No hay opciones para grado {grado.id} - asignatura {asignatura.nombre}")
+                logs.append(f"Error: Asignatura sin opciones, {detalle.asignatura.nombre} en grado {grado.nombre}")
             model.Add(sum(expr) == detalle.nro_periodos)
     
     #Ningún docente puede dar 2 clases al mismo tiempo
@@ -152,12 +157,20 @@ def generar_horarios(request):
     solver_status = solver.Solve(model)
     
     if solver_status == cp_model.MODEL_INVALID:
-        return Response({"status": "MODEL_INVALID", "message": "El modelo tiene errores internos"}, status=status.HTTP_400_BAD_REQUEST)
+        logs.append("Resultado: Modelo inválido")
+        return Response({
+            "status": "MODEL_INVALID",
+            "logs": logs,
+            "success": False}, status=status.HTTP_200_OK)
     elif solver_status == cp_model.INFEASIBLE:
-        return Response({"status": "INFEASIBLE", "message": "No hay solución posible con las restricciones actuales"}, status=status.HTTP_400_BAD_REQUEST)
+        logs.append("Resultado: No se pudo generar un horario válido (modelo infactible)")
+        return Response({"status": "INFEASIBLE", 
+                            "logs": logs, 
+                            "success": False}, status=status.HTTP_200_OK)
     
 
     if solver_status in(cp_model.OPTIMAL, cp_model.FEASIBLE):
+        logs.append("Resultado: Horarios generados exitosamente")
         docentes_dict = {d.id: d for d in docentes}
         grados_dict = {g.id: g for g in grados}
         bloques_horarios_dict = {b.id: b for b in bloques_horarios}
@@ -234,10 +247,13 @@ def generar_horarios(request):
             "resumen_docentes": resumen_docentes,
             "horarios_por_grado": horarios_por_grado,
             "periodos_docentes_por_grado": resumen_docentes_grado,
-            "status": "OK"
+            "status": "OK",
+            "success": True,
+            "logs": logs
         }, status=status.HTTP_200_OK)
     else:
-        return Response({"status": "NO_OPTIMAL"}, status=status.HTTP_400_BAD_REQUEST)
+        logs.append("Error: El modelo no alcanzó una solución óptima.")
+        return Response({"status": "NO_OPTIMAL", "success": False, "logs": logs}, status=status.HTTP_400_BAD_REQUEST)
 
 
 @api_view(['POST'])
