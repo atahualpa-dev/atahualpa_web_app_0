@@ -25,37 +25,81 @@
         </button>
       </section>
 
-      <section class="mt-2 md:mt-3 min-w-full px-3 overflow-x-auto md:overflow-visible">
+      <section class="mt-2 md:mt-3 min-w-full px-3">
         <div v-if="loading" class="text-center py-8">Cargando cursos...</div>
         <div v-else-if="errorLoading" class="text-red-500 text-center py-8">Error al cargar los cursos</div>
-        <table v-else class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
-          <thead class="bg-gray-100 text-sm hidden lg:table-header-group">
-            <tr>
-              <th class="py-2 px-4">Nombre</th>
-              <th class="py-2 px-4">Subnivel</th>
-              <th class="py-2 px-4">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="curso in cursos" :key="curso.id"
-              class="text-xs text-gray-800 border-b border-gray-300 block md:table-row mb-2 md:mb-0 align-top">
-              <td class="py-2 px-4 block md:table-cell font-normal" data-label="Nombre">{{ curso.nombre }}</td>
-              <td class="py-2 px-4 block md:table-cell font-normal" data-label="Subnivel">{{ curso.subnivel || 'Ninguno' }}</td>
-              <td class="py-2 px-4 block md:table-cell" data-label="Acciones">
-                <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
-                  <button @click="abrirFormularioEditar(curso)"
-                    class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs">
-                    <img :src="editIcon" class="w-7 h-7" alt="Editar" />
-                  </button>
-                  <button @click="confirmarEliminar(curso)"
-                    class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs">
-                    <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
-                  </button>
+        <div v-else>
+          <div class="block sm:hidden">
+            <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
+              <div class="inline-block min-w-full py-2 align-middle">
+                <div class="overflow-y-auto max-h-[80vh]">
+                  <table class="min-w-full divide-y divide-gray-200 border border-gray-300">
+                    <thead class="bg-gray-100 text-sm">
+                      <tr>
+                        <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Nombre</th>
+                        <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Subnivel</th>
+                        <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Acciones</th>
+                      </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                      <tr v-for="curso in cursos" :key="curso.id" :class="{'bg-gray-100': curso.id % 2 === 0}">
+                        <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900 border">{{ curso.nombre }}</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ curso.subnivel || 'Ninguno' }}</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">
+                          <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+                            <button @click="abrirFormularioEditar(curso)"
+                              class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
+                              title="Editar" aria-label="Editar curso">
+                              <img :src="editIcon" class="w-7 h-7" alt="Editar" />
+                            </button>
+                            <button @click="confirmarEliminar(curso)"
+                              class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
+                              title="Eliminar" aria-label="Eliminar curso">
+                              <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
                 </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </div>
+            </div>
+          </div>
+          <div class="hidden sm:block">
+            <div class="w-full max-w-4xl mx-auto p-6 mt-4">
+              <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
+                <thead class="bg-gray-100 text-sm">
+                  <tr>
+                    <th class="py-2 px-4">Nombre</th>
+                    <th class="py-2 px-4 text-center">Subnivel</th>
+                    <th class="py-2 px-4 text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="curso in cursos" :key="curso.id" class="text-xs text-gray-800 border-b border-gray-300">
+                    <td class="py-2 px-4">{{ curso.nombre }}</td>
+                    <td class="py-2 px-4 text-center">{{ curso.subnivel || 'Ninguno' }}</td>
+                    <td class="py-2 px-4 text-center">
+                      <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+                        <button @click="abrirFormularioEditar(curso)"
+                          class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
+                          title="Editar" aria-label="Editar curso">
+                          <img :src="editIcon" class="w-7 h-7" alt="Editar" />
+                        </button>
+                        <button @click="confirmarEliminar(curso)"
+                          class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
+                          title="Eliminar" aria-label="Eliminar curso">
+                          <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
       </section>
 
       <div class="flex justify-center items-center gap-2 mt-4">
@@ -189,21 +233,46 @@ function prevPage() {
 </script>
 
 <style scoped>
-@media (max-width: 1024px) {
-  table, tbody, td, tr {
+table {
+  font-size: 0.75rem;
+  min-width: max-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 640px) {
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch; 
+    overflow-x: auto;
     display: block;
+    width: 100vw;
+    margin-left: -1rem;
+    margin-right: -1rem;
   }
-  td {
-    padding: 8px 4px;
-  }
-  td[data-label]::before {
-    content: attr(data-label);
-    font-weight: bold;
+  
+  table {
     display: block;
-    margin-bottom: 0.25rem;
+    white-space: nowrap;
   }
-  th {
-    display: none;
+  
+  th, td {
+    min-width: 80px;
+  }
+}
+
+.border {
+  border: 1px solid #e2e8f0;
+}
+
+tr:not(:first-child):hover {
+  background-color: #f8fafc;
+}
+
+@media (max-width: 640px) {
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
   }
 }
 </style>

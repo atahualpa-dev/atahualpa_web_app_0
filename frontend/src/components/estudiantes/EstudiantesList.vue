@@ -24,61 +24,117 @@
       </button>
     </section>
     <!-- Tabla de estudiantes -->
-    <section class="mt-2 md:mt-3 min-w-full px-3 overflow-x-auto md:overflow-visible">
-      <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
-        <thead class="bg-gray-100 text-sm hidden lg:table-header-group">
-          <tr>
-            <th class="py-2 px-4">Cédula</th>
-            <th class="py-2 px-4">Primer Nombre</th>
-            <th class="py-2 px-4">Apellido Paterno</th>
-            <th class="py-2 px-4">Correo</th>
-            <th class="py-2 px-4">Teléfono</th>
-            <th class="py-2 px-4">Representante</th>
-            <th class="py-2 px-4">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <!-- Mensaje cuando no hay estudiantes -->
-          <tr v-if="!loading && estudiantes.length === 0">
-            <td colspan="7" class="text-center py-6 text-gray-500">No hay estudiantes para mostrar.</td>
-          </tr>
-          <!-- Fila por cada estudiante -->
-          <tr v-else v-for="estudiante in estudiantes" :key="estudiante.id"
-            class="text-xs text-gray-800 border-b border-gray-300 block md:table-row mb-2 md:mb-0 align-top">
-            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Cédula">{{ estudiante.cedula }}</td>
-            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Primer Nombre">{{ estudiante.primer_nombre }}</td>
-            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Apellido Paterno">{{ estudiante.apellido_paterno }}</td>
-            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Correo">{{ estudiante.correo_electronico }}</td>
-            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Teléfono">{{ estudiante.telefono }}</td>
-            <!-- Columna de representante: muestra nombre si existe representante_detalle -->
-            <td class="py-2 px-4 block md:table-cell font-normal" data-label="Representante">
-              <span v-if="estudiante.representante_detalle">
-                {{ estudiante.representante_detalle.primer_nombre }} {{ estudiante.representante_detalle.apellido_paterno }}
-              </span>
-              <span v-else>
-                <pre class="text-xs text-orange-600">{{ estudiante }}</pre>
-              </span>
-            </td>
-            <!-- Acciones: editar y eliminar -->
-            <td class="py-2 px-4 block md:table-cell" data-label="Acciones">
-              <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
-                <!-- Botón editar -->
-                <button @click="abrirFormulario(estudiante)"
-                  class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
-                  title="Editar" aria-label="Editar estudiante" :disabled="loading">
-                  <img :src="editIcon" class="w-7 h-7" alt="Editar" />
-                </button>
-                <!-- Botón eliminar -->
-                <button @click="abrirEliminar(estudiante)"
-                  class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
-                  title="Eliminar" aria-label="Eliminar estudiante" :disabled="loading">
-                  <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <section class="mt-2 md:mt-3 min-w-full px-3">
+      <!-- Tabla con scroll SOLO en móviles -->
+      <div class="block sm:hidden">
+        <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
+          <div class="inline-block min-w-full py-2 align-middle">
+            <div class="overflow-y-auto max-h-[80vh]">
+              <table class="min-w-full divide-y divide-gray-200 border border-gray-300">
+                <thead class="bg-gray-100 text-sm">
+                  <tr>
+                    <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Cédula</th>
+                    <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Primer Nombre</th>
+                    <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Apellido Paterno</th>
+                    <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Correo</th>
+                    <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Teléfono</th>
+                    <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Representante</th>
+                    <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                  <!-- Mensaje cuando no hay estudiantes -->
+                  <tr v-if="!loading && estudiantes.length === 0">
+                    <td colspan="7" class="text-center py-6 text-gray-500">No hay estudiantes para mostrar.</td>
+                  </tr>
+                  <!-- Fila por cada estudiante -->
+                  <tr v-else v-for="estudiante in estudiantes" :key="estudiante.id" :class="{'bg-gray-100': estudiante.id % 2 === 0}">
+                    <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900 border">{{ estudiante.cedula }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border">{{ estudiante.primer_nombre }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border">{{ estudiante.apellido_paterno }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border">{{ estudiante.correo_electronico }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border">{{ estudiante.telefono }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border">
+                      <span v-if="estudiante.representante_detalle">
+                        {{ estudiante.representante_detalle.primer_nombre }} {{ estudiante.representante_detalle.apellido_paterno }}
+                      </span>
+                      <span v-else>
+                        <pre class="text-xs text-orange-600">{{ estudiante }}</pre>
+                      </span>
+                    </td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">
+                      <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+                        <button @click="abrirFormulario(estudiante)"
+                          class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
+                          title="Editar" aria-label="Editar estudiante" :disabled="loading">
+                          <img :src="editIcon" class="w-7 h-7" alt="Editar" />
+                        </button>
+                        <button @click="abrirEliminar(estudiante)"
+                          class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
+                          title="Eliminar" aria-label="Eliminar estudiante" :disabled="loading">
+                          <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Tabla normal en escritorio -->
+      <div class="hidden sm:block">
+        <div class="w-full max-w-4xl mx-auto p-6 mt-4 flex justify-center">
+          <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
+            <thead class="bg-gray-100 text-sm">
+              <tr>
+                <th class="py-2 px-1">Cédula</th>
+                <th class="py-2 px-1">Primer Nombre</th>
+                <th class="py-2 px-1">Apellido Paterno</th>
+                <th class="py-2 px-1">Correo</th>
+                <th class="py-2 px-1">Teléfono</th>
+                <th class="py-2 px-1">Representante</th>
+                <th class="py-2 px-1">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="!loading && estudiantes.length === 0">
+                <td colspan="7" class="text-center py-6 text-gray-500">No hay estudiantes para mostrar.</td>
+              </tr>
+              <tr v-else v-for="estudiante in estudiantes" :key="estudiante.id" class="text-xs text-gray-800 border-b border-gray-300">
+                <td class="py-2 px-2">{{ estudiante.cedula }}</td>
+                <td class="py-2 px-2">{{ estudiante.primer_nombre }}</td>
+                <td class="py-2 px-2">{{ estudiante.apellido_paterno }}</td>
+                <td class="py-2 px-2">{{ estudiante.correo_electronico }}</td>
+                <td class="py-2 px-2">{{ estudiante.telefono }}</td>
+                <td class="py-2 px-2">
+                  <span v-if="estudiante.representante_detalle">
+                    {{ estudiante.representante_detalle.primer_nombre }} {{ estudiante.representante_detalle.apellido_paterno }}
+                  </span>
+                  <span v-else>
+                    <pre class="text-xs text-orange-600">{{ estudiante }}</pre>
+                  </span>
+                </td>
+                <td class="py-2 px-2">
+                  <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+                    <button @click="abrirFormulario(estudiante)"
+                      class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
+                      title="Editar" aria-label="Editar estudiante" :disabled="loading">
+                      <img :src="editIcon" class="w-7 h-7" alt="Editar" />
+                    </button>
+                    <button @click="abrirEliminar(estudiante)"
+                      class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
+                      title="Eliminar" aria-label="Eliminar estudiante" :disabled="loading">
+                      <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
     <!-- Loader de carga -->
     <div v-if="loading" class="flex justify-center items-center py-8">
@@ -114,6 +170,49 @@
     </div>
   </div>
 </template>
+
+<style scoped>
+table {
+  font-size: 0.75rem;
+  min-width: max-content;
+}
+
+@media (max-width: 640px) {
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch; 
+    overflow-x: auto;
+    display: block;
+    width: 100vw;
+    margin-left: -1rem;
+    margin-right: -1rem;
+  }
+  
+  table {
+    display: block;
+    white-space: nowrap;
+  }
+  
+  th, td {
+    min-width: 30px;
+  }
+}
+
+.border {
+  border: 1px solid #e2e8f0;
+}
+
+tr:not(:first-child):hover {
+  background-color: #f8fafc;
+}
+
+@media (max-width: 640px) {
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+}
+</style>
 
 <script setup>
 // Importaciones de Vue y componentes

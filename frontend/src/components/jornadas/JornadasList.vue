@@ -24,55 +24,104 @@
     </button>
   </section>
   <!-- Tabla de jornadas -->
-  <section class="mt-2 md:mt-3 min-w-full px-3 overflow-x-auto md:overflow-visible">
-    <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
-      <thead class="bg-gray-100 text-sm hidden lg:table-header-group">
-        <tr>
-          <th class="py-2 px-4">ID</th>
-          <th class="py-2 px-4">Nombre</th>
-          <th class="py-2 px-4">Hora Inicio</th>
-          <th class="py-2 px-4">Hora Finalización</th>
-          <th class="py-2 px-4">Activo</th>
-          <th class="py-2 px-4">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        <!-- Mensaje cuando no hay jornadas -->
-        <tr v-if="!loading && jornadas.length === 0">
-          <td colspan="6" class="text-center py-6 text-gray-500">No hay jornadas para mostrar.</td>
-        </tr>
-        <!-- Fila por cada jornada -->
-        <tr v-else v-for="jornada in jornadas" :key="jornada.id"
-          class="text-xs text-gray-800 border-b border-gray-300 block md:table-row mb-2 md:mb-0 align-top">
-          <td class="py-2 px-4 block md:table-cell font-normal" data-label="ID">{{ jornada.id }}</td>
-          <td class="py-2 px-4 block md:table-cell font-normal" data-label="Nombre">{{ jornada.nombre }}</td>
-          <td class="py-2 px-4 block md:table-cell font-normal" data-label="Hora Inicio">{{ jornada.hora_inicio }}</td>
-          <td class="py-2 px-4 block md:table-cell font-normal" data-label="Hora Finalización">{{ jornada.hora_finalizacion }}</td>
-          <td class="py-2 px-4 block md:table-cell font-normal" data-label="Activo">
-            <span :class="jornada.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="px-2 py-1 rounded text-xs font-semibold">
-              {{ jornada.activo ? 'Sí' : 'No' }}
-            </span>
-          </td>
-          <!-- Acciones: editar y eliminar -->
-          <td class="py-2 px-4 block md:table-cell" data-label="Acciones">
-            <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
-              <!-- Botón editar -->
-              <button @click="abrirFormulario(jornada)"
-                class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
-                title="Editar" aria-label="Editar jornada" :disabled="loading">
-                <img :src="editIcon" class="w-7 h-7" alt="Editar" />
-              </button>
-              <!-- Botón eliminar -->
-              <button @click="abrirEliminar(jornada)"
-                class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
-                title="Eliminar" aria-label="Eliminar jornada" :disabled="loading">
-                <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
-              </button>
+  <section class="mt-2 md:mt-3 min-w-full px-3">
+    <div v-if="loading" class="text-center py-8">Cargando jornadas...</div>
+    <div v-else>
+      <div class="block sm:hidden">
+        <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
+          <div class="inline-block min-w-full py-2 align-middle">
+            <div class="overflow-y-auto max-h-[80vh]">
+              <table class="min-w-full divide-y divide-gray-200 border border-gray-300">
+                <thead class="bg-gray-100 text-sm">
+                  <tr>
+                    <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">ID</th>
+                    <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Nombre</th>
+                    <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Hora Inicio</th>
+                    <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Hora Finalización</th>
+                    <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Activo</th>
+                    <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                  <tr v-if="!loading && jornadas.length === 0">
+                    <td colspan="6" class="text-center py-6 text-gray-500">No hay jornadas para mostrar.</td>
+                  </tr>
+                  <tr v-else v-for="jornada in jornadas" :key="jornada.id" :class="{'bg-gray-100': jornada.id % 2 === 0}">
+                    <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900 border">{{ jornada.id }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ jornada.nombre }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ jornada.hora_inicio }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ jornada.hora_finalizacion }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">
+                      <span :class="jornada.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="px-2 py-1 rounded text-xs font-semibold">
+                        {{ jornada.activo ? 'Sí' : 'No' }}
+                      </span>
+                    </td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">
+                      <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+                        <button @click="abrirFormulario(jornada)"
+                          class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
+                          title="Editar" aria-label="Editar jornada" :disabled="loading">
+                          <img :src="editIcon" class="w-7 h-7" alt="Editar" />
+                        </button>
+                        <button @click="abrirEliminar(jornada)"
+                          class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
+                          title="Eliminar" aria-label="Eliminar jornada" :disabled="loading">
+                          <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+          </div>
+        </div>
+      </div>
+      <div class="hidden sm:block">
+        <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden mx-auto">
+          <thead class="bg-gray-100 text-sm">
+            <tr>
+              <th class="py-2 px-4">ID</th>
+              <th class="py-2 px-4 text-center">Nombre</th>
+              <th class="py-2 px-4 text-center">Hora Inicio</th>
+              <th class="py-2 px-4 text-center">Hora Finalización</th>
+              <th class="py-2 px-4 text-center">Activo</th>
+              <th class="py-2 px-4 text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="!loading && jornadas.length === 0">
+              <td colspan="6" class="text-center py-6 text-gray-500">No hay jornadas para mostrar.</td>
+            </tr>
+            <tr v-else v-for="jornada in jornadas" :key="jornada.id" class="text-xs text-gray-800 border-b border-gray-300">
+              <td class="py-2 px-4">{{ jornada.id }}</td>
+              <td class="py-2 px-4 text-center">{{ jornada.nombre }}</td>
+              <td class="py-2 px-4 text-center">{{ jornada.hora_inicio }}</td>
+              <td class="py-2 px-4 text-center">{{ jornada.hora_finalizacion }}</td>
+              <td class="py-2 px-4 text-center">
+                <span :class="jornada.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="px-2 py-1 rounded text-xs font-semibold">
+                  {{ jornada.activo ? 'Sí' : 'No' }}
+                </span>
+              </td>
+              <td class="py-2 px-4 text-center">
+                <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+                  <button @click="abrirFormulario(jornada)"
+                    class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
+                    title="Editar" aria-label="Editar jornada" :disabled="loading">
+                    <img :src="editIcon" class="w-7 h-7" alt="Editar" />
+                  </button>
+                  <button @click="abrirEliminar(jornada)"
+                    class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
+                    title="Eliminar" aria-label="Eliminar jornada" :disabled="loading">
+                    <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </section>
   <!-- Loader de carga -->
   <div v-if="loading" class="flex justify-center items-center py-8">
@@ -108,6 +157,51 @@
   </div>
 </div>
 </template>
+
+<style scoped>
+table {
+  font-size: 0.75rem;
+  min-width: max-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 640px) {
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch; 
+    overflow-x: auto;
+    display: block;
+    width: 100vw;
+    margin-left: -1rem;
+    margin-right: -1rem;
+  }
+  
+  table {
+    display: block;
+    white-space: nowrap;
+  }
+  
+  th, td {
+    min-width: 80px;
+  }
+}
+
+.border {
+  border: 1px solid #e2e8f0;
+}
+
+tr:not(:first-child):hover {
+  background-color: #f8fafc;
+}
+
+@media (max-width: 640px) {
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+}
+</style>
 
 <script setup>
 import { ref, onMounted, watch } from 'vue';

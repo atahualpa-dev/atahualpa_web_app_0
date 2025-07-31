@@ -149,5 +149,34 @@ table {
 td {
     vertical-align: top;
 }
+
+@media (max-width: 640px) {
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+    overflow-x: auto;
+    display: block;
+    width: 100vw;
+    margin-left: -1rem;
+    margin-right: -1rem;
+  }
+  table {
+    display: block;
+    white-space: nowrap;
+    min-width: 600px;
+  }
+  th, td {
+    min-width: 60px;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}
+
+@media (max-width: 640px) {
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+}
 </style>
 
