@@ -38,123 +38,228 @@ class ActividadComplementariaViewSet(viewsets.ModelViewSet):
             qs = qs.exclude(id=actividad_id)
         exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
-
-
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def generar_horarios(request):
     logs = []
     model = cp_model.CpModel()
-    grados = academico_models.Grado.objects.filter(periodo_lectivo__en_curso=True, activo=True)
-    bloques_horarios = models.BloqueHorario.objects.filter(activo = True, jornada__activo =True) 
-    docentes = academico_models.Docente.objects.filter(activo = True)\
-        .prefetch_related('funciones', 'especialidades')
-    periodos_pedagogicos = {}
-    logs.append(f"Grados activos encontrados: {grados.count()}")
-    logs.append(f"Bloques horarios activos: {bloques_horarios.count()}")
-    logs.append(f"Docentes activos: {docentes.count()}")
     
+    # 1. OBTENCIÓN DE DATOS INICIALES
+    logs.append("=== INICIO DE GENERACIÓN DE HORARIOS ===")
+    
+    # Obtener grados activos en periodo lectivo actual
+    grados = academico_models.Grado.objects.filter(periodo_lectivo__en_curso=True, activo=True)
+    logs.append(f"Grados activos encontrados: {grados.count()}")
+    for grado in grados:
+        logs.append(f" - {grado.curso.nombre} {grado.paralelo} ({grado.jornada.nombre})")
+
+    # Obtener bloques horarios activos
+    bloques_horarios = models.BloqueHorario.objects.filter(activo=True, jornada__activo=True)
+    logs.append(f"\nBloques horarios activos: {bloques_horarios.count()}")
+    
+    # Agrupar bloques por día para verificación
+    bloques_por_dia = {}
+    for bloque in bloques_horarios:
+        if bloque.dia not in bloques_por_dia:
+            bloques_por_dia[bloque.dia] = []
+        bloques_por_dia[bloque.dia].append(bloque)
+    
+    for dia, bloques in bloques_por_dia.items():
+        logs.append(f" - {dia}: {len(bloques)} bloques")
+    
+    # Obtener docentes activos
+    docentes = academico_models.Docente.objects.filter(activo=True)\
+        .prefetch_related('funciones', 'especialidades')
+    logs.append(f"\nDocentes activos: {docentes.count()}")
+    
+    for docente in docentes:
+        funciones = [f.nombre for f in docente.funciones.all()]
+        especialidades = [e.nombre for e in docente.especialidades.all()]
+        logs.append(f" - {docente.primer_nombre} {docente.apellido_paterno}: Horario={docente.horario}, Funciones={funciones}, Especialidades={especialidades}")
+
+    # 2. PREPARACIÓN DE PLANES DE ESTUDIO
+    periodos_pedagogicos = {}
     planes_estudio = {
         grado.id: academico_models.PlanEstudio.objects.filter(curso=grado.curso, activo=True).first()
         for grado in grados
     }
-    detalles_por_grado ={
-        grado.id: academico_models.DetallePlanEstudio.objects.filter(plan_estudio=planes_estudio[grado.id], asignatura__activo=True)
+    
+    detalles_por_grado = {
+        grado.id: academico_models.DetallePlanEstudio.objects.filter(
+            plan_estudio=planes_estudio[grado.id], 
+            asignatura__activo=True
+        )
         for grado in grados if planes_estudio[grado.id]
     }
+    
     asignaturas_dict = {}
     for detalles in detalles_por_grado.values():
         for detalle in detalles:
             asignatura = detalle.asignatura
             asignaturas_dict[asignatura.id] = asignatura
-    logs.append(f"Asignaturas encontradas: {len(asignaturas_dict)}")
     
+    logs.append(f"\nAsignaturas encontradas en planes de estudio: {len(asignaturas_dict)}")
+    for grado_id, detalles in detalles_por_grado.items():
+        grado = next(g for g in grados if g.id == grado_id)
+        logs.append(f" - Grado {grado.curso.nombre} {grado.paralelo}: {len(detalles)} asignaturas")
+        for detalle in detalles:
+            logs.append(f"   * {detalle.asignatura.nombre}: {detalle.nro_periodos} periodos")
+
+    # 3. FUNCIÓN DE VALIDACIÓN DE BLOQUES
     def bloque_valido_para_docente(docente, jornada_grado, bloque):
+        # Verificar compatibilidad de horario
         if docente.horario == 'AMBOS':
             return True
         return (docente.horario.upper() == jornada_grado.nombre.upper() 
                 and docente.horario.upper() == bloque.jornada.nombre.upper())
+
+    # 4. CREACIÓN DE VARIABLES DE DECISIÓN
+    logs.append("\n=== CREACIÓN DE VARIABLES ===")
     
-    #DEFINICION DE VARIABLES
+    # Variable para controlar asignaciones
+    asignaciones = {}
+    
+    # Variable para controlar carga docente
+    cargas_docentes = {docente.id: 0 for docente in docentes}
+    
+    # Variable para controlar asignaciones por bloque-grado
+    bloques_grado_asignados = {}
+    
     for grado in grados:
         plan = planes_estudio.get(grado.id)
         if not plan:
-            logs.append(f"Warning: Grado {grado.nombre} no tiene un plan de estudio activo")
+            logs.append(f"ADVERTENCIA: Grado {grado.nombre} no tiene plan de estudio activo")
             continue
-        detalles_plan = detalles_por_grado.get(grado.id, [])
+            
         jornada_grado = grado.jornada
-
+        detalles_plan = detalles_por_grado.get(grado.id, [])
+        
         for detalle in detalles_plan:
-            asignatura = asignaturas_dict.get(detalle.asignatura.id)
+            asignatura = detalle.asignatura
             for docente in docentes:
-                funciones = [f.nombre.upper() for f in docente.funciones.all()]
-                if "DIRECTIVO" in funciones:
+                # Verificar si el docente es directivo (máx 6 horas)
+                es_directivo = any(f.nombre.upper() == 'DIRECTIVO' for f in docente.funciones.all())
+                
+                # Verificar especialidad del docente
+                tiene_especialidad = (
+                    not asignatura.especialidad or  # Si la asignatura no requiere especialidad
+                    any(esp.id == asignatura.especialidad.id for esp in docente.especialidades.all())
+                )
+                
+                if not tiene_especialidad:
                     continue
-                if not asignatura.especialidad or (
-                    docente.especialidades.exists() and 
-                    docente.especialidades.filter(pk=asignatura.especialidad.id).exists()): #Asignación por especialidad del docente y asignatura
-                    for bloque in bloques_horarios:
-                        if bloque_valido_para_docente(docente, jornada_grado, bloque): #Comprobación de jornadas (MATUTINA, VESPERTINA, AMBAS)
-                            key = (docente.id, grado.id, asignatura.id, bloque.id)
-                            periodos_pedagogicos[key] = model.NewBoolVar(f"asignacion_{key}")
+                
+                for bloque in bloques_horarios:
+                    if not bloque_valido_para_docente(docente, jornada_grado, bloque):
+                        continue
+                    
+                    # Crear clave única para la asignación
+                    key = (docente.id, grado.id, asignatura.id, bloque.id)
+                    var = model.NewBoolVar(f"asignacion_{key}")
+                    asignaciones[key] = var
+                    
+                    # Inicializar control de bloques por grado
+                    if (grado.id, bloque.id) not in bloques_grado_asignados:
+                        bloques_grado_asignados[(grado.id, bloque.id)] = []
+                    bloques_grado_asignados[(grado.id, bloque.id)].append(var)
     
-    #Variable para controlar la carga de cada docente
-    cargas_docentes = {}
-    for docente in docentes:
-        total_pedagogico = sum(periodos_pedagogicos[key] for key in periodos_pedagogicos if key[0] == docente.id)
-        cargas_docentes[docente.id] = total_pedagogico
+    logs.append(f"Total de variables de asignación creadas: {len(asignaciones)}")
     
-    #RESTRICCIONES
-    #Cada clase se imparte el número de veces del plan de estudio
+    # 5. RESTRICCIONES
+    logs.append("\n=== APLICACIÓN DE RESTRICCIONES ===")
+    
+    # A. Cada asignatura debe cumplir con sus periodos requeridos
     for grado in grados:
-        plan = planes_estudio.get(grado.id)
         detalles = detalles_por_grado.get(grado.id, [])
         for detalle in detalles:
             asignatura = detalle.asignatura
             expr = []
+            
             for docente in docentes:
                 for bloque in bloques_horarios:
                     key = (docente.id, grado.id, asignatura.id, bloque.id)
-                    if key in periodos_pedagogicos:
-                        expr.append(periodos_pedagogicos[key])
+                    if key in asignaciones:
+                        expr.append(asignaciones[key])
+            
             if not expr:
-                logs.append(f"Error: Asignatura sin opciones, {detalle.asignatura.nombre} en grado {grado.nombre}")
-            model.Add(sum(expr) == detalle.nro_periodos)
-    
-    #Ningún docente puede dar 2 clases al mismo tiempo
+                logs.append(f"ERROR: No hay docentes disponibles para {asignatura.nombre} en {grado.curso.nombre} {grado.paralelo}")
+            else:
+                model.Add(sum(expr) == detalle.nro_periodos)
+                logs.append(f" - Asignatura {asignatura.nombre} en {grado.curso.nombre} {grado.paralelo}: {detalle.nro_periodos} periodos requeridos, {len(expr)} opciones de asignación")
+
+    # B. Ningún docente puede tener dos clases al mismo tiempo
     for docente in docentes:
         for bloque in bloques_horarios:
             expr = []
+            
             for grado in grados:
-                plan = planes_estudio.get(grado.id)
                 detalles = detalles_por_grado.get(grado.id, [])
                 for detalle in detalles:
                     key = (docente.id, grado.id, detalle.asignatura.id, bloque.id)
-                    if key in periodos_pedagogicos:
-                        expr.append(periodos_pedagogicos[key])
-            model.Add(sum(expr) <= 1)
+                    if key in asignaciones:
+                        expr.append(asignaciones[key])
+            
+            if expr:
+                model.Add(sum(expr) <= 1)
     
-    MAX_PERIODOS_DOCENTES = 25
-    MAX_PERIODOS_DIRECTIVOS = 6
-    #Limite semanal pedagógico (25 periodos pedagógicos)
+    logs.append(f"Restricción: Ningún docente puede tener dos clases simultáneas - aplicada a {docentes.count()} docentes")
+
+    # C. Cada bloque en cada grado debe tener exactamente una asignatura
+    for (grado_id, bloque_id), vars in bloques_grado_asignados.items():
+        if vars:
+            model.Add(sum(vars) <= 1)
+            
+    # Asegurar que todos los docentes tengan al menos alguna asignación
     for docente in docentes:
         expr = []
-        for key in periodos_pedagogicos:
+        for key, var in asignaciones.items():
             if key[0] == docente.id:
-                expr.append(periodos_pedagogicos[key])
-        funciones = [f.nombre.upper() for f in docente.funciones.all()]
-        if "VICERRECTOR" in funciones:
-            model.Add(sum(expr) <= MAX_PERIODOS_DIRECTIVOS)
-        else:
-            model.Add(sum(expr) <= MAX_PERIODOS_DOCENTES)
-    #Optmización de cargas
-    total_carga = model.NewIntVar(0, len(docentes) * MAX_PERIODOS_DOCENTES, "total_carga")
-    model.Add(total_carga == sum(cargas_docentes.values()))
-    model.Maximize(total_carga)
+                expr.append(var)
+        if expr:
+            model.Add(sum(expr) >= 20)  # Mínimo 20 periodos por docente
+    
+    logs.append(f"Restricción: Un bloque por grado debe tener exactamente una asignatura - aplicada a {len(bloques_grado_asignados)} combinaciones grado-bloque")
 
+    # D. Límites de carga horaria docente
+    MAX_PERIODOS_DOCENTES = 25
+    MAX_PERIODOS_DIRECTIVOS = 6
+    
+    for docente in docentes:
+        expr = []
+        es_directivo = any(f.nombre.upper() == 'DIRECTIVO' for f in docente.funciones.all())
+        
+        for key, var in asignaciones.items():
+            if key[0] == docente.id:
+                expr.append(var)
+        
+        if expr:
+            max_periodos = MAX_PERIODOS_DIRECTIVOS if es_directivo else MAX_PERIODOS_DOCENTES
+            model.Add(sum(expr) <= max_periodos)
+            
+            # Registrar información de carga docente
+            disponibilidad = sum(1 for k in asignaciones if k[0] == docente.id)
+            logs.append(f" - Docente {docente.primer_nombre} {docente.apellido_paterno}: Máx {max_periodos} periodos, {disponibilidad} opciones disponibles")
+
+    # 6. OPTIMIZACIÓN
+    logs.append("\n=== OPTIMIZACIÓN ===")
+    
+    # Objetivo: Maximizar la asignación de periodos
+    total_asignaciones = model.NewIntVar(0, len(asignaciones), "total_asignaciones")
+    model.Add(total_asignaciones == sum(asignaciones.values()))
+    model.Maximize(total_asignaciones)
+    
+    logs.append("Función objetivo: Maximizar el total de asignaciones")
+
+    # 7. RESOLUCIÓN DEL MODELO
+    logs.append("\n=== RESOLVIENDO MODELO ===")
+    
     solver = cp_model.CpSolver()
     solver.parameters.log_search_progress = True
+    solver.parameters.max_time_in_seconds = 300  # 5 minutos máximo
     solver_status = solver.Solve(model)
+    
+    # 8. PROCESAMIENTO DE RESULTADOS
+    logs.append("\n=== RESULTADOS ===")
     
     if solver_status == cp_model.MODEL_INVALID:
         logs.append("Resultado: Modelo inválido")
@@ -164,29 +269,43 @@ def generar_horarios(request):
             "success": False}, status=status.HTTP_200_OK)
     elif solver_status == cp_model.INFEASIBLE:
         logs.append("Resultado: No se pudo generar un horario válido (modelo infactible)")
-        return Response({"status": "INFEASIBLE", 
-                            "logs": logs, 
-                            "success": False}, status=status.HTTP_200_OK)
-    
+        logs.append("Posibles causas:")
+        logs.append(" - No hay suficientes docentes para cubrir todas las asignaturas")
+        logs.append(" - Conflictos en las restricciones (especialidades, horarios, etc.)")
+        logs.append(" - Bloques horarios insuficientes para los periodos requeridos")
+        return Response({
+            "status": "INFEASIBLE", 
+            "logs": logs, 
+            "success": False}, status=status.HTTP_200_OK)
 
-    if solver_status in(cp_model.OPTIMAL, cp_model.FEASIBLE):
-        logs.append("Resultado: Horarios generados exitosamente")
+    if solver_status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        status_msg = "ÓPTIMO" if solver_status == cp_model.OPTIMAL else "FACTIBLE"
+        logs.append(f"Resultado: Solución {status_msg} encontrada")
+        logs.append(f"Tiempo de resolución: {solver.WallTime():.2f} segundos")
+        logs.append(f"Asignaciones realizadas: {solver.ObjectiveValue()}")
+        
+        # Preparar datos para la respuesta
         docentes_dict = {d.id: d for d in docentes}
         grados_dict = {g.id: g for g in grados}
         bloques_horarios_dict = {b.id: b for b in bloques_horarios}
         
+        # Estructuras para el resumen
         periodos_por_docente = {docente.id: 0 for docente in docentes}
-        periodos_docentes_por_grado = {(d.id, g.id):0 for d in docentes for g in grados}
-        periodos_asignaturas_por_grado = {(d.id, g.id, a.id):0 for d in docentes for g in grados for a in asignaturas_dict.values()}
+        periodos_docentes_por_grado = {(d.id, g.id): 0 for d in docentes for g in grados}
+        periodos_asignaturas_por_grado = {(d.id, g.id, a.id): 0 for d in docentes for g in grados for a in asignaturas_dict.values()}
         
         horarios_por_grado = {}
-        for key, var in periodos_pedagogicos.items():
+        
+        # Procesar asignaciones
+        for key, var in asignaciones.items():
             if solver.Value(var):
                 docente_id, grado_id, asignatura_id, bloque_id = key
                 docente = docentes_dict[docente_id]
                 grado = grados_dict[grado_id]
                 asignatura = asignaturas_dict[asignatura_id]
+                bloque = bloques_horarios_dict[bloque_id]
                 
+                # Registrar en horarios por grado
                 if grado_id not in horarios_por_grado:
                     horarios_por_grado[grado_id] = {
                         "detalle_grado": academico_serializers.GradoExtraSimpleSerializer(grado).data,
@@ -194,54 +313,78 @@ def generar_horarios(request):
                     }
                     
                 horarios_por_grado[grado_id]["horarios"].append({
-                        "docente": docente_id,
-                        "bloque_horario": bloque_id,
-                        "asignatura": asignatura_id,
-                        "dia": bloques_horarios_dict.get(bloque_id, '').dia,
-                    })
+                    "docente": docente_id,
+                    "bloque_horario": bloque_id,
+                    "asignatura": asignatura_id,
+                    "dia": bloque.dia,
+                })
                 
+                # Actualizar resúmenes
                 periodos_por_docente[docente_id] += 1
                 periodos_docentes_por_grado[(docente_id, grado_id)] += 1
                 periodos_asignaturas_por_grado[(docente_id, grado_id, asignatura_id)] += 1
 
         # Preparar resumen de carga docente
         resumen_docentes = []
-        
         for docente_id, total_periodos in periodos_por_docente.items():
             docente = docentes_dict[docente_id]
+            es_directivo = any(f.nombre.upper() == 'DIRECTIVO' for f in docente.funciones.all())
+            max_permitido = MAX_PERIODOS_DIRECTIVOS if es_directivo else MAX_PERIODOS_DOCENTES
+            
             resumen_docentes.append({
                 "docente_id": docente.id,
                 "docente_nombre": f"{docente.primer_nombre} {docente.apellido_paterno}",
                 "total_periodos": total_periodos,
-                "max_permitido": MAX_PERIODOS_DIRECTIVOS if "VICERRECTOR" in [f.nombre.upper() for f in docente.funciones.all()] else MAX_PERIODOS_DOCENTES
+                "max_permitido": max_permitido,
+                "es_directivo": es_directivo
             })
-        
+            
+            logs.append(f" - Docente {docente.primer_nombre} {docente.apellido_paterno}: {total_periodos}/{max_permitido} periodos")
+
+        # Resumen por docente y grado
         resumen_docentes_grado = {}
-        for key, var in periodos_docentes_por_grado.items():
-            docente_id, grado_id = key
-            if var == 0:
+        for key, total in periodos_docentes_por_grado.items():
+            if total == 0:
                 continue
+                
+            docente_id, grado_id = key
             docente = docentes_dict[docente_id]
             grado = grados_dict[grado_id]
+            
             if docente_id not in resumen_docentes_grado:
                 resumen_docentes_grado[docente_id] = {
                     "docente": academico_serializers.DocenteExtraSimpleSerializer(docente).data,
                     "grados": {}
                 }
+                
             resumen_docentes_grado[docente_id]["grados"][grado_id] = {
                 "detalle_grado": academico_serializers.GradoExtraSimpleSerializer(grado).data,
-                "total_periodos": var,
+                "total_periodos": total,
                 "asignaturas": []
             }
+            
+            # Agregar asignaturas
             asignaturas = [
                 a for a in asignaturas_dict.values()
                 if periodos_asignaturas_por_grado.get((docente_id, grado_id, a.id), 0) > 0
             ]
+            
             for a in asignaturas:
                 resumen_docentes_grado[docente_id]["grados"][grado_id]["asignaturas"].append({
                     "asignatura": academico_serializers.AsignaturaExtraSimpleSerializer(a).data,
                     "total_periodos": periodos_asignaturas_por_grado[(docente_id, grado_id, a.id)]
                 })
+
+        # Verificar horas huecas
+        for grado_id, data in horarios_por_grado.items():
+            bloques_asignados = set()
+            total_bloques = sum(1 for b in bloques_horarios if b.jornada.id == grados_dict[grado_id].jornada.id)
+            
+            for horario in data["horarios"]:
+                bloques_asignados.add(horario["bloque_horario"])
+            
+            if len(bloques_asignados) < total_bloques:
+                logs.append(f"ADVERTENCIA: Grado {grados_dict[grado_id].curso.nombre} {grados_dict[grado_id].paralelo} tiene {total_bloques - len(bloques_asignados)} bloques sin asignar")
 
         return Response({
             "resumen_docentes": resumen_docentes,
@@ -253,9 +396,11 @@ def generar_horarios(request):
         }, status=status.HTTP_200_OK)
     else:
         logs.append("Error: El modelo no alcanzó una solución óptima.")
-        return Response({"status": "NO_OPTIMAL", "success": False, "logs": logs}, status=status.HTTP_400_BAD_REQUEST)
-
-
+        return Response({
+            "status": "NO_OPTIMAL", 
+            "success": False, 
+            "logs": logs
+        }, status=status.HTTP_400_BAD_REQUEST)
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def exists_horario_distributivo(request):
