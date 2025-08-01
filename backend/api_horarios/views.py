@@ -64,14 +64,14 @@ def generar_horarios(request):
     docentes_dict = {d.id: d for d in docentes}
     grados_dict = {g.id: g for g in grados}
     bloques_horarios_dict = {b.id: b for b in bloques_horarios}
-    for grado_id, detalles in detalles_por_grado.items():
-        grado = grados_dict.get(grado_id)
-        logs.append(f"Grado {grado.curso.nombre} - {grado.paralelo} tiene {len(detalles)} asignaturas en el plan.")
     asignaturas_dict = {}
     for detalles in detalles_por_grado.values():
         for detalle in detalles:
             asignaturas_dict[detalle.asignatura.id] = detalle.asignatura
     logs.append(f"Asignaturas encontradas: {len(asignaturas_dict)}")
+    for grado_id, detalles in detalles_por_grado.items():
+        grado = grados_dict.get(grado_id)
+        logs.append(f"Grado {grado.curso.nombre} - {grado.paralelo} tiene {len(detalles)} asignaturas en el plan estudio.")
     def bloque_valido_para_docente(docente, jornada_grado, bloque):
         if docente.horario == 'AMBOS':
             return True
@@ -113,7 +113,7 @@ def generar_horarios(request):
         total_periodos = sum(d.nro_periodos for d in detalles_por_grado.get(grado.id, []))
         total_bloques = bloques_horarios.filter(jornada=grado.jornada).count()
         if total_periodos > total_bloques:
-            logs.append(f"Error: Grado {grado.curso.nombre} - {grado.paralelo} requiere {total_periodos} periodos pero solo tiene {total_bloques} bloques")
+            logs.append(f"Error: Grado {grado.curso.nombre} - {grado.paralelo} requiere {total_periodos} periodos pero solo hay {total_bloques} bloques horarios disponibles")
     # Cada clase se imparte el número de veces del plan de estudio
     for grado in grados:
         detalles = detalles_por_grado.get(grado.id, [])
