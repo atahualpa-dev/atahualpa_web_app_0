@@ -59,15 +59,24 @@
 
         <div v-if="horarioData && horarioData.logs && visibleLogs" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
             <div class="bg-gray-900 text-white rounded-xl shadow-2xl max-w-2xl w-[90%] max-h-[80vh] overflow-y-auto p-6 relative border border-gray-700">
-                <button @click="visibleLogs = false"
-                    class="absolute top-3 right-4 text-white text-2xl hover:text-red-400 font-bold">&times;</button>
-                <h2 class="text-xl font-bold mb-2 border-b border-gray-600 pb-2">Registro del proceso</h2>
+                <div class="sticky top-0 bg-gray-900 z-10">
+                    <button @click="visibleLogs = false"
+                    class="absolute -top-1 right-2 text-white text-2xl hover:text-red-400 font-bold">&times;</button>
+                    <h2 class="text-xl font-bold mb-2 border-b border-gray-600 pb-2">Registro del proceso</h2>
+                </div>
                 <p class="text-sm mb-4 font-medium" 
                 :class="horarioData.success ? 'text-emerald-400' : 'text-red-400'">Status: {{ horarioData.status }}</p>
-                <div class="space-y-2 text-sm pl-2 border-l-4 border-amber-400">
-                    <p v-for="(log, index) in horarioData.logs" :key="index" class="whitespace-pre-wrap text-gray-200">
+                <div class="space-y-2 text-sm pl-2 border-l-4"
+                    :class="horarioData.success ? 'border-emerald-400' : 'border-red-400'">
+                    <p v-for="(log, index) in horarioData.logs" :key="index" class="whitespace-pre-wrap text-gray-200 px-2">
                         {{ log }}
                     </p>
+                    <div class="bg-gray-700 rounded-lg px-2 py-1.5">
+                        <p class="text-white text-sm"><span class="font-bold">Tiempo de resolución:</span> {{ horarioData.tiempo_resolucion }}</p>
+                        <p class=" text-sm font-semibold"
+                        :class="horarioData.success ? 'text-emerald-400' : 'text-red-400'"> {{ horarioData.resultado }}</p>
+                    </div>
+                    
                 </div>
             </div>
         </div>
