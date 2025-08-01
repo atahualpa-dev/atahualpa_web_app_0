@@ -17,12 +17,12 @@
                         :disabled="!currentPeriodoLectivo" @click="newHorario">
                         Nueva carga horaria
                     </button>
-                    <button class="base-button py-1 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm"
-                        :disabled="!currentPeriodoLectivo" @click="confirmarGuardar">
+                    <button class="base-button py-1 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm disabled:bg-gray-400 disabled:cursor-not-allowed"
+                        :disabled="!currentPeriodoLectivo || !horarioData" @click="confirmarGuardar">
                         Guardar cambios
                     </button>
-                    <button class="base-button py-1 px-3 bg-red-600 hover:bg-red-700 text-white text-sm"
-                        :disabled="!currentPeriodoLectivo" @click="confirmarEliminar">
+                    <button class="base-button py-1 px-3 bg-red-600 hover:bg-red-700 text-white text-sm disabled:bg-gray-400 disabled:cursor-not-allowed"
+                        :disabled="!currentPeriodoLectivo || !existsHorario" @click="confirmarEliminar">
                         Eliminar carga horaria actual
                     </button>
                 </div>
@@ -58,18 +58,30 @@
         </div>
 
         <div v-if="horarioData && horarioData.logs && visibleLogs" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-            <div class="bg-gray-900 text-white rounded-xl shadow-2xl max-w-2xl w-[90%] max-h-[80vh] overflow-y-auto p-6 relative border border-gray-700">
-                <button @click="visibleLogs = false"
-                    class="absolute top-3 right-4 text-white text-2xl hover:text-red-400 font-bold">&times;</button>
-                <h2 class="text-xl font-bold mb-2 border-b border-gray-600 pb-2">Registro del proceso</h2>
+            <div class="bg-gray-900 text-white rounded-xl shadow-2xl max-w-2xl w-[90%] max-h-[80vh] overflow-y-auto p-6 border border-gray-700">
+                <div class="relative bg-gray-900 z-30">
+                    <button @click="visibleLogs = false"
+                    class="absolute -top-1 right-2 text-white text-2xl hover:text-red-400 font-bold">&times;</button>
+                    <h2 class="text-xl font-bold mb-2 border-b border-gray-600 pb-2">Registro del proceso</h2>
+                </div>
                 <p class="text-sm mb-4 font-medium" 
                 :class="horarioData.success ? 'text-emerald-400' : 'text-red-400'">Status: {{ horarioData.status }}</p>
-                <div class="space-y-2 text-sm pl-2 border-l-4 border-amber-400">
-                    <p v-for="(log, index) in horarioData.logs" :key="index" class="whitespace-pre-wrap text-gray-200">
+                <div class="space-y-2 text-sm pl-2 border-l-4"
+                    :class="horarioData.success ? 'border-emerald-400' : 'border-red-400'">
+                    <p v-for="(log, index) in horarioData.logs" :key="index" class="whitespace-pre-wrap text-gray-200 px-2">
                         {{ log }}
                     </p>
+                    <div class="bg-gray-700 rounded-lg px-2 py-1.5">
+                        <p class="text-white text-sm"><span class="font-bold">Tiempo de resolución:</span> {{ horarioData.tiempo_resolucion }}</p>
+                        <p class=" text-sm font-semibold"
+                        :class="horarioData.success ? 'text-emerald-400' : 'text-red-400'"> {{ horarioData.resultado }}</p>
+                    </div>
+                    
                 </div>
             </div>
+        </div>
+        <div v-if="visibleNotification" class="fixed top-3 right-3 z-50">
+            <Notificacion :message="notificationMessage" :type="notificationType" @close-notification="visibleNotification = false" />
         </div>
     </div>
 </template>
@@ -82,6 +94,7 @@ import { ref, onMounted } from 'vue';
 import TablaCargaHoraria from '../components/TablaCargaHoraria.vue';
 import LoopIcon from '../assets/icons/loop-icon.png';
 import VentanaConfirmacion from '../components/VentanaConfirmacion.vue';
+import Notificacion from '../components/Notificacion.vue';
 
 const currentPeriodoLectivo = ref(null);
 const mensaje = ref('');
@@ -92,14 +105,18 @@ const loadingMessage = ref('');
 const visibleConfirmationView = ref(false);
 const confirmationMessage = ref('');
 const visibleLogs = ref(false)
+const visibleNotification = ref(false);
+const notificationMessage = ref('');
+const notificationType = ref('');
+const existsHorario = ref(false);
 
 onMounted(async () => {
     currentPeriodoLectivo.value = await periodoLectivoService.getCurrentPeriodoLectivo();
     if (!currentPeriodoLectivo.value) {
         mensaje.value = 'No hay un periodo lectivo activo';
     }
-    const existsHorario = await horarioService.existsHorarioDistributivo();
-    if (existsHorario) {
+    existsHorario.value = await horarioService.existsHorarioDistributivo();
+    if (existsHorario.value) {
         mode.value = 'save';
         visibleLoading.value = true;
         loadingMessage.value = 'Cargando horario actual...';
@@ -140,21 +157,44 @@ const handleConfirmationResponse = async (response) => {
             const periodos_docentes_por_grado = horarioData.value.periodos_docentes_por_grado;
             visibleLoading.value = true;
             loadingMessage.value = 'Guardando horario...';
-            await horarioService.saveHorario(horarios_por_grado, periodos_docentes_por_grado);
+            const resultSave = await horarioService.saveHorario(horarios_por_grado, periodos_docentes_por_grado);
             visibleLoading.value = false;
             mode.value = 'save';
+            if (resultSave && resultSave.success) {
+                existsHorario.value = true;
+                handleNotification(true, 'Horario guardado correctamente');
+            }else{
+                handleNotification(false, 'Error al guardar el horario');
+            }
             break;
         case "delete":
             visibleLoading.value = true;
             loadingMessage.value = 'Eliminando horario...';
-            const result = await horarioService.deleteHorario(currentPeriodoLectivo.value.id);
-            if (result) {
+            const resultDelete = await horarioService.deleteHorario(currentPeriodoLectivo.value.id);
+            if (resultDelete) {
                 mode.value = 'new';
                 horarioData.value = null;
+                existsHorario.value = false;
+                handleNotification(true, 'Horario eliminado correctamente');
+            }else{
+                handleNotification(false, 'Error al eliminar el horario');
             }
             visibleLoading.value = false;
             break;
     }
+}
+
+function handleNotification(result, message) {
+  visibleNotification.value = true;
+  if (result) {
+    notificationType.value = 'success';
+    notificationMessage.value = message || 'Datos guardados correctamente';
+  } else if(result === false) {
+    notificationType.value = 'error';
+    notificationMessage.value = message || 'Error al guardar los datos';
+  }else{
+    visibleNotification.value = false;
+  }
 }
 
 </script>
