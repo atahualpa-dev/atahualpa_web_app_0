@@ -1,5 +1,5 @@
 <template>
-  <div class="w-full max-w-4xl p-6 mt-4">
+  <div class="w-full max-w-4xl">
     <h2 class="base-h2 text-base mt-2 md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
       Registro de especialidades
     </h2>
