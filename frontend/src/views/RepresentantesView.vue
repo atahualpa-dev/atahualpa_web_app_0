@@ -3,7 +3,7 @@
     <div>
       <SideBarView />
     </div>
-    <main id="content" class="md:fixed inset-0 md:ml-[25%] lg:ml-[20%] p-4 overflow-y-auto flex flex-col items-center">
+    <main id="content" class="md:fixed inset-0 md:ml-[25%] lg:ml-[20%] p-4 overflow-y-auto flex flex-col items-center z-10">
       <RepresentantesList />
     </main>
   </div>

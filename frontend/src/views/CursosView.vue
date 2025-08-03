@@ -25,15 +25,15 @@
         </button>
       </section>
 
-      <section class="mt-2 md:mt-3 min-w-full px-3">
+      <section class="w-full px-3">
         <div v-if="loading" class="text-center py-8">Cargando cursos...</div>
         <div v-else-if="errorLoading" class="text-red-500 text-center py-8">Error al cargar los cursos</div>
         <div v-else>
           <div class="block sm:hidden">
             <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
-              <div class="inline-block min-w-full py-2 align-middle">
+              <div class="block w-full py-2 align-middle">
                 <div class="overflow-y-auto max-h-[80vh]">
-                  <table class="min-w-full divide-y divide-gray-200 border border-gray-300">
+                  <table class="w-full divide-y divide-gray-200 border border-gray-300">
                     <thead class="bg-gray-100 text-sm">
                       <tr>
                         <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Nombre</th>
@@ -67,8 +67,8 @@
             </div>
           </div>
           <div class="hidden sm:block">
-            <div class="w-full max-w-4xl mx-auto p-6 mt-4">
-              <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
+            <div class="w-full mx-auto py-6 px-3 ">
+              <table class="w-full bg-white shadow-xl rounded-lg overflow-hidden">
                 <thead class="bg-gray-100 text-sm">
                   <tr>
                     <th class="py-2 px-4">Nombre</th>
@@ -102,7 +102,7 @@
         </div>
       </section>
 
-      <div class="flex justify-center items-center gap-2 mt-4">
+      <div class="flex flex-wrap justify-center items-center gap-2 mt-4">
         <button class="px-3 py-1 rounded" :disabled="currentPage === 1" @click="prevPage"
           :class="{ 'cursor-not-allowed': currentPage === 1 }">
           <img :src="backArrowIcon" alt="previous page" class="w-9 h-9 hover:scale-105" />
@@ -251,7 +251,6 @@ table {
   }
   
   table {
-    display: block;
     white-space: nowrap;
   }
   

@@ -1,6 +1,6 @@
 <template>
   <!-- Contenedor principal de la vista de docentes -->
-<div class="w-full max-w-4xl ">
+<div class="w-full ">
   <h2 class="base-h2 text-base mt-2 md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
     Registro de docentes
   </h2>
@@ -19,13 +19,13 @@
       + Nuevo docente
     </button>
   </section>
-  <section class="mt-2 md:mt-3 min-w-full px-3">
+  <section class="w-full px-3">
     <!-- Tabla con scroll SOLO en móviles -->
-    <div class="block sm:hidden">
+    <div class="block md:hidden">
       <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
-        <div class="inline-block min-w-full py-2 align-middle">
+        <div class="block w-full py-2 align-middle">
           <div class="overflow-y-auto max-h-[80vh]">
-            <table class="min-w-full divide-y divide-gray-200 border border-gray-300">
+            <table class="w-full divide-y divide-gray-200 border border-gray-300">
               <thead class="bg-gray-100 text-sm">
                 <tr>
                   <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Cédula</th>
@@ -72,49 +72,52 @@
       </div>
     </div>
     <!-- Tabla normal en escritorio -->
-    <div class="hidden sm:block">
-      <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
-        <thead class="bg-gray-100 text-sm">
-          <tr>
-            <th class="py-2 px-4">Cédula</th>
-            <th class="py-2 px-4">Primer Nombre</th>
-            <th class="py-2 px-4">Apellido Paterno</th>
-            <th class="py-2 px-4">Correo</th>
-            <th class="py-2 px-4">Categoría</th>
-            <th class="py-2 px-4">Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-if="!loading && docentes.length === 0">
-            <td colspan="6" class="text-center py-6 text-gray-500">No hay docentes para mostrar.</td>
-          </tr>
-          <tr v-else v-for="docente in docentes" :key="docente.id" class="text-xs text-gray-800 border-b border-gray-300">
-            <td class="py-2 px-4">{{ docente.cedula }}</td>
-            <td class="py-2 px-4">{{ docente.primer_nombre }}</td>
-            <td class="py-2 px-4">{{ docente.apellido_paterno }}</td>
-            <td class="py-2 px-4">{{ docente.correo_electronico }}</td>
-            <td class="py-2 px-4">
-              <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-semibold">
-                {{ docente.categoria }}
-              </span>
-            </td>
-            <td class="py-2 px-4">
-              <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
-                <button @click="abrirFormulario(docente)"
-                  class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
-                  title="Editar" aria-label="Editar docente" :disabled="loading">
-                  <img :src="editIcon" class="w-7 h-7" alt="Editar" />
-                </button>
-                <button @click="abrirEliminar(docente)"
-                  class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
-                  title="Eliminar" aria-label="Eliminar docente" :disabled="loading">
-                  <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="hidden md:block">
+      <div class="w-full py-6 px-3 overflow-x-auto">
+        <table class="w-full bg-white shadow-xl rounded-lg overflow-hidden">
+          <thead class="bg-gray-100 text-sm">
+            <tr>
+              <th class="py-2 px-4">Cédula</th>
+              <th class="py-2 px-4">Primer Nombre</th>
+              <th class="py-2 px-4">Apellido Paterno</th>
+              <th class="py-2 px-4">Correo</th>
+              <th class="py-2 px-4">Categoría</th>
+              <th class="py-2 px-4">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-if="!loading && docentes.length === 0">
+              <td colspan="6" class="text-center py-6 text-gray-500">No hay docentes para mostrar.</td>
+            </tr>
+            <tr v-else v-for="docente in docentes" :key="docente.id" class="text-xs text-gray-800 border-b border-gray-300">
+              <td class="py-2 px-4">{{ docente.cedula }}</td>
+              <td class="py-2 px-4">{{ docente.primer_nombre }}</td>
+              <td class="py-2 px-4">{{ docente.apellido_paterno }}</td>
+              <td class="py-2 px-4">{{ docente.correo_electronico }}</td>
+              <td class="py-2 px-4">
+                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-semibold">
+                  {{ docente.categoria }}
+                </span>
+              </td>
+              <td class="py-2 px-4">
+                <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+                  <button @click="abrirFormulario(docente)"
+                    class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
+                    title="Editar" aria-label="Editar docente" :disabled="loading">
+                    <img :src="editIcon" class="w-7 h-7" alt="Editar" />
+                  </button>
+                  <button @click="abrirEliminar(docente)"
+                    class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
+                    title="Eliminar" aria-label="Eliminar docente" :disabled="loading">
+                    <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      
     </div>
   </section>
   <!-- Loader de carga -->
@@ -138,7 +141,7 @@
     @deleted="() => cargarDocentes(currentPage, search)"
   />
   <!-- Paginación -->
-  <div class="flex justify-center items-center gap-2 mt-4">
+  <div class="flex flex-wrap justify-center items-center gap-2 mt-4">
     <button class="px-3 py-1 rounded" :disabled="currentPage === 1 || loading" @click="prevPage"
       :class="{ 'cursor-not-allowed': currentPage === 1 || loading }">
       <img :src="backArrowIcon" alt="previous page" class="w-9 h-9 hover:scale-105" />
@@ -159,7 +162,7 @@ table {
   min-width: max-content;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .overflow-x-auto {
     -webkit-overflow-scrolling: touch; 
     overflow-x: auto;
@@ -170,7 +173,6 @@ table {
   }
   
   table {
-    display: block;
     white-space: nowrap;
   }
   
@@ -187,7 +189,7 @@ tr:not(:first-child):hover {
   background-color: #f8fafc;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   thead {
     position: sticky;
     top: 0;

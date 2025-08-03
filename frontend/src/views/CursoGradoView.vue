@@ -7,7 +7,7 @@
 
     <div
       id="content"
-      class="md:fixed inset-0 md:ml-[25%] lg:ml-[20%] p-4 overflow-y-auto flex flex-col items-center gap-5"
+      class="md:fixed inset-0 md:ml-[25%] lg:ml-[20%] p-4 overflow-y-auto flex flex-col items-center gap-5 z-10"
     >
       <nav class="bg-white w-full max-w-5xl rounded-xl shadow-md border border-gray-200">
         <ul class="flex gap-4 px-4 py-2">
