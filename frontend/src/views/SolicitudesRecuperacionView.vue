@@ -41,6 +41,9 @@
                             <p>
                                 <span class="font-medium text-gray-700">Username: </span>
                                 {{ solicitud.user_detalle.username }}
+                                <span class="text-red-500 font-medium text-xs" 
+                                v-if="!solicitud.user_detalle.is_active || !solicitud.user_detalle.borrado">
+                                (Usuario Inactivo/Borrado)</span>
                             </p>
                             <p>
                                 <span class="font-medium text-gray-700">Nombre:  </span>
@@ -131,6 +134,7 @@ onMounted(async () => {
 const loadSolicitudes = async (page) =>{
     const results = await solicitudRecuperacionCuentaService.getSolicitudes();
     solicitudes.value = results.solicitudes;
+    console.log(solicitudes.value);
     totalPages.value = results.totalPages;
     currentPage.value = page;
 }

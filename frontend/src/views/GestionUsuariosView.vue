@@ -139,7 +139,7 @@
                     {{ usuario.last_name ? usuario.last_name : 'Sin apellido' }}
                   </td>
                   <td class="py-2 px-4">{{ usuario.email ? usuario.email : 'Sin email' }}</td>
-                  <td class="py-2 px-4">
+                  <td class="py-2 px-1">
                     <span v-for="rolId in usuario.groups" :key="rolId" 
                       class="inline-block capitalize mb-2 bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded mr-1">
                       {{ getGroupName(rolId) }}
