@@ -216,13 +216,18 @@ class RestablecerPasswordView(generics.GenericAPIView):
         return Response({'success': 'Contraseña restablecida.'}, status=status.HTTP_200_OK)
 
 class DeleteSolicitudRecuperacionView(generics.DestroyAPIView):
-    queryset = models.SolicitudRecuperacionCuenta.objects.all()
+    queryset = models.SolicitudRecuperacionCuenta.objects.all().order_by('id')
     serializer_class = serializers.SolicitudRecuperacionSerializer
-    permission_classes = [IsAuthenticated, IsInGroup]
-    required_groups = ['super usuario']
+    permission_classes = [IsAuthenticated]
     def destroy(self, request, *args, **kwargs):
+        if not request.user.groups.filter(name='super usuario').exists():
+            return Response({'error': "No cuentas con los permisos"}, status=status.HTTP_403_FORBIDDEN)
         instance = self.get_object()
         instance.activo = False
+        instance.aprobado = False
+        instance.token = None
+        instance.token_used = False
+        instance.admin = request.user
         instance.save()
         return Response(status=status.HTTP_204_NO_CONTENT)
 

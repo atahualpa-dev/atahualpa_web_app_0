@@ -8,8 +8,10 @@ class CustomUserSimpleSerializer(serializers.ModelSerializer):
         model = models.CustomUser
         fields = ('id', 'username', 'email', 'first_name', 'last_name', 'is_active', 'borrado')
     def get_username(self, obj):
-        username = obj.username.split('_')[1]
-        return username
+        if obj.borrado:
+            return obj.username.split('_')[1]
+        return obj.username
     def get_email(self, obj):
-        email = obj.email.split('_')[1]
-        return email
+        if obj.borrado:
+            return obj.email.split('_')[1]
+        return obj.email
