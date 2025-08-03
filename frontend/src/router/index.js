@@ -26,38 +26,37 @@ import api from '../axios.js'
 
 const routes = [
     { path: '/', redirect: '/login' },
-    { path: '/login', name: 'login', component: LoginView },
-    { path: '/dashboard', name: 'dashboard', component: DashboardView, meta: { requiresAuth: true } },
-    { path: '/gestion-usuarios', name: 'gestion', component: GestionUsuariosView, meta: { requiresAuth: true }},
-    { path: '/registros-academicos', name:'registros', component: RegistrosView, meta: { requiresAuth: true }},
-    // Nuevas rutas para entidades académicas
-    { path: '/docentes', name: 'docentes', component: DocentesView, meta: { requiresAuth: true }},
-    { path: '/estudiantes', name: 'estudiantes', component: EstudiantesView, meta: { requiresAuth: true }},
-    { path: '/funciones', name: 'funciones', component: FuncionesView, meta: { requiresAuth: true }},
-    { path: '/especialidades', name: 'especialidades', component: EspecialidadesView, meta: { requiresAuth: true }},
-    { path: '//actividades_complementarias', name: 'actividades_complementarias', component: ActividadesComplementariasView, meta: { requiresAuth: true }},
-    { path: '/relaciones', name: 'relaciones', component: RelacionesView, meta: { requiresAuth: true }},
-    { path: '/representantes', name: 'representantes', component: RepresentantesView, meta: { requiresAuth: true }},
-    { path: '/gestion-periodos-lectivos', name:'periodos', component: GestionPeriodosLectivosView, meta: { requiresAuth: true }} ,
-    { path: '/asignaturas', name: 'asignaturas', component: AsignaturasView, meta: { requiresAuth: true }},
-    { path: '/cursos', name: 'cursos', component: CursosView, meta: { requiresAuth: true }},
-    { path: '/jornadas', name: 'jornadas', component: JornadasView, meta: { requiresAuth: true }},
-    { path: '/planes-estudio', name: 'planes', component: PlanesEstudioView, meta: { requiresAuth: true }},
+    { path: '/login', name: 'login', component: LoginView, meta:{title: 'Atahualpa Web - Login'} },
+    { path: '/inicio', name: 'inicio', component: DashboardView, meta: { requiresAuth: true, title: 'Atahualpa Web - Inicio' } },
+    { path: '/gestion-usuarios', name: 'gestion', component: GestionUsuariosView, meta: { requiresAuth: true, title: 'Atahualpa Web - Gestión de Usuarios' } },
+    { path: '/registros-academicos', name:'registros', component: RegistrosView, meta: { requiresAuth: true, title: 'Atahualpa Web - Registros Academicos' } },
+    { path: '/docentes', name: 'docentes', component: DocentesView, meta: { requiresAuth: true, title: 'Atahualpa Web - Docentes' } },
+    { path: '/estudiantes', name: 'estudiantes', component: EstudiantesView, meta: { requiresAuth: true, title: 'Atahualpa Web - Estudiantes' } },
+    { path: '/funciones', name: 'funciones', component: FuncionesView, meta: { requiresAuth: true, title: 'Atahualpa Web - Funciones' } },
+    { path: '/especialidades', name: 'especialidades', component: EspecialidadesView, meta: { requiresAuth: true, title: 'Atahualpa Web - Especialidades' } },
+    { path: '//actividades_complementarias', name: 'actividades_complementarias', component: ActividadesComplementariasView, meta: { requiresAuth: true, title: 'Atahualpa Web - Actividades Complementarias' } },
+    { path: '/relaciones', name: 'relaciones', component: RelacionesView, meta: { requiresAuth: true, title: 'Atahualpa Web - Relaciones' } },
+    { path: '/representantes', name: 'representantes', component: RepresentantesView, meta: { requiresAuth: true, title: 'Atahualpa Web - Representantes' } },
+    { path: '/gestion-periodos-lectivos', name:'periodos', component: GestionPeriodosLectivosView, meta: { requiresAuth: true, title: 'Atahualpa Web - Periodos Lectivos' } }, ,
+    { path: '/asignaturas', name: 'asignaturas', component: AsignaturasView, meta: { requiresAuth: true, title: 'Atahualpa Web - Asignaturas' } },
+    { path: '/cursos', name: 'cursos', component: CursosView, meta: { requiresAuth: true, title: 'Atahualpa Web - Cursos' } },
+    { path: '/jornadas', name: 'jornadas', component: JornadasView, meta: { requiresAuth: true, title: 'Atahualpa Web - Jornadas' } },
+    { path: '/planes-estudio', name: 'planes', component: PlanesEstudioView, meta: { requiresAuth: true, title: 'Atahualpa Web - Planes de Estudio' } },
     { path: '/formulario-planes-estudio', 
         name: 'form-planes-estudio', 
         component: FormularioPlanesEstudios, 
-        meta: { requiresAuth: true },
+        meta: { requiresAuth: true, title: 'Atahualpa Web - Formulario Planes de Estudio' },
         props: route => ({
             mode: route.query.mode || 'create',
             id: route.query.id ? Number(route.query.id) : null,
         })
     },
-    {path: '/cursos-paralelos', name:'cursos-paralelos', component: CursoGradoView , meta: { requiresAuth: true }},
-    {path: '/solicitud-recuperar-cuenta', name:'recuperar-cuenta', component: SolicitudRecuperacionCuenta },
-    {path: '/gestion-solicitudes-recuperacion', name:'gestion-solicitudes-recuperacion', component: SolicitudesRecuperacionView, meta: { requiresAuth: true }},
-    {path: '/restablecer-password', name:'restablecer-password', component: RestablecerPassword },
-    {path: '/horarios-distributivos', name:'horarios-distributivos', component: HorariosDistributivosView, meta: { requiresAuth: true }},
-    {path: '/mi-horario', name:'mi-horario', component: MiHorarioView, meta: { requiresAuth: true }},
+    {path: '/cursos-paralelos', name:'cursos-paralelos', component: CursoGradoView , meta: { requiresAuth: true, title: 'Atahualpa Web - Cursos y Paralelos' }},
+    {path: '/solicitud-recuperar-cuenta', name:'recuperar-cuenta', component: SolicitudRecuperacionCuenta,meta:{title: 'Atahualpa Web - Solicitud de Recuperación de Cuenta'} },
+    {path: '/gestion-solicitudes-recuperacion', name:'gestion-solicitudes-recuperacion', component: SolicitudesRecuperacionView, meta: { requiresAuth: true, title: 'Atahualpa Web - Gestión de Solicitudes de Recuperación de Cuenta' }},
+    {path: '/restablecer-password', name:'restablecer-password', component: RestablecerPassword, meta: { title: 'Atahualpa Web - Restablecer Contrasena' }},
+    {path: '/horarios-distributivos', name:'horarios-distributivos', component: HorariosDistributivosView, meta: { requiresAuth: true, title: 'Atahualpa Web - Horarios Distributivos' }},
+    {path: '/mi-horario', name:'mi-horario', component: MiHorarioView, meta: { requiresAuth: true, title: 'Atahualpa Web - Mi Horario' }},
 ]
 
 const router = createRouter({
@@ -69,12 +68,12 @@ router.beforeEach(async (to, from, next) => {
     const requiresAuth = to.matched.some(record => record.meta.requiresAuth);
     const accessToken = localStorage.getItem('access_token');
     const refreshToken = localStorage.getItem('refresh_token');
-
+    document.title = to.meta.title ? to.meta.title : 'Atahualpa Web';
     if (to.name === 'login') {
         if (accessToken) {
             try {
                 await api.post('/usuarios/auth/verify/', { token: accessToken });
-                return next({ name: 'dashboard' });
+                return next({ name: 'inicio' });
             } catch (error) {
                 localStorage.clear();
                 return next();
