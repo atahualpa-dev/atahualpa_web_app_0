@@ -75,10 +75,12 @@ onMounted(() => {
   loadUsuarios(1);
 });
 
+let debouncerTimer = null;
 watch(search, async () => {
-  setTimeout(async () => {
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => {
     await loadUsuarios(1);
-  }, 800);
+  }, 900);
 });
 
 const loadUsuarios = async (page = 1) => {

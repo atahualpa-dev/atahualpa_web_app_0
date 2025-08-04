@@ -83,8 +83,10 @@ onMounted(() => {
   loadRelaciones(1);
 });
 
+let debouncerTimer = null;
 watch(search, async (newSearch) => {
-  setTimeout(async () => {
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => {
     await loadRelaciones(1, newSearch);
   }, 900);
 });

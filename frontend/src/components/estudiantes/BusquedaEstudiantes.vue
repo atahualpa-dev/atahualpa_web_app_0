@@ -88,10 +88,12 @@ onMounted(() => {
   loadEstudiantes(1);
 });
 
+let debounceTimer = null;
 watch(search, async () => {
-  setTimeout(() => {
-    loadEstudiantes(1, search.value);
-  }, 800);
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(async () => {
+    await loadEstudiantes(1, search.value);
+  }, 900);
 });
 
 const loadEstudiantes = async (page, query = null) => {

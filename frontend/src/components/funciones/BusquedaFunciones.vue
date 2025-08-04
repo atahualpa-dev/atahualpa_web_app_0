@@ -83,8 +83,10 @@ onMounted(() => {
   loadFunciones(1);
 });
 
+let debouncerTimer = null;
 watch(search, async (newSearch) => {
-  setTimeout(async () => {
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => {
     await loadFunciones(1, newSearch);
   }, 900);
 });

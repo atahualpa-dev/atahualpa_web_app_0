@@ -49,7 +49,10 @@
                       </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
-                      <tr v-for="grado in grados" :key="grado.id" :class="{'bg-gray-100': grado.id % 2 === 0}">
+                      <tr v-if="grados.length === 0">
+                        <td colspan="6" class="text-center py-6 text-gray-500">No hay grados para mostrar.</td>
+                      </tr>
+                      <tr v-else v-for="grado in grados" :key="grado.id" :class="{'bg-gray-100': grado.id % 2 === 0}">
                         <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900 border">{{ grado.paralelo }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ grado.curso_detalle?.nombre }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ grado.periodo_lectivo_detalle?.nombre }}</td>
@@ -90,7 +93,10 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="grado in grados" :key="grado.id" class="text-xs text-gray-800 border-b border-gray-300">
+                  <tr v-if="grados.length === 0">
+                    <td colspan="6" class="text-center py-6 text-gray-500">No hay grados para mostrar.</td>
+                  </tr>
+                  <tr v-else v-for="grado in grados" :key="grado.id" class="text-xs text-gray-800 border-b border-gray-300">
                     <td class="py-2 px-4">{{ grado.paralelo }}</td>
                     <td class="py-2 px-4 text-center">{{ grado.curso_detalle?.nombre }}</td>
                     <td class="py-2 px-4 text-center">{{ grado.periodo_lectivo_detalle?.nombre }}</td>

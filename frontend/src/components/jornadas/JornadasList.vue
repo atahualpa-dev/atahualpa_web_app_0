@@ -253,8 +253,10 @@ const cargarJornadas = async (page = 1, query = null) => {
 
 onMounted(() => cargarJornadas(1));
 
+let debounceTimer = null;
 watch(search, (newSearch) => {
-  setTimeout(() => cargarJornadas(1, newSearch), 900);
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(async () => await cargarJornadas(1, newSearch), 900);
 });
 
 function nextPage() {

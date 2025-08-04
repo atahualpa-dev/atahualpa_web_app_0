@@ -303,8 +303,10 @@ onMounted(async () => {
 });
 
 // Observa cambios en la búsqueda y recarga estudiantes con debounce
+let debouncerTimer = null;
 watch(search, (newSearch) => {
-  setTimeout(() => cargarEstudiantes(1, newSearch), 900);
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => await cargarEstudiantes(1, newSearch), 900);
 });
 
 // Paginación: siguiente página

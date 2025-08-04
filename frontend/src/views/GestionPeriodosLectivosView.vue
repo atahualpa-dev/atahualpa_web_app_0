@@ -216,9 +216,10 @@ onMounted(() => {
     loadPeriodosLectivos(1);
 });
 
+let debounceTimer = null;
 watch(() => search.value, (newSearch) => {
-    if (!newSearch.trim()) return;
-    setTimeout(async () => {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(async () => {
         await loadPeriodosLectivos(1, newSearch);
     }, 900);
 });

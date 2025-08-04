@@ -229,8 +229,12 @@ const cargarEspecialidades = async (page = 1, query = null) => {
 
 onMounted(() => cargarEspecialidades(1));
 
+let debouncerTimer = null;
 watch(search, (newSearch) => {
-  setTimeout(() => cargarEspecialidades(1, newSearch), 900);
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () =>{
+    await cargarEspecialidades(1, newSearch);
+  }, 900);
 });
 
 function nextPage() {

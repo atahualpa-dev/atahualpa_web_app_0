@@ -48,7 +48,10 @@
                       </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
-                      <tr v-for="asignatura in asignaturas" :key="asignatura.id" :class="{'bg-gray-100': asignatura.id % 2 === 0}">
+                      <tr v-if="asignaturas.length === 0">
+                        <td colspan="4" class="text-center py-6 text-gray-500">No hay asignaturas para mostrar.</td>
+                      </tr>
+                      <tr v-else v-for="asignatura in asignaturas" :key="asignatura.id" :class="{'bg-gray-100': asignatura.id % 2 === 0}">
                         <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900 border">{{ asignatura.nombre }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ asignatura.es_optativa ? 'Sí' : 'No' }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ asignatura.es_tecnica ? 'Sí' : 'No' }}</td>
@@ -85,7 +88,10 @@
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="asignatura in asignaturas" :key="asignatura.id" class="text-xs text-gray-800 border-b border-gray-300">
+                <tr v-if="asignaturas.length === 0">
+                  <td colspan="4" class="text-center py-6 text-gray-500">No hay asignaturas para mostrar.</td>
+                </tr>
+                <tr v-else v-for="asignatura in asignaturas" :key="asignatura.id" class="text-xs text-gray-800 border-b border-gray-300">
                   <td class="py-2 px-4">{{ asignatura.nombre }}</td>
                   <td class="py-2 px-4 text-center">{{ asignatura.es_optativa ? 'Sí' : 'No' }}</td>
                   <td class="py-2 px-4 text-center">{{ asignatura.es_tecnica ? 'Sí' : 'No' }}</td>
@@ -209,8 +215,10 @@ onMounted(() => {
   loadAsignaturas(1);
 });
 
+let debouncerTimer = null;
 watch(() => search.value, (newSearch) => {
-  setTimeout(async () => {
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => {
     await loadAsignaturas(1, newSearch);
   }, 900);
 });

@@ -245,8 +245,10 @@ const cargarRepresentantes = async (page = 1, query = null) => {
 
 onMounted(() => cargarRepresentantes(1));
 
+let debouncerTimer = null;
 watch(search, (newSearch) => {
-  setTimeout(() => cargarRepresentantes(1, newSearch), 900);
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => await cargarRepresentantes(1, newSearch), 900);
 });
 
 function nextPage() {

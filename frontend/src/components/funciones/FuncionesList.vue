@@ -229,8 +229,12 @@ const cargarFunciones = async (page = 1, query = null) => {
 
 onMounted(() => cargarFunciones(1));
 
+let debouncerTimer = null;
 watch(search, (newSearch) => {
-  setTimeout(() => cargarFunciones(1, newSearch), 900);
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => {
+    await cargarFunciones(1, newSearch);
+  }, 900)
 });
 
 function nextPage() {

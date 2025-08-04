@@ -262,8 +262,12 @@ const cargarRelaciones = async (page = 1, query = null) => {
 onMounted(() => cargarRelaciones(1));
 
 // Recargar al cambiar el término de búsqueda (con debounce)
+let debouncerTimer = null
 watch(search, (newSearch) => {
-  setTimeout(() => cargarRelaciones(1, newSearch), 900);
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => {
+    await cargarRelaciones(1, newSearch);
+  }, 900);
 });
 
 // Ir a la página siguiente

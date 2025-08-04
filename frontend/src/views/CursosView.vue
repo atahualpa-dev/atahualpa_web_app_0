@@ -42,7 +42,10 @@
                       </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
-                      <tr v-for="curso in cursos" :key="curso.id" :class="{'bg-gray-100': curso.id % 2 === 0}">
+                      <tr v-if="cursos.length === 0">
+                        <td colspan="4" class="text-center py-6 text-gray-500">No hay cursos para mostrar.</td>
+                      </tr>
+                      <tr v-else v-for="curso in cursos" :key="curso.id" class="text-xs text-gray-800 border-b border-gray-300">
                         <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900 border">{{ curso.nombre }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ curso.subnivel || 'Ninguno' }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">
@@ -77,7 +80,10 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="curso in cursos" :key="curso.id" class="text-xs text-gray-800 border-b border-gray-300">
+                  <tr v-if="cursos.length === 0">
+                    <td colspan="4" class="text-center py-6 text-gray-500">No hay cursos para mostrar.</td>
+                  </tr>
+                  <tr v-else v-for="curso in cursos" :key="curso.id" class="text-xs text-gray-800 border-b border-gray-300">
                     <td class="py-2 px-4">{{ curso.nombre }}</td>
                     <td class="py-2 px-4 text-center">{{ curso.subnivel || 'Ninguno' }}</td>
                     <td class="py-2 px-4 text-center">
@@ -158,8 +164,10 @@ onMounted(() => {
   loadCursos(1);
 });
 
+let debouncerTimer = null;
 watch(() => search.value, (newSearch) => {
-  setTimeout(async () => {
+  clearTimeout(debouncerTimer);
+  debouncerTimer =setTimeout(async () => {
     await loadCursos(1, newSearch);
   }, 900);
 });

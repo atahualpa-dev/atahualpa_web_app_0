@@ -40,7 +40,10 @@
                       </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
-                      <tr v-for="plan in planesEstudio" :key="plan.id" :class="{'bg-gray-100': plan.id % 2 === 0}">
+                      <tr v-if="planesEstudio.length === 0">
+                      <td colspan="4" class="text-center py-6 text-gray-500">No hay planes de estudio para mostrar.</td>
+                    </tr>
+                      <tr v-else v-for="plan in planesEstudio" :key="plan.id" :class="{'bg-gray-100': plan.id % 2 === 0}">
                         <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900 border">{{ plan.curso_detalle?.nombre }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ plan.curso_detalle?.subnivel }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ plan.periodos_pedagogicos_requeridos }}</td>
@@ -78,7 +81,10 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="plan in planesEstudio" :key="plan.id" class="text-xs text-gray-800 border-b border-gray-300">
+                  <tr v-if="planesEstudio.length === 0">
+                    <td colspan="4" class="text-center py-6 text-gray-500">No hay planes de estudio para mostrar.</td>
+                  </tr>
+                  <tr v-else v-for="plan in planesEstudio" :key="plan.id" class="text-xs text-gray-800 border-b border-gray-300">
                     <td class="py-2 px-4">{{ plan.curso_detalle?.nombre }}</td>
                     <td class="py-2 px-4 text-center">{{ plan.curso_detalle?.subnivel }}</td>
                     <td class="py-2 px-4 text-center">{{ plan.periodos_pedagogicos_requeridos }}</td>
@@ -197,10 +203,12 @@ function handleNotification(result, message) {
   }
 }
 
+let debouncerTimer = null;
 watch(() => search.value, (newSearch) => {
-  setTimeout(() => {
-    loadPlanesEstudio(1, newSearch);
-  }, 1500);
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => {
+    await loadPlanesEstudio(1, newSearch);
+  }, 900);
 });
 
 function nextPage() {

@@ -248,8 +248,12 @@ const cargarDocentes = async (page = 1, query = null) => {
 
 onMounted(() => cargarDocentes(1));
 
+let debouncerTimer = null;
 watch(search, (newSearch) => {
-  setTimeout(() => cargarDocentes(1, newSearch), 900);
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => {
+    await cargarDocentes(1, newSearch);
+  }, 900);
 });
 
 function nextPage() {
