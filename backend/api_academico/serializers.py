@@ -2,6 +2,7 @@ from rest_framework import serializers
 from . import models as academico_models
 from api_usuarios.models import CustomUser
 from . import simple_serializers
+import api_usuarios.simple_serializers as usuarios_serializers
 
 class RelacionLaboralSerializer(serializers.ModelSerializer):
     class Meta:
@@ -63,6 +64,7 @@ class DocenteSerializer(serializers.ModelSerializer):
     relacion_laboral_detalle = serializers.SerializerMethodField()
     funciones_detalle = serializers.SerializerMethodField()
     especialidades_detalle = serializers.SerializerMethodField()
+    usuario_detalle = serializers.SerializerMethodField()
     def validate(self, attrs):
         cedula = attrs.get('cedula')
         qs = academico_models.Docente.objects.filter(cedula=cedula, activo=True)
@@ -99,6 +101,8 @@ class DocenteSerializer(serializers.ModelSerializer):
     def get_especialidades_detalle(self, instance):
         especialidades_activas = instance.especialidades.filter(activo=True)
         return simple_serializers.EspecialidadSimpleSerializer(especialidades_activas, many=True).data
+    def get_usuario_detalle(self, instance):
+        return usuarios_serializers.CustomUserSimpleSerializer(instance.usuario).data
 
 class PeriodoLectivoSerializer(serializers.ModelSerializer):
     class Meta:
