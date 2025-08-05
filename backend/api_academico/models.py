@@ -92,6 +92,7 @@ class Jornada (models.Model):
     nombre = models.CharField(max_length=60, unique=True)
     hora_inicio = models.TimeField()
     hora_fin = models.TimeField()
+    categoria = models.CharField(max_length=30, null=True, blank=True)
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'jornadas'

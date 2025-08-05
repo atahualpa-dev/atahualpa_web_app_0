@@ -17,6 +17,14 @@
           <p v-if="errorNombre" class="text-xs text-red-600 mt-1">El nombre es obligatorio.</p>
         </div>
         <div>
+          <label class="block font-semibold">Categoría:*</label>
+          <select class="w-full border rounded px-2 py-1 mt-1" v-model="categoria" required value="0">
+            <option value="0">Seleccione una categoría</option>
+            <option value="MATUTINA">MATUTINA</option>
+            <option value="VESPERTINA">VESPERTINA</option>
+          </select>
+        </div>
+        <div>
           <label class="block font-semibold mb-2">Bloques horarios</label>
           <div v-for="(bloque, i) in bloquesHorarios" 
                :key="bloque.index"
@@ -79,6 +87,7 @@ const mensaje = ref('');
 const exito = ref(true);
 const bloquesHorarios = ref([]);
 const indexBloque = ref(0);
+const categoria = ref(null);
 
 onMounted( () =>{
   if(props.jornada && props.jornada.id) {
@@ -96,6 +105,7 @@ onMounted( () =>{
       indexBloque.value++;
       return bloque
     });
+    categoria.value = props.jornada.categoria
   }
 })
 
@@ -109,7 +119,7 @@ function validarBloques() {
 }
 
 const isSaveButtonDisabled = computed(() => {
-  return nombre.value.trim() === '' || validarBloques();
+  return nombre.value.trim() === '' || categoria.value === '0'|| validarBloques();
 });
 
 const getFirstHoraInicio = computed(() => {
@@ -134,7 +144,8 @@ const handleSubmit = async () => {
       nombre: nombre.value,
       hora_inicio: getFirstHoraInicio.value,
       hora_fin: getLastHoraFin.value,
-      activo: activo.value
+      activo: activo.value,
+      categoria: categoria.value
     };
     if (props.jornada && props.jornada.id) {
       const resultUpdate = await jornadaService.updateJornada(props.jornada.id, data);
