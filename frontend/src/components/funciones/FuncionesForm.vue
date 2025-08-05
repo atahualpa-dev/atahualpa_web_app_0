@@ -20,18 +20,6 @@
             <input v-model="form.nombre" required class="input-form" :class="{'border-red-500': errorNombre}" @blur="validarNombre" maxlength="60" aria-label="Nombre de la función" />
             <p v-if="errorNombre" class="text-xs text-red-600 mt-1">El nombre es obligatorio.</p>
           </div>
-          <!-- Checkbox de estado activo -->
-          <div class="flex items-center gap-2 mt-2">
-            <input
-              type="checkbox"
-              :checked="form.activo"
-              id="activo"
-              class="accent-blue-600"
-              @change="confirmarActivo($event)"
-              aria-label="Activo"
-            />
-            <label for="activo" class="text-sm">Activo</label>
-          </div>
           <!-- Mensaje de error de la API -->
           <div v-if="errorApi" class="text-xs text-red-600 mt-2">{{ errorApi }}</div>
           <!-- Botones de acción -->
@@ -110,25 +98,9 @@ const guardar = async () => {
   }
 };
 
-function confirmarActivo(event) {
-  // Si se va a desmarcar (inhabilitar)
-  if (form.activo && !event.target.checked) {
-    if (confirm('¿Está seguro de inhabilitar este registro?')) {
-      form.activo = false;
-    } else {
-      // Si cancela, deja el checkbox marcado
-      event.target.checked = true;
-    }
-  } else {
-    form.activo = event.target.checked;
-  }
-}
 </script>
 
-<style scoped>
-.input-form {
-  @apply w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-200 transition;
-}
+
 <style scoped>
 .input-form {
   @apply w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-200 transition;
