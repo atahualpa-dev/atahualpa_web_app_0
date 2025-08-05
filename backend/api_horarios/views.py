@@ -75,8 +75,8 @@ def generar_horarios(request):
     def bloque_valido_para_docente(docente, jornada_grado, bloque):
         if docente.horario == 'AMBOS':
             return True
-        return (docente.horario.upper() == jornada_grado.nombre.upper() 
-                and docente.horario.upper() == bloque.jornada.nombre.upper())
+        return (docente.horario.upper() == jornada_grado.categoria.upper()
+                and docente.horario.upper() == bloque.jornada.categoria.upper())
     # Definir variables del modelo
     periodos_pedagogicos = {}
     bloques_usados = {} 
