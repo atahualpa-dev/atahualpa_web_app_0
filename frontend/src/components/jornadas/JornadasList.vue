@@ -95,8 +95,8 @@
               </tr>
               <tr v-else v-for="jornada in jornadas" :key="jornada.id" class="text-xs text-gray-800 border-b border-gray-300">
                 <td class="py-2 px-4 text-center">{{ jornada.nombre }}</td>
-                <td class="py-2 px-4 text-center">{{ jornada.hora_inicio }}</td>
-                <td class="py-2 px-4 text-center">{{ jornada.hora_finalizacion }}</td>
+                <td class="py-2 px-4 text-center">{{ jornada.hora_inicio.split(':',[2]).join(':') }}</td>
+                <td class="py-2 px-4 text-center">{{ jornada.hora_fin.split(':',[2]).join(':') }}</td>
                 <td class="py-2 px-4 text-center">
                   <span :class="jornada.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="px-2 py-1 rounded text-xs font-semibold">
                     {{ jornada.activo ? 'Sí' : 'No' }}

@@ -91,7 +91,7 @@ class PeriodoLectivo(models.Model):
 class Jornada (models.Model):
     nombre = models.CharField(max_length=60, unique=True)
     hora_inicio = models.TimeField()
-    hora_finalizacion = models.TimeField()
+    hora_fin = models.TimeField()
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'jornadas'

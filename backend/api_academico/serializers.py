@@ -3,6 +3,9 @@ from . import models as academico_models
 from api_usuarios.models import CustomUser
 from . import simple_serializers
 import api_usuarios.simple_serializers as usuarios_serializers
+import api_horarios.models as horarios_models
+import api_horarios.serializers as horarios_serializers
+import api_horarios.simple_serializers as horarios_simple_serializers
 
 class RelacionLaboralSerializer(serializers.ModelSerializer):
     class Meta:
@@ -118,6 +121,7 @@ class PeriodoLectivoSerializer(serializers.ModelSerializer):
         return attrs
 
 class JornadaSerializer(serializers.ModelSerializer):
+    bloques_horarios_detalle = serializers.SerializerMethodField()
     class Meta:
         model = academico_models.Jornada
         fields = '__all__'
@@ -129,6 +133,10 @@ class JornadaSerializer(serializers.ModelSerializer):
         if qs.exists():
             raise serializers.ValidationError({'error': 'La jornada ya existe.'})
         return attrs
+    def get_bloques_horarios_detalle(self, instance):
+        if horarios_models.BloqueHorario.objects.filter(jornada=instance, activo=True).exists():
+            horarios= horarios_models.BloqueHorario.objects.filter(jornada=instance, activo=True, dia='LUNES')
+            return horarios_simple_serializers.BloqueHorarioSimpleSerializer(horarios, many=True).data
 
 class CursoSerializer(serializers.ModelSerializer):
     class Meta:

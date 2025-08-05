@@ -1,6 +1,6 @@
 <template>
   <div class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30 z-50">
-    <div class="bg-white rounded-lg shadow-lg w-full max-w-lg p-8 relative"
+    <div class="bg-white rounded-lg shadow-lg w-full max-w-lg p-8 relative overflow-y-auto"
       style="max-height: 90vh; display: flex; flex-direction: column;">
       <button class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl" @click="$emit('close')"
         title="Cerrar">×</button>
@@ -17,23 +17,34 @@
           <p v-if="errorNombre" class="text-xs text-red-600 mt-1">El nombre es obligatorio.</p>
         </div>
         <div>
+          <label class="block font-semibold mb-2">Bloques horarios</label>
+          <div v-for="(bloque, i) in bloquesHorarios" 
+               :key="bloque.index"
+               class="flex flex-col md:grid md:grid-cols-5 gap-2 w-full py-1">
+            <span class="text-sm flex items-center justify-start gap-3 md:gap-0.5 md:justify-evenly font-medium bg-gray-200 px-2 rounded-md text-gray-700">
+              <button class="text-red-500 text-lg hover:text-red-700 font-semibold" @click.prevent="deleteBloqueHorario(bloque.index)">&times;</button>
+              {{ i+1 }}
+            </span>
+            <input required type="time" v-model="bloque.hora_inicio" @input="validarBloque(bloque)" class="md:col-span-2 mx-auto w-full border-2 py-0.5 px-1 text-gray-600 text-sm rounded"/>
+            <input required type="time" v-model="bloque.hora_fin" @input="validarBloque(bloque)" class="md:col-span-2 mx-auto w-full border-2 py-0.5 px-1 text-gray-600 text-sm rounded"/>
+          </div>
+          <button type="button" class="base-button py-1 px-3 mt-2 text-white" @click.prevent="createBloqueHorario">+</button>
+        </div>
+        <div v-if="errorBloques" class="text-xs text-red-600 mt-2">{{ errorBloques }}</div>
+        <div>
           <label class="block font-semibold">Hora de inicio*</label>
-          <input v-model="hora_inicio" type="time" required class="w-full border rounded px-2 py-1"
-            :class="{ 'border-red-500': errorHoraInicio }" @blur="validarHoraInicio" />
-          <p v-if="errorHoraInicio" class="text-xs text-red-600 mt-1">La hora de inicio es obligatoria.</p>
+          <input :value="getFirstHoraInicio" readonly type="time" required class="w-full border rounded px-2 py-1"/>
         </div>
         <div>
           <label class="block font-semibold">Hora de finalización*</label>
-          <input v-model="hora_finalizacion" type="time" required class="w-full border rounded px-2 py-1"
-            :class="{ 'border-red-500': errorHoraFinalizacion }" @blur="validarHoraFinalizacion" />
-          <p v-if="errorHoraFinalizacion" class="text-xs text-red-600 mt-1">La hora de finalización es obligatoria.</p>
+          <input :value="getLastHoraFin" readonly type="time" required class="w-full border rounded px-2 py-1"/>
         </div>
         <div v-if="errorApi" class="text-xs text-red-600 mt-2">{{ errorApi }}</div>
         <div class="flex gap-2 justify-end mt-6">
           <button type="button" @click="$emit('close')"
             class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition">Cancelar</button>
           <button type="submit"
-            :disabled="errorNombre || errorHoraInicio || errorHoraFinalizacion || loading || (!nombre.trim() || !hora_inicio.trim() || !hora_finalizacion.trim())"
+            :disabled="isSaveButtonDisabled"
             class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition focus:outline focus:ring-2 focus:ring-blue-400 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2">
             <span v-if="loading" class="loader mr-2"></span>
             Guardar
@@ -45,8 +56,8 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
-import jornadaService from '@/services/jornadaService';
+import { ref, computed, onMounted } from 'vue';
+import jornadaService from '../../services/jornadaService';
 
 const props = defineProps({
   jornada: {
@@ -58,65 +69,88 @@ const emit = defineEmits(['saved', 'close']);
 
 const nombre = ref('');
 const hora_inicio = ref('');
-const hora_finalizacion = ref('');
+const hora_fin = ref('');
 const activo = ref(true);
 const errorNombre = ref(false);
-const errorHoraInicio = ref(false);
-const errorHoraFinalizacion = ref(false);
 const errorApi = ref('');
+const errorBloques = ref('');
 const loading = ref(false);
 const mensaje = ref('');
 const exito = ref(true);
+const bloquesHorarios = ref([]);
+const indexBloque = ref(0);
 
-watch(() => props.jornada, (j) => {
-  if (j) {
-    nombre.value = j.nombre || '';
-    hora_inicio.value = j.hora_inicio || '';
-    hora_finalizacion.value = j.hora_finalizacion || '';
-    activo.value = j.activo !== undefined ? j.activo : true;
-  } else {
-    nombre.value = '';
-    hora_inicio.value = '';
-    hora_finalizacion.value = '';
-    activo.value = true;
+onMounted( () =>{
+  if(props.jornada && props.jornada.id) {
+    nombre.value = props.jornada.nombre;
+    hora_inicio.value = props.jornada.hora_inicio;
+    hora_fin.value = props.jornada.hora_fin;
+    activo.value = props.jornada.activo;
+    bloquesHorarios.value = props.jornada.bloques_horarios_detalle.map(bh => {
+      const bloque = {
+        index: indexBloque.value,
+        id: bh.id,
+        hora_inicio: bh.hora_inicio,
+        hora_fin: bh.hora_fin
+      }
+      indexBloque.value++;
+      return bloque
+    });
   }
-  errorNombre.value = false;
-  errorHoraInicio.value = false;
-  errorHoraFinalizacion.value = false;
-  errorApi.value = '';
-  mensaje.value = '';
-  exito.value = true;
-}, { immediate: true });
+})
 
 function validarNombre() {
   errorNombre.value = !nombre.value.trim();
 }
-function validarHoraInicio() {
-  errorHoraInicio.value = !hora_inicio.value.trim();
+
+function validarBloques() {
+  return bloquesHorarios.value.length === 0 || 
+         bloquesHorarios.value.some(bh => !bh.hora_inicio || !bh.hora_fin);
 }
-function validarHoraFinalizacion() {
-  errorHoraFinalizacion.value = !hora_finalizacion.value.trim();
-}
+
+const isSaveButtonDisabled = computed(() => {
+  return nombre.value.trim() === '' || validarBloques();
+});
+
+const getFirstHoraInicio = computed(() => {
+  if (bloquesHorarios.value.length === 0) return '';
+  const ordenados = getBloquesOrdenados();
+  return ordenados[0].hora_inicio;
+});
+
+const getLastHoraFin = computed(() => {
+  if (bloquesHorarios.value.length === 0) return '';
+  const ordenados = getBloquesOrdenados();
+  return ordenados[ordenados.length - 1].hora_fin;
+});
 
 const handleSubmit = async () => {
   validarNombre();
-  validarHoraInicio();
-  validarHoraFinalizacion();
-  if (errorNombre.value || errorHoraInicio.value || errorHoraFinalizacion.value) return;
+  if (errorNombre.value || bloquesHorarios.value.length === 0) return;
   loading.value = true;
   errorApi.value = '';
   try {
     const data = {
       nombre: nombre.value,
-      hora_inicio: hora_inicio.value,
-      hora_finalizacion: hora_finalizacion.value,
+      hora_inicio: getFirstHoraInicio.value,
+      hora_fin: getLastHoraFin.value,
       activo: activo.value
     };
     if (props.jornada && props.jornada.id) {
-      await jornadaService.updateJornada(props.jornada.id, data);
+      const resultUpdate = await jornadaService.updateJornada(props.jornada.id, data);
+      if (!resultUpdate.success) throw new Error(resultUpdate.message);
+      if (bloquesHorarios.value.length > 0){
+        const horarios = prepareBloques(props.jornada.id);
+        await jornadaService.setBloquesHorariosJornadas(props.jornada.id, horarios);
+      }
       mensaje.value = 'Jornada actualizada correctamente.';
     } else {
-      await jornadaService.createJornada(data);
+      const resultCreate = await jornadaService.createJornada(data);
+      if (resultCreate.success && bloquesHorarios.value.length > 0) {
+        const jornada = resultCreate.jornada;
+        const horarios = prepareBloques(jornada.id);
+        await jornadaService.setBloquesHorariosJornadas(jornada.id, horarios);
+      }
       mensaje.value = 'Jornada creada correctamente.';
     }
     exito.value = true;
@@ -126,7 +160,7 @@ const handleSubmit = async () => {
       emit('close');
     }, 1200);
   } catch (e) {
-    errorApi.value = e?.message || 'Ocurrió un error al guardar la jornada.';
+    errorApi.value = e?.response?.data?.error || e?.message || 'Ocurrió un error al guardar la jornada.';
     mensaje.value = errorApi.value;
     exito.value = false;
     setTimeout(() => mensaje.value = '', 2500);
@@ -134,6 +168,63 @@ const handleSubmit = async () => {
     loading.value = false;
   }
 };
+
+const createBloqueHorario = () => {
+  limpiarBloquesVacios();
+  indexBloque.value++;
+  bloquesHorarios.value.push({
+    index: indexBloque.value,
+    id: null,
+    hora_inicio: '',
+    hora_fin: '',
+  });
+};
+
+const deleteBloqueHorario = (index) => {
+  bloquesHorarios.value = bloquesHorarios.value.filter(bh => bh.index !== index);
+};
+
+const convertirHoraAMinutos = (hora) => {
+  if (!hora) return 0;
+  const [horas, minutos] = hora.split(':').map(Number);
+  return horas * 60 + minutos;
+};
+
+const getBloquesOrdenados = () => {
+  return [...bloquesHorarios.value].sort((a, b) => {
+    return convertirHoraAMinutos(a.hora_inicio) - convertirHoraAMinutos(b.hora_inicio);
+  });
+};
+
+const limpiarBloquesVacios = () => {
+  bloquesHorarios.value = bloquesHorarios.value.filter(bh => bh.hora_inicio && bh.hora_fin);
+};
+
+const validarBloque = (bloque) => {
+  if (!bloque.hora_inicio || !bloque.hora_fin) return;
+  const inicio = convertirHoraAMinutos(bloque.hora_inicio);
+  const fin = convertirHoraAMinutos(bloque.hora_fin);
+  if (fin <= inicio) {
+    errorBloques.value = 'La hora de finalización debe ser posterior a la de inicio';
+    setTimeout(() => errorBloques.value = '', 2500);
+    return;
+  }
+  bloquesHorarios.value = getBloquesOrdenados();
+};
+
+function prepareBloques(jornadaId) {
+  const dias = ['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES'];
+  return bloquesHorarios.value.flatMap(bloque => {
+    return dias.map(dia => ({
+      id: bloque.id,
+      jornada: jornadaId,
+      dia,
+      hora_inicio: bloque.hora_inicio,
+      hora_fin: bloque.hora_fin,
+      activo: true
+    }));
+  });
+}
 </script>
 
 <style scoped>
@@ -151,7 +242,6 @@ const handleSubmit = async () => {
   0% {
     transform: rotate(0deg);
   }
-
   100% {
     transform: rotate(360deg);
   }

@@ -62,7 +62,7 @@ class JornadaSimpleSerializer(serializers.ModelSerializer):
     nombre = serializers.SerializerMethodField()
     class Meta:
         model = academico_models.Jornada
-        fields = ['id', 'nombre', 'hora_inicio', 'hora_finalizacion', 'activo']
+        fields = ['id', 'nombre', 'hora_inicio', 'hora_fin', 'activo']
     def get_nombre(self, obj):
         if not obj.activo:
             return obj.nombre.split('_')[1]

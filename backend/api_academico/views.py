@@ -11,6 +11,8 @@ from rest_framework import filters
 from django.db import models as models_dj
 from . import simple_serializers
 from . import extra_simple_serializers
+import api_horarios.models as horarios_models
+import api_horarios.serializers as horarios_serializers
 
 class RelacionLaboralViewSet(viewsets.ModelViewSet):
     queryset = models.RelacionLaboral.objects.all().order_by('id')
@@ -194,6 +196,7 @@ class JornadaViewSet(viewsets.ModelViewSet):
         jornada.nombre = f'{jornada.id}_{jornada.nombre}_deleted'
         jornada.activo = False
         jornada.save()
+        horarios_models.BloqueHorario.objects.filter(jornada=jornada).update(activo=False)
         return Response(status=status.HTTP_204_NO_CONTENT)
     @action(detail=False, methods=['POST'])
     def exists(self, request):
@@ -409,3 +412,19 @@ class DetallePlanEstudioViewSet(viewsets.ModelViewSet):
         detalles = models.DetallePlanEstudio.objects.filter(plan_estudio_id=plan_estudio_id)
         detalles.delete()
         return Response({'message': 'Detalles eliminados exitosamente'}, status=status.HTTP_204_NO_CONTENT)
+    
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def guardar_bloques_horarios_jornada(request):
+    bloques_horarios = request.data.get('bloques_horarios', [])
+    jornada_id = request.data.get('jornada')
+    if not jornada_id:
+        return Response({'error': 'La jornada es requerida.'}, status=status.HTTP_400_BAD_REQUEST)
+    if not isinstance(bloques_horarios, list) or not bloques_horarios:
+        return Response({'error': 'Debe enviar una lista de bloques horarios.'}, status=status.HTTP_400_BAD_REQUEST)
+    serializer = horarios_serializers.BloqueHorarioSerializer(data=bloques_horarios, many=True)
+    if not serializer.is_valid():
+        return Response({'error': 'Los bloques horarios no son válidos.'}, status=status.HTTP_400_BAD_REQUEST)
+    horarios_models.BloqueHorario.objects.filter(jornada = jornada_id).update(activo = False)
+    bloques_horarios = serializer.save()
+    return Response({'bloques_horarios': horarios_serializers.BloqueHorarioSerializer(instance=bloques_horarios, many=True).data}, status=status.HTTP_200_OK)

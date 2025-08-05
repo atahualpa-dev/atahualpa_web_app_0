@@ -6,10 +6,10 @@ const createJornada = async (jornadaData) => {
     if (response.status !== 201) {
       throw new Error("Fallo al crear la jornada");
     }
-    return { success: true };
+    return { success: true, jornada: response.data };
   } catch (error) {
     console.error("Error al crear jornada:", error);
-    return { success: false, message: error?.message || 'Error al crear jornada.' };
+    return { success: false, message: error?.message || 'Error al crear jornada.', jornada: null };
   }
 };
 
@@ -19,10 +19,10 @@ const updateJornada = async (id, jornadaData) => {
     if (response.status !== 200) {
       throw new Error("Fallo al actualizar la jornada");
     }
-    return { success: true };
+    return { success: true, jornada: response.data };
   } catch (error) {
     console.error("Error al actualizar jornada:", error);
-    return { success: false, message: error?.message || 'Error al actualizar jornada.' };
+    return { success: false, message: error?.message || 'Error al actualizar jornada.' , jornada: null };
   }
 };
 
@@ -38,6 +38,23 @@ const deleteJornada = async (id) => {
     return { success: false, message: error?.message || 'Error al eliminar jornada.' };
   }
 };
+
+const setBloquesHorariosJornadas  = async (jornadaId , bloques) =>{
+  let result = false;
+  try{
+    const response = await api.post("/academico/jornadas/guardar-bloques-horarios/", {
+      jornada: jornadaId,
+      bloques_horarios: bloques
+    })
+    if(response.status !== 200){
+      throw new Error("Fallo al guardar los bloques de horarios de la jornada");
+    }
+    result = true;
+  }catch(error){
+    console.error("Error al eliminar bloques horarios:", error);
+  }
+  return result;
+}
 
 const existsJornada = async (nombre, id = null) => {
   let result = false;
@@ -101,6 +118,7 @@ const jornadaService = {
   deleteJornada,
   existsJornada,
   getJornadas,
+  setBloquesHorariosJornadas
 };
 
 export default jornadaService;

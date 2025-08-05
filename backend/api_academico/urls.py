@@ -19,5 +19,6 @@ router.register(r'planes_estudio', views.PlanEstudioViewSet, basename='planes_es
 router.register(r'detalles_plan_estudio', views.DetallePlanEstudioViewSet, basename='detalles_plan_estudio')
 
 urlpatterns = [
+    path('jornadas/guardar-bloques-horarios/', view= views.guardar_bloques_horarios_jornada, name='guardar-bloques-horarios-jornada'),
     path('', include(router.urls)),
 ]
