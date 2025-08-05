@@ -482,12 +482,18 @@ def get_horario_actual(request):
     }, status=status.HTTP_200_OK)
     
 
-class BloquesHorariosView(APIView):
-    def get(self, request, format=None):
-        bloques_horarios = models.BloqueHorario.objects.filter(activo=True).order_by('dia').order_by('hora_inicio')
-        if not bloques_horarios.exists():
-            return Response({"error": "No hay bloques horarios activos", "success": False}, 
-                            status=status.HTTP_400_BAD_REQUEST)
-        serializer = serializers.BloqueHorarioSerializer(instance=bloques_horarios, many=True)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+from rest_framework import viewsets
+
+class BloqueHorarioViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = models.BloqueHorario.objects.filter(activo=True)
+    serializer_class = serializers.BloqueHorarioSerializer
+
+# class BloquesHorariosView(APIView):
+#     def get(self, request, format=None):
+#         bloques_horarios = models.BloqueHorario.objects.filter(activo=True).order_by('dia').order_by('hora_inicio')
+#         if not bloques_horarios.exists():
+#             return Response({"error": "No hay bloques horarios activos", "success": False}, 
+#                             status=status.HTTP_400_BAD_REQUEST)
+#         serializer = serializers.BloqueHorarioSerializer(instance=bloques_horarios, many=True)
+#         return Response(serializer.data, status=status.HTTP_200_OK)
         

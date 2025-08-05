@@ -216,3 +216,30 @@ class DetallePlanEstudio(models.Model):
         unique_together = ('plan_estudio', 'asignatura')
     def __str__(self):
         return f"{self.asignatura.nombre} ({self.plan_estudio})"
+
+# ------------------ MODELO DE ASISTENCIA ------------------
+from api_horarios.models import BloqueHorario
+
+class Asistencia(models.Model):
+    ESTADO_CHOICES = [
+        ("presente", "Presente"),
+        ("ausente", "Ausente"),
+        ("atraso", "Atraso"),
+    ]
+    docente = models.ForeignKey(Docente, on_delete=models.PROTECT)
+    estudiante = models.ForeignKey(Estudiante, on_delete=models.PROTECT)
+    asignatura = models.ForeignKey(Asignatura, on_delete=models.PROTECT)
+    bloque_horario = models.ForeignKey(BloqueHorario, on_delete=models.PROTECT)
+    fecha = models.DateField()
+    estado = models.CharField(max_length=10, choices=ESTADO_CHOICES)
+    justificacion = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = 'asistencias'
+        unique_together = ('docente', 'estudiante', 'asignatura', 'bloque_horario', 'fecha')
+        ordering = ['-fecha', 'bloque_horario']
+
+    def __str__(self):
+        return f"{self.fecha} - {self.estudiante} - {self.estado}"

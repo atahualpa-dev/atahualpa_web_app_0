@@ -22,6 +22,7 @@ import SolicitudesRecuperacionView from "../views/SolicitudesRecuperacionView.vu
 import RestablecerPassword from "../views/RestablecerPassword.vue";
 import HorariosDistributivosView from "../views/HorariosDistributivosView.vue";
 import MiHorarioView from "../views/MiHorarioView.vue";
+import AsistenciaView from "../views/AsistenciaView.vue";
 import api from '../axios.js'
 
 const routes = [
@@ -58,6 +59,7 @@ const routes = [
     {path: '/restablecer-password', name:'restablecer-password', component: RestablecerPassword },
     {path: '/horarios-distributivos', name:'horarios-distributivos', component: HorariosDistributivosView, meta: { requiresAuth: true }},
     {path: '/mi-horario', name:'mi-horario', component: MiHorarioView, meta: { requiresAuth: true }},
+    {path: '/asistencia', name:'asistencia', component: AsistenciaView, meta: { requiresAuth: true }},
 ]
 
 const router = createRouter({

@@ -304,3 +304,17 @@ class DetallePlanEstudioSerializer(serializers.ModelSerializer):
         else:
             return None
 
+# ------------------ SERIALIZER DE ASISTENCIA ------------------
+from api_horarios.models import BloqueHorario
+
+class AsistenciaSerializer(serializers.ModelSerializer):
+    docente = serializers.PrimaryKeyRelatedField(queryset=academico_models.Docente.objects.all())
+    estudiante = serializers.PrimaryKeyRelatedField(queryset=academico_models.Estudiante.objects.all())
+    asignatura = serializers.PrimaryKeyRelatedField(queryset=academico_models.Asignatura.objects.all())
+    bloque_horario = serializers.PrimaryKeyRelatedField(queryset=BloqueHorario.objects.all())
+
+    class Meta:
+        model = academico_models.Asistencia
+        fields = '__all__'
+        read_only_fields = ('created_at', 'updated_at')
+

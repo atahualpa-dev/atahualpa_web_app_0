@@ -409,3 +409,70 @@ class DetallePlanEstudioViewSet(viewsets.ModelViewSet):
         detalles = models.DetallePlanEstudio.objects.filter(plan_estudio_id=plan_estudio_id)
         detalles.delete()
         return Response({'message': 'Detalles eliminados exitosamente'}, status=status.HTTP_204_NO_CONTENT)
+
+# ------------------ ASISTENCIA VIEWSET ------------------
+from rest_framework.permissions import BasePermission
+
+class IsDocenteOrAdmin(BasePermission):
+    def has_permission(self, request, view):
+        is_docente = models.Docente.objects.filter(usuario=request.user).exists()
+        is_admin = request.user.is_staff
+        return request.user.is_authenticated and (is_docente or is_admin)
+
+class IsAdminOnly(BasePermission):
+    def has_permission(self, request, view):
+        return request.user.is_authenticated and request.user.is_staff
+
+class AsistenciaViewSet(viewsets.ModelViewSet):
+    queryset = models.Asistencia.objects.all().order_by('-fecha', 'bloque_horario')
+    serializer_class = serializers.AsistenciaSerializer
+    permission_classes = [IsAuthenticated, IsDocenteOrAdmin]
+    filter_backends = [filters.SearchFilter]
+    search_fields = ['fecha', 'docente__id', 'asignatura__id', 'bloque_horario__id', 'estudiante__id']
+
+    def get_queryset(self):
+        queryset = models.Asistencia.objects.all()
+        # Filtros por query params
+        fecha = self.request.query_params.get('fecha')
+        bloque_id = self.request.query_params.get('bloque_horario')
+        docente_id = self.request.query_params.get('docente')
+        asignatura_id = self.request.query_params.get('asignatura')
+        if fecha:
+            queryset = queryset.filter(fecha=fecha)
+        if bloque_id:
+            queryset = queryset.filter(bloque_horario_id=bloque_id)
+        if docente_id:
+            queryset = queryset.filter(docente_id=docente_id)
+        if asignatura_id:
+            queryset = queryset.filter(asignatura_id=asignatura_id)
+        return queryset
+
+    def create(self, request, *args, **kwargs):
+        # Validar que el usuario sea docente y solo pueda registrar en sus bloques
+        is_docente = models.Docente.objects.filter(usuario=request.user).exists()
+        if not is_docente:
+            return Response({'error': 'Solo los docentes pueden registrar asistencia.'}, status=status.HTTP_403_FORBIDDEN)
+        docente = models.Docente.objects.filter(usuario=request.user).first()
+        if not docente:
+            return Response({'error': 'Docente no encontrado.'}, status=status.HTTP_403_FORBIDDEN)
+        # Validar que el bloque pertenece al docente
+        bloque_id = request.data.get('bloque_horario')
+        asignatura_id = request.data.get('asignatura')
+        from api_horarios.models import Horario
+        if not Horario.objects.filter(docente=docente, bloque_horario_id=bloque_id, asignatura_id=asignatura_id).exists():
+            return Response({'error': 'No tiene permiso para registrar asistencia en este bloque/asignatura.'}, status=status.HTTP_403_FORBIDDEN)
+        # Validar fecha (puedes agregar tolerancia aquí)
+        # ...
+        return super().create(request, *args, **kwargs)
+
+    def update(self, request, *args, **kwargs):
+        # Solo administrativos pueden justificar
+        if not request.user.is_staff:
+            return Response({'error': 'Solo administrativos pueden justificar.'}, status=status.HTTP_403_FORBIDDEN)
+        return super().update(request, *args, **kwargs)
+
+    def partial_update(self, request, *args, **kwargs):
+        # Solo administrativos pueden justificar
+        if not request.user.is_staff:
+            return Response({'error': 'Solo administrativos pueden justificar.'}, status=status.HTTP_403_FORBIDDEN)
+        return super().partial_update(request, *args, **kwargs)

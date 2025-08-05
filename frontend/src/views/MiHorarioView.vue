@@ -23,10 +23,12 @@
               <tr v-for="(hora, hIdx) in horasUnicas" :key="hIdx" class="hover:bg-gray-50">
                 <td class="py-3 px-4 border border-gray-300 text-center bg-gray-50 font-medium">{{ formatHora(hora) }}</td>
                 <td v-for="(dia, dIdx) in dias" :key="`${hora}-${dIdx}`" class="p-2 border border-gray-300 min-h-[80px] min-w-[150px]">
-                  <div v-for="(item, idx) in horarioPorDiaYHora[dia][hora]" :key="idx" class="mb-1 last:mb-0 bg-blue-50 border-l-4 border-blue-500 p-2 rounded">
+                  <div v-for="(item, idx) in horarioPorDiaYHora[dia][hora]" :key="idx" class="mb-1 last:mb-0 bg-blue-50 border-l-4 border-blue-500 p-2 rounded cursor-pointer hover:bg-blue-100"
+                    @click="irARegistroAsistencia(item)">
                     <p class="font-medium text-sm text-blue-800">{{ item.asignatura.nombre }}</p>
                     <p class="text-sm text-blue-600">{{ nombreDocente }}</p>
                     <p class="text-xs text-gray-500 mt-1">{{ formatHora(item.bloque_horario.hora_inicio) }} - {{ formatHora(item.bloque_horario.hora_fin) }}</p>
+                    <span class="text-xs text-blue-700 font-semibold block mt-1">Tomar asistencia</span>
                   </div>
                 </td>
               </tr>
@@ -40,11 +42,13 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue';
+import { useRouter } from 'vue-router';
 import horarioService from '../services/horariosService';
 import SideBarView from '../components/SideBarView.vue';
 import { useUserStore } from '../stores/userStore';
 import docenteService from '../services/docentes';
 
+const router = useRouter();
 const horario = ref([]);
 const loading = ref(true);
 const error = ref('');
@@ -52,6 +56,16 @@ const error = ref('');
 // Obtener nombre real del docente autenticado
 const userStore = useUserStore();
 const nombreDocente = ref('');
+
+function irARegistroAsistencia(item) {
+  router.push({
+    name: 'asistencia',
+    query: {
+      asignatura_id: item.asignatura.id,
+      bloque_id: item.bloque_horario.id
+    }
+  });
+}
 
 onMounted(async () => {
   loading.value = true;

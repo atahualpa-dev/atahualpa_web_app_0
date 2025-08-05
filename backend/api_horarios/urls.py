@@ -4,6 +4,7 @@ from . import views
 
 router = DefaultRouter()
 router.register(r'actividades_complementarias', views.ActividadComplementariaViewSet, basename='actividades_complementarias')
+router.register(r'bloques-horarios', views.BloqueHorarioViewSet, basename='bloques-horarios')
 
 urlpatterns = [
     path('', include(router.urls)),
@@ -12,6 +13,6 @@ urlpatterns = [
     path('guardar-horario/', views.GuardarHorariosView.as_view(), name='guardar-horario'),
     path('borrar-horario/<int:periodo_lectivo_id>/', views.borrar_horarios, name='borrar-horario'),
     path('horario-actual/', views.get_horario_actual, name='horario-actual'),
-    path('bloques-horarios/', views.BloquesHorariosView.as_view(), name='bloques-horarios'),
+    # path('bloques-horarios/', views.BloquesHorariosView.as_view(), name='bloques-horarios'),
     path('horario-docente/', views.horario_docente, name='horario-docente'),
 ]

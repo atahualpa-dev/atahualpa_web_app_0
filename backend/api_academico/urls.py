@@ -17,6 +17,7 @@ router.register(r'estudiantes', views.EstudianteViewSet, basename='estudiantes')
 router.register(r'asignaturas', views.AsignaturaViewSet, basename='asignaturas')
 router.register(r'planes_estudio', views.PlanEstudioViewSet, basename='planes_estudio')
 router.register(r'detalles_plan_estudio', views.DetallePlanEstudioViewSet, basename='detalles_plan_estudio')
+router.register(r'asistencias', views.AsistenciaViewSet, basename='asistencias')
 
 urlpatterns = [
     path('', include(router.urls)),

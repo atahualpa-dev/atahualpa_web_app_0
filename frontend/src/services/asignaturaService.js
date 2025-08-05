@@ -106,15 +106,26 @@ const getAsignaturasByIds = async (list) =>{
   }
   return results || []
 }
-  
 
+const getAsignaturaById = async (id) => {
+  try {
+    const response = await api.get(`/academico/asignaturas/${id}/`);
+    if (response.status !== 200) throw new Error("Fallo al obtener asignatura");
+    return response.data;
+  } catch (error) {
+    console.error("Error al obtener asignatura:", error);
+    return null;
+  }
+};
+  
 const asignaturaService = {
   createAsignatura,
   updateAsignatura,
   deleteAsignatura,
   existsAsignatura,
   getAsignaturas,
-  getAsignaturasByIds
+  getAsignaturasByIds,
+  getAsignaturaById
 };
 
 export default asignaturaService;
