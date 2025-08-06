@@ -125,7 +125,7 @@ async function handleLogin() {
         localStorage.removeItem('login_intentos')
         localStorage.removeItem('login_bloqueado_hasta')
         userStore.setUserData(response.data)
-        router.push({ name: 'dashboard' })
+        router.push({ name: 'inicio' })
     } catch (error) {
         intentos.value--;
         guardarEstado();

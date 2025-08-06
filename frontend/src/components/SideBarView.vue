@@ -12,10 +12,10 @@
             text-white flex-col px-4 py-6 shadow-lg z-10 overflow-y-auto transition-all duration-300 ease-in"
         aria-label="Menú principal">
         <header class="flex flex-col items-center mb-8">
-            <router-link to="/dashboard"><img :src="logoImage" alt="Escudo Unidad Educativa Fiscal Atahualpa"
+            <router-link to="/inicio"><img :src="logoImage" alt="Escudo Unidad Educativa Fiscal Atahualpa"
                 class="w-24 h-24 rounded-xl object-cover p-1"/>
             </router-link>
-            <router-link to="/dashboard"><h1 class="mt-4 text-xl font-medium tracking-wide text-center">Atahualpa System</h1></router-link> 
+            <router-link to="/inicio"><h1 class="mt-4 text-xl font-medium tracking-wide text-center">Atahualpa System</h1></router-link> 
         </header>
 
         <nav class="flex-1">
@@ -49,7 +49,7 @@
     <header class="md:hidden sticky top-0 z-20 bg-sky-800">
         <nav class="relative flex justify-between items-center text-white p-3 shadow-md">
             <div class="flex items-center gap-3">
-                <router-link to="/dashboard">
+                <router-link to="/inicio">
                     <img :src="logoImage" alt="Escudo Unidad Educativa Fiscal Atahualpa"
                     class="w-10 h-10 object-cover rounded-lg border" />
                 </router-link>

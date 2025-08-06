@@ -49,7 +49,7 @@
                 { name: "relaciones laborales", url: "/relaciones", description: "Tipos de contrato", color: "#10B981" },
                 { name: "funciones", url: "/funciones", description: "Roles y responsabilidades", color: "#F59E0B" },
                 { name: "especialidades", url: "/especialidades", description: "Tipos de especialidades", color: "#8B5CF6" },
-                { name: "actividades_complementarias", url: "/actividades_complementarias", description: "Actividades complementarias registradas", color: "#14B8A6" },
+                { name: "actividades complementarias", url: "/actividades_complementarias", description: "Actividades complementarias registradas", color: "#14B8A6" },
 
 
             ]

@@ -29,15 +29,15 @@
       </section>
 
       <!-- Tabla de resultados -->
-      <section class="mt-2 md:mt-3 min-w-full px-3">
+      <section class="w-full px-3">
         <div v-if="loading" class="text-center py-8">Cargando grados...</div>
         <div v-else-if="errorLoading" class="text-red-500 text-center py-8">Error al cargar los grados</div>
         <div v-else>
           <div class="block sm:hidden">
             <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
-              <div class="inline-block min-w-full py-2 align-middle">
+              <div class="block w-full py-2 align-middle">
                 <div class="overflow-y-auto max-h-[80vh]">
-                  <table class="min-w-full divide-y divide-gray-200 border border-gray-300">
+                  <table class="w-full divide-y divide-gray-200 border border-gray-300">
                     <thead class="bg-gray-100 text-sm">
                       <tr>
                         <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Paralelo</th>
@@ -49,7 +49,10 @@
                       </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
-                      <tr v-for="grado in grados" :key="grado.id" :class="{'bg-gray-100': grado.id % 2 === 0}">
+                      <tr v-if="grados.length === 0">
+                        <td colspan="6" class="text-center py-6 text-gray-500">No hay grados para mostrar.</td>
+                      </tr>
+                      <tr v-else v-for="grado in grados" :key="grado.id" :class="{'bg-gray-100': grado.id % 2 === 0}">
                         <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900 border">{{ grado.paralelo }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ grado.curso_detalle?.nombre }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ grado.periodo_lectivo_detalle?.nombre }}</td>
@@ -77,47 +80,53 @@
             </div>
           </div>
           <div class="hidden sm:block">
-            <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden mx-auto">
-              <thead class="bg-gray-100 text-sm">
-                <tr>
-                  <th class="py-2 px-4">Paralelo</th>
-                  <th class="py-2 px-4 text-center">Curso</th>
-                  <th class="py-2 px-4 text-center">Periodo</th>
-                  <th class="py-2 px-4 text-center">Jornada</th>
-                  <th class="py-2 px-4 text-center">N° Estudiantes</th>
-                  <th class="py-2 px-4 text-center">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="grado in grados" :key="grado.id" class="text-xs text-gray-800 border-b border-gray-300">
-                  <td class="py-2 px-4">{{ grado.paralelo }}</td>
-                  <td class="py-2 px-4 text-center">{{ grado.curso_detalle?.nombre }}</td>
-                  <td class="py-2 px-4 text-center">{{ grado.periodo_lectivo_detalle?.nombre }}</td>
-                  <td class="py-2 px-4 text-center">{{ grado.jornada_detalle?.nombre }}</td>
-                  <td class="py-2 px-4 text-center">{{ grado.nro_estudiantes }}</td>
-                  <td class="py-2 px-4 text-center">
-                    <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
-                      <button @click="abrirFormularioEditar(grado)"
-                        class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
-                        title="Editar" aria-label="Editar grado">
-                        <img :src="editIcon" class="w-7 h-7" alt="Editar" />
-                      </button>
-                      <button @click="confirmarEliminar(grado)"
-                        class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
-                        title="Eliminar" aria-label="Eliminar grado">
-                        <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+            <div class="w-full py-6 px-3 overflow-x-auto">
+              <table class="w-full bg-white shadow-xl rounded-lg overflow-hidden mx-auto">
+                <thead class="bg-gray-100 text-sm">
+                  <tr>
+                    <th class="py-2 px-4">Paralelo</th>
+                    <th class="py-2 px-4 text-center">Curso</th>
+                    <th class="py-2 px-4 text-center">Periodo</th>
+                    <th class="py-2 px-4 text-center">Jornada</th>
+                    <th class="py-2 px-4 text-center">N° Estudiantes</th>
+                    <th class="py-2 px-4 text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-if="grados.length === 0">
+                    <td colspan="6" class="text-center py-6 text-gray-500">No hay grados para mostrar.</td>
+                  </tr>
+                  <tr v-else v-for="grado in grados" :key="grado.id" class="text-xs text-gray-800 border-b border-gray-300">
+                    <td class="py-2 px-4">{{ grado.paralelo }}</td>
+                    <td class="py-2 px-4 text-center">{{ grado.curso_detalle?.nombre }}</td>
+                    <td class="py-2 px-4 text-center">{{ grado.periodo_lectivo_detalle?.nombre }}</td>
+                    <td class="py-2 px-4 text-center">{{ grado.jornada_detalle?.nombre }}</td>
+                    <td class="py-2 px-4 text-center">{{ grado.nro_estudiantes }}</td>
+                    <td class="py-2 px-4 text-center">
+                      <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+                        <button @click="abrirFormularioEditar(grado)"
+                          class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
+                          title="Editar" aria-label="Editar grado">
+                          <img :src="editIcon" class="w-7 h-7" alt="Editar" />
+                        </button>
+                        <button @click="confirmarEliminar(grado)"
+                          class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
+                          title="Eliminar" aria-label="Eliminar grado">
+                          <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            
           </div>
         </div>
       </section>
 
       <!-- Paginación -->
-      <div class="flex justify-center items-center gap-2 mt-4">
+      <div class="flex flex-wrap justify-center items-center gap-2 mt-4">
         <button class="px-3 py-1 rounded" :disabled="currentPage === 1" @click="prevPage"
           :class="{ 'cursor-not-allowed': currentPage === 1 }">
           <img :src="backArrowIcon" alt="previous page" class="w-9 h-9 hover:scale-105" />
@@ -270,7 +279,6 @@ table {
   }
   
   table {
-    display: block;
     white-space: nowrap;
   }
   

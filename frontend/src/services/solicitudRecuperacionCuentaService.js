@@ -83,11 +83,26 @@ const resetPassword = async(tokenReinicio, newPassword) =>{
     return result;
 }
 
+const deleteSolicitud = async (solicitudId) =>{
+    let result = false
+    try{
+        const response = await api.delete(`/usuarios/solicitudes-recuperacion-cuenta/${solicitudId}`);
+        if (response.status !== 204){
+            throw new Error("Fallo al manejar la solicitud de recuperación de cuenta");
+        }
+        result = true
+    }catch(error){
+        console.error("Error al manejar la solicitud de recuperación de cuenta:", error);
+    }
+    return result
+}
+
 const solicitudRecuperacionCuentaService = {
     createSolicitud,
     getSolicitudesCount,
     getSolicitudes,
     handleSolicitud,
-    resetPassword
+    resetPassword,
+    deleteSolicitud
 }
 export default solicitudRecuperacionCuentaService;

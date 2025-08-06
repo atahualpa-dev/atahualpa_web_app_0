@@ -84,8 +84,10 @@ onMounted(() => {
   loadAsignaturas(1);
 });
 
+let debouncerTimer = null;
 watch(search, async (newSearch) => {
-  setTimeout(async () => {
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => {
     await loadAsignaturas(1, newSearch);
   }, 900);
 });

@@ -94,43 +94,50 @@
               </select>
             </div>
           </div>
-          <div class="flex items-center gap-2 mt-2">
-            <input
-              type="checkbox"
-              :checked="form.activo"
-              id="activo"
-              class="accent-blue-600"
-              @change="confirmarActivo($event)"
-            />
-            <label for="activo" class="text-sm">Activo</label>
-          </div>
           <div>
             <label class="block text-sm font-semibold mb-1">Usuario*</label>
-            <div class="flex flex-wrap gap-2">
-              <select v-model="selectedUsuario" class="input-form flex-1" required>
-                <option :value="null" disabled>Seleccione un usuario</option>
-                <option v-for="usuario in usuarios" :key="usuario.id" :value="usuario">{{ usuario.username }}</option>
-              </select>
+            <div class="flex flex-wrap gap-2 relative">
+              <input class="input-form flex-1 mt-2 accent-blue-600 placeholder:text-gray-900" type="text"
+              placeholder="Seleccione un usuario"
+              readonly
+              @click="visibleUsuarioSearch = true"
+              :value="selectedUsuario ? selectedUsuario.username : ''">
+              <div class="absolute inset-0 z-10" v-if="visibleUsuarioSearch">
+                <BusquedaUsuarios
+                  @selectedUser="setSelectedUser">
+                </BusquedaUsuarios>
+              </div>
             </div>
           </div>
           <div>
             <label class="block text-sm font-semibold mb-1">Relación Laboral*</label>
-            <div class="flex flex-wrap gap-2">
-              <select v-model="selectedRelacionLaboral" class="input-form flex-1" required>
-                <option :value="null" disabled>Seleccione una relación laboral</option>
-                <option v-for="relacion in relaciones" :key="relacion.id" :value="relacion">{{ relacion.nombre }}</option>
-              </select>
+            <div class="flex flex-wrap gap-2 relative">
+              <input class="input-form mt-2 accent-blue-600 placeholder:text-gray-900" type="text"
+              placeholder="Seleccione la relación laboral"
+              readonly
+              @click="visibleRelacionLaboralSearch = true"
+              :value="selectedRelacionLaboral ? selectedRelacionLaboral.nombre : ''">
+              <div class="absolute inset-0 z-10" v-if="visibleRelacionLaboralSearch">
+                <BusquedaRelacionesLaborales
+                  @selectedRelacion="setSelectedRelacionLaboral">
+                </BusquedaRelacionesLaborales>
+              </div>
             </div>
           </div>
-          <!-- Especialidades -->
           <div>
             <label class="block text-sm font-semibold mb-1">Especialidades</label>
-            <div class="flex flex-wrap gap-2">
-              <select v-model="selectedEspecialidad" class="input-form flex-1">
-                <option :value="null" disabled>Selecciona una especialidad</option>
-                <option v-for="esp in especialidades" :key="esp.id" :value="esp">{{ esp.nombre }}</option>
-              </select>
+            <div class="flex flex-wrap gap-2 relative items-center">
+              <input class="input-form flex-1 mt-2 accent-blue-600 placeholder:text-gray-900" type="text"
+              placeholder="Seleccione especialidades"
+              readonly
+              @click="visibleEspecialidadSearch = true"
+              :value=" selectedEspecialidad? selectedEspecialidad.nombre : ''">
               <button type="button" class="bg-blue-500 text-white px-2 py-1 rounded" @click="addEspecialidad">Agregar</button>
+              <div class="absolute inset-0 z-10" v-if="visibleEspecialidadSearch">
+                <BusquedaEspecialidades
+                  @selectedEspecialidad="setSelectedEspecialidad">
+                </BusquedaEspecialidades>
+              </div>
             </div>
             <div class="flex flex-wrap gap-2 mt-2">
               <span v-for="esp in selectedEspecialidades" :key="esp.id" class="bg-blue-100 text-blue-800 px-2 py-1 rounded flex items-center">
@@ -139,15 +146,20 @@
               </span>
             </div>
           </div>
-          <!-- Funciones -->
           <div>
             <label class="block text-sm font-semibold mb-1">Funciones</label>
-            <div class="flex flex-wrap gap-2">
-              <select v-model="selectedFuncion" class="input-form flex-1">
-                <option :value="null" disabled>Selecciona una función</option>
-                <option v-for="fun in funciones" :key="fun.id" :value="fun">{{ fun.nombre }}</option>
-              </select>
+            <div class="flex flex-wrap gap-2 relative items-center">
+              <input class="input-form flex-1 mt-2 accent-blue-600 placeholder:text-gray-900" type="text"
+              placeholder="Seleccione funciones"
+              readonly
+              @click="visibleFuncionSearch = true"
+              :value=" selectedFuncion? selectedFuncion.nombre : ''">
               <button type="button" class="bg-blue-500 text-white px-2 py-1 rounded" @click="addFuncion">Agregar</button>
+              <div class="absolute inset-0 z-10" v-if="visibleFuncionSearch">
+                <BusquedaFunciones
+                  @selectedFuncion="setSelectedFuncion">
+                </BusquedaFunciones>
+              </div>
             </div>
             <div class="flex flex-wrap gap-2 mt-2">
               <span v-for="fun in selectedFunciones" :key="fun.id" class="bg-blue-100 text-blue-800 px-2 py-1 rounded flex items-center">
@@ -167,28 +179,6 @@
               Guardar
             </button>
           </div>
-          <!-- Modal de confirmación para eliminar especialidad -->
-          <div v-if="showConfirmRemoveEspecialidad.value" class="fixed inset-0 bg-black bg-opacity-40 z-50 flex items-center justify-center">
-            <div class="bg-white rounded-lg shadow-lg p-6 max-w-xs w-full">
-              <h4 class="font-semibold mb-2">Confirmar acción</h4>
-              <p class="mb-4">¿Estás seguro que deseas quitar la especialidad <b>{{ especialidadToRemove.value?.nombre }}</b> de este docente?</p>
-              <div class="flex justify-end gap-2">
-                <button class="bg-gray-200 px-3 py-1 rounded" @click="cancelRemoveEspecialidad">Cancelar</button>
-                <button class="bg-red-600 text-white px-3 py-1 rounded" @click="confirmRemoveEspecialidad">Quitar</button>
-              </div>
-            </div>
-          </div>
-          <!-- Modal de confirmación para eliminar función -->
-          <div v-if="showConfirmRemoveFuncion.value" class="fixed inset-0 bg-black bg-opacity-40 z-50 flex items-center justify-center">
-            <div class="bg-white rounded-lg shadow-lg p-6 max-w-xs w-full">
-              <h4 class="font-semibold mb-2">Confirmar acción</h4>
-              <p class="mb-4">¿Estás seguro que deseas quitar la función <b>{{ funcionToRemove.value?.nombre }}</b> de este docente?</p>
-              <div class="flex justify-end gap-2">
-                <button class="bg-gray-200 px-3 py-1 rounded" @click="cancelRemoveFuncion">Cancelar</button>
-                <button class="bg-red-600 text-white px-3 py-1 rounded" @click="confirmRemoveFuncion">Quitar</button>
-              </div>
-            </div>
-          </div>
         </form>
       </div>
     </div>
@@ -198,11 +188,10 @@
 <script setup>
 import { reactive, watch, ref, onMounted } from 'vue';
 import docenteService from '@/services/docentes';
-import userService from '@/services/userService';
-import relacionesService from '@/services/relaciones';
-import especialidadesService from '@/services/especialidades';
-import funcionesService from '@/services/funciones';
-// import api from '@/axios';
+import BusquedaUsuarios from '../usuarios/BusquedaUsuarios.vue';
+import BusquedaRelacionesLaborales from '../relaciones/BusquedaRelacionesLaborales.vue';
+import BusquedaEspecialidades from '../especialidades/BusquedaEspecialidades.vue';
+import BusquedaFunciones from '../funciones/BusquedaFunciones.vue';
 
 const props = defineProps({
   docente: Object,
@@ -213,7 +202,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['close', 'saved']);
 
-const form = reactive({
+const form = ref({
   cedula: '',
   categoria: '',
   primer_nombre: '',
@@ -230,133 +219,98 @@ const form = reactive({
   telefono: '',
   horario: '',
   activo: true,
-  usuario_id: null,
-  relacion_laboral_id: null,
   usuario: null,
   relacion_laboral: null,
-  docentes_especialidades: [],
-  docentes_funciones: [],
+  especialidades:  [],
+  funciones: [],
 });
 
-const usuarios = ref([]);
-const relaciones = ref([]);
-const especialidades = ref([]);
-const funciones = ref([]);
 const selectedUsuario = ref(null);
 const selectedRelacionLaboral = ref(null);
 const selectedEspecialidad = ref(null);
 const selectedFuncion = ref(null);
 const selectedEspecialidades = ref([]);
 const selectedFunciones = ref([]);
-const showConfirmRemoveEspecialidad = ref(false);
-const showConfirmRemoveFuncion = ref(false);
-const especialidadToRemove = ref(null);
-const funcionToRemove = ref(null);
 const mensaje = reactive({ text: '', exito: true });
 const errorCedula = ref(false);
 const errorPrimerNombre = ref(false);
 const errorApellidoPaterno = ref(false);
 const errorCorreo = ref(false);
-// Eliminados: errorUsuario y errorRelacionLaboral
 const errorApi = ref('');
 const loading = ref(false);
+const visibleUsuarioSearch = ref(false);
+const visibleRelacionLaboralSearch = ref(false);
+const visibleEspecialidadSearch = ref(false);
+const visibleFuncionSearch = ref(false);
 
 onMounted(async () => {
-  try {
-    const usuariosRes = await userService.list();
-    usuarios.value = Array.isArray(usuariosRes.data.results) ? usuariosRes.data.results : [];
+  if (props.docente){
+    form.value.apellido_materno = props.docente.apellido_materno;
+    form.value.apellido_paterno = props.docente.apellido_paterno;
+    form.value.primer_nombre = props.docente.primer_nombre;
+    form.value.segundo_nombre = props.docente.segundo_nombre;
+    form.value.cedula = props.docente.cedula;
+    form.value.categoria = props.docente.categoria;
+    form.value.correo_electronico = props.docente.correo_electronico;
+    form.value.direccion = props.docente.direccion;
+    form.value.fecha_ingreso_ie = props.docente.fecha_ingreso_ie;
+    form.value.fecha_ingreso_magisterio = props.docente.fecha_ingreso_magisterio;
+    form.value.fecha_nacimiento = props.docente.fecha_nacimiento;
+    form.value.horario = props.docente.horario;
+    form.value.nivel_educacion = props.docente.nivel_educacion;
+    form.value.titulo = props.docente.titulo;
+    form.value.telefono = props.docente.telefono;
+    form.value.activo = props.docente.activo;
 
-    const relacionesRes = await relacionesService.list();
-    relaciones.value = Array.isArray(relacionesRes.data.results) ? relacionesRes.data.results : [];
-
-    const especialidadesRes = await especialidadesService.list();
-    especialidades.value = Array.isArray(especialidadesRes.data.results) ? especialidadesRes.data.results : [];
-
-    const funcionesRes = await funcionesService.list();
-    funciones.value = Array.isArray(funcionesRes.data.results) ? funcionesRes.data.results : [];
-  } catch (e) {
-    usuarios.value = [];
-    relaciones.value = [];
-    especialidades.value = [];
-    funciones.value = [];
-  }
+    selectedEspecialidades.value = props.docente.especialidades_detalle;
+    selectedFunciones.value = props.docente.funciones_detalle;
+    selectedRelacionLaboral.value = props.docente.relacion_laboral_detalle;
+    selectedUsuario.value = props.docente.usuario_detalle;
+  }  
 });
 
-watch(
-  [() => props.docente, () => props.mode, () => usuarios.value, () => relaciones.value, () => especialidades.value, () => funciones.value],
-  ([nuevo, modo, usuariosList, relacionesList, especialidadesList, funcionesList]) => {
-    if (modo === 'update' && nuevo) {
-      Object.assign(form, nuevo);
-      // Usuario
-      const usuarioId = nuevo.usuario?.id || nuevo.usuario || '';
-      selectedUsuario.value = usuariosList.find(u => u.id === usuarioId) || null;
-      // Relación laboral
-      const relacionId = nuevo.relacion_laboral?.id || nuevo.relacion_laboral || '';
-      selectedRelacionLaboral.value = relacionesList.find(r => r.id === relacionId) || null;
-      // Mapear especialidades y funciones a objetos completos (como selectedGroups en usuarios)
-      let espIds = Array.isArray(nuevo.especialidades) ? nuevo.especialidades : (nuevo.docentes_especialidades || []);
-      let funIds = Array.isArray(nuevo.funciones) ? nuevo.funciones : (nuevo.docentes_funciones || []);
-      selectedEspecialidades.value = especialidadesList.filter(e => espIds.includes(e.id));
-      selectedFunciones.value = funcionesList.filter(f => funIds.includes(f.id));
-    } else {
-      Object.keys(form).forEach(k => {
-        form[k] = (typeof form[k] === 'boolean') ? true : '';
-      });
-      form.usuario_id = null;
-      form.relacion_laboral_id = null;
-      selectedUsuario.value = null;
-      selectedRelacionLaboral.value = null;
-      selectedEspecialidades.value = [];
-      selectedFunciones.value = [];
-    }
-    errorCedula.value = false;
-    errorPrimerNombre.value = false;
-    errorApellidoPaterno.value = false;
-    errorCorreo.value = false;
-    errorApi.value = '';
-  },
-  { immediate: true }
-);
 
 function validarCedula() {
-  errorCedula.value = !form.cedula.trim();
+  errorCedula.value = !form.value.cedula?.trim();
 }
 function validarPrimerNombre() {
-  errorPrimerNombre.value = !form.primer_nombre.trim();
+  errorPrimerNombre.value = !form.value.primer_nombre?.trim();
 }
 function validarApellidoPaterno() {
-  errorApellidoPaterno.value = !form.apellido_paterno.trim();
+  errorApellidoPaterno.value = !form.value.apellido_paterno?.trim();
 }
 function validarCorreo() {
-  errorCorreo.value = !form.correo_electronico.trim();
+  errorCorreo.value = !form.value.correo_electronico?.trim();
 }
-// Eliminadas funciones de validación de usuario y relación laboral
 
-const guardar = async () => {
+
+const guardar = async () =>{
   validarCedula();
   validarPrimerNombre();
   validarApellidoPaterno();
   validarCorreo();
-  if (errorCedula.value || errorPrimerNombre.value || errorApellidoPaterno.value || errorCorreo.value) return;
+  if (errorCedula.value || errorPrimerNombre.value 
+  || errorApellidoPaterno.value 
+  || errorCorreo.value
+  || !selectedRelacionLaboral.value
+  || !selectedUsuario.value) return;
   loading.value = true;
   errorApi.value = '';
-  // Prepara los datos para enviar arrays de IDs en especialidades y funciones
-  const dataToSend = {
-    ...form,
-    usuario: selectedUsuario.value ? selectedUsuario.value.id : null,
-    relacion_laboral: selectedRelacionLaboral.value ? selectedRelacionLaboral.value.id : null,
-    especialidades: selectedEspecialidades.value.map(e => e.id),
-    funciones: selectedFunciones.value.map(f => f.id),
-    docentes_especialidades: undefined,
-    docentes_funciones: undefined,
-  };
-  try {
-    if (props.docente && props.docente.id) {
-      await docenteService.update(props.docente.id, dataToSend);
-      mensaje.text = 'Docente actualizado correctamente.';
-    } else {
-      await docenteService.create(dataToSend);
-      mensaje.text = 'Docente creado correctamente.';
+
+  form.value.usuario = selectedUsuario.value.id;
+  form.value.relacion_laboral = selectedRelacionLaboral.value.id;
+  form.value.funciones = selectedFunciones.value.map(f => f.id);
+  form.value.especialidades = selectedEspecialidades.value.map(e => e.id);
+  try{
+    switch(props.mode){
+      case 'create':
+        await docenteService.create(form.value);
+        mensaje.text = 'Docente creado correctamente.';
+        break;
+      case 'update':
+        await docenteService.update(props.docente.id, form.value);
+        mensaje.text = 'Docente actualizado correctamente.';
+        break;
     }
     mensaje.exito = true;
     emit('saved');
@@ -364,55 +318,30 @@ const guardar = async () => {
       mensaje.text = '';
       emit('close');
     }, 1200);
-  } catch (e) {
+  }catch(e){
     errorApi.value = e?.message || 'Ocurrió un error al guardar el docente.';
     mensaje.text = errorApi.value;
     mensaje.exito = false;
     setTimeout(() => mensaje.text = '', 2500);
-  } finally {
+  }finally {
     loading.value = false;
   }
-};
-
-function confirmarActivo(event) {
-  // Si se va a desmarcar (inhabilitar)
-  if (form.activo && !event.target.checked) {
-    if (confirm('¿Está seguro de inhabilitar este registro?')) {
-      form.activo = false;
-    } else {
-      // Si cancela, deja el checkbox marcado
-      event.target.checked = true;
-    }
-  } else {
-    form.activo = event.target.checked;
-  }
 }
-// --- Métodos para especialidades y funciones ---
+
 const addEspecialidad = () => {
   if (selectedEspecialidad.value && !especialidadAgregada(selectedEspecialidad.value)) {
     selectedEspecialidades.value.push(selectedEspecialidad.value);
     selectedEspecialidad.value = null;
+    console.log(selectedEspecialidades.value);
   }
 };
 const especialidadAgregada = (esp) => {
   return selectedEspecialidades.value.some(e => e.id === esp.id);
 };
 const removeEspecialidad = (id) => {
-  const esp = selectedEspecialidades.value.find(e => e.id === id);
-  especialidadToRemove.value = esp;
-  showConfirmRemoveEspecialidad.value = true;
+  selectedEspecialidades.value = selectedEspecialidades.value.filter(e => e.id !== id);
 };
-const cancelRemoveEspecialidad = () => {
-  showConfirmRemoveEspecialidad.value = false;
-  especialidadToRemove.value = null;
-};
-const confirmRemoveEspecialidad = () => {
-  if (especialidadToRemove.value) {
-    selectedEspecialidades.value = selectedEspecialidades.value.filter(e => e.id !== especialidadToRemove.value.id);
-  }
-  showConfirmRemoveEspecialidad.value = false;
-  especialidadToRemove.value = null;
-};
+
 const addFuncion = () => {
   if (selectedFuncion.value && !funcionAgregada(selectedFuncion.value)) {
     selectedFunciones.value.push(selectedFuncion.value);
@@ -423,21 +352,43 @@ const funcionAgregada = (fun) => {
   return selectedFunciones.value.some(f => f.id === fun.id);
 };
 const removeFuncion = (id) => {
-  const fun = selectedFunciones.value.find(f => f.id === id);
-  funcionToRemove.value = fun;
-  showConfirmRemoveFuncion.value = true;
+  selectedFunciones.value = selectedFunciones.value.filter(f => f.id !== id);
 };
-const cancelRemoveFuncion = () => {
-  showConfirmRemoveFuncion.value = false;
-  funcionToRemove.value = null;
-};
-const confirmRemoveFuncion = () => {
-  if (funcionToRemove.value) {
-    selectedFunciones.value = selectedFunciones.value.filter(f => f.id !== funcionToRemove.value.id);
-  }
-  showConfirmRemoveFuncion.value = false;
-  funcionToRemove.value = null;
-};
+
+const setSelectedUser = (user) =>{
+  visibleUsuarioSearch.value = false;
+  if(!user) {
+    selectedUsuario.value = null;
+    return
+  };
+  selectedUsuario.value = user;
+}
+
+const setSelectedRelacionLaboral = (relacion) => {
+  visibleRelacionLaboralSearch.value = false;
+  if(!relacion) {
+    selectedRelacionLaboral.value = null;
+    return
+  };
+  selectedRelacionLaboral.value = relacion;
+}
+
+const setSelectedEspecialidad = (especialidad) => {
+  visibleEspecialidadSearch.value = false;
+  if(!especialidad){
+    selectedEspecialidad.value = null
+    return;
+  };
+  selectedEspecialidad.value = especialidad;
+}
+const setSelectedFuncion = (funcion) => {
+  visibleFuncionSearch.value = false;
+  if(!funcion) {
+    selectedFuncion.value = null;
+    return
+  };
+  selectedFuncion.value = funcion;
+}
 </script>
 
 <style scoped>

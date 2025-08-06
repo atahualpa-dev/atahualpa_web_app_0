@@ -1,11 +1,8 @@
 <template>
-  <!-- Contenedor principal de la lista de relaciones laborales -->
-  <div class="w-full max-w-4xl p-6 mt-4">
-    <!-- Título de la sección -->
+  <div class="w-full">
     <h2 class="base-h2 text-base mt-2 md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
       Registro de relaciones laborales
     </h2>
-    <!-- Barra de búsqueda y botón de nueva relación -->
     <section class="w-full mt-5 flex flex-wrap justify-center items-start gap-3 lg:gap-5 py-2">
       <input
         v-model="search"
@@ -21,14 +18,13 @@
         + Nueva relación
       </button>
     </section>
-    <!-- Tabla responsive de relaciones laborales -->
-    <section class="mt-2 md:mt-3 min-w-full px-3">
+    <section class="min-w-full px-3">
       <!-- Tabla con scroll SOLO en móviles -->
       <div class="block sm:hidden">
         <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
-          <div class="inline-block min-w-full py-2 align-middle">
+          <div class="block w-full py-1 align-middle">
             <div class="overflow-y-auto max-h-[80vh]">
-              <table class="min-w-full divide-y divide-gray-200 border border-gray-300">
+              <table class="w-full divide-y divide-gray-200 border border-gray-300">
                 <thead class="bg-gray-100 text-sm">
                   <tr>
                     <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Nombre</th>
@@ -70,8 +66,8 @@
       </div>
       <!-- Tabla normal en escritorio -->
       <div class="hidden sm:block">
-        <div class="w-full max-w-4xl mx-auto p-6 mt-4 flex justify-center">
-          <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
+        <div class="w-full mx-auto py-6 px-3 flex justify-center">
+          <table class="w-full bg-white shadow-xl rounded-lg overflow-hidden">
             <thead class="bg-gray-100 text-sm">
               <tr>
                 <th class="py-2 px-4">Nombre</th>
@@ -110,29 +106,24 @@
         </div>
       </div>
     </section>
-    <!-- Spinner de carga -->
     <div v-if="loading" class="flex justify-center items-center py-8">
       <span class="loader"></span>
       <span class="ml-2 text-gray-500">Cargando...</span>
     </div>
-    <!-- Mensaje de error de la API -->
     <div v-if="errorApi" class="text-center text-red-600 py-2">{{ errorApi }}</div>
-    <!-- Formulario de agregar/editar relación -->
     <RelacionesForm
       v-if="mostrarFormulario"
       :relacion="relacionSeleccionada"
       @close="cerrarFormulario"
       @saved="() => cargarRelaciones(currentPage, search)"
     />
-    <!-- Diálogo de confirmación de borrado -->
     <RelacionesDeleteDialog
       v-if="mostrarEliminar"
       :relacion="relacionSeleccionada"
       @close="cerrarEliminar"
       @deleted="() => cargarRelaciones(currentPage, search)"
     />
-    <!-- Paginación -->
-    <div class="flex justify-center items-center gap-2 mt-4">
+    <div class="flex flex-wrap justify-center items-center gap-2 mt-4">
       <button class="px-3 py-1 rounded" :disabled="currentPage === 1 || loading" @click="prevPage"
         :class="{ 'cursor-not-allowed': currentPage === 1 || loading }" aria-label="Página anterior">
         <img :src="backArrowIcon" alt="previous page" class="w-9 h-9 hover:scale-105" />
@@ -164,7 +155,6 @@ table {
   }
   
   table {
-    display: block;
     white-space: nowrap;
   }
   
@@ -207,7 +197,6 @@ tr:not(:first-child):hover {
 </style>
 
 <script setup>
-// Importaciones de Vue y componentes relacionados
 import { ref, onMounted, watch } from 'vue';
 import RelacionesForm from './RelacionesForm.vue';
 import RelacionesDeleteDialog from './RelacionesDeleteDialog.vue';
@@ -273,8 +262,12 @@ const cargarRelaciones = async (page = 1, query = null) => {
 onMounted(() => cargarRelaciones(1));
 
 // Recargar al cambiar el término de búsqueda (con debounce)
+let debouncerTimer = null
 watch(search, (newSearch) => {
-  setTimeout(() => cargarRelaciones(1, newSearch), 900);
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => {
+    await cargarRelaciones(1, newSearch);
+  }, 900);
 });
 
 // Ir a la página siguiente

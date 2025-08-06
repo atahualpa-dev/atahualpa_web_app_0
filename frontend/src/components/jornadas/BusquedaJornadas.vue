@@ -14,7 +14,7 @@
         <li v-for="jornada in jornadas" :key="jornada.id"
             class="text-sm text-gray-500 font-medium m-0.5 py-0.5 hover:bg-amber-100 rounded-lg hover:cursor-pointer"
             @click="selectItem(jornada)">
-          {{ jornada.nombre }} ({{ jornada.hora_inicio }} - {{ jornada.hora_finalizacion }})
+          {{ jornada.nombre }} ({{ jornada.hora_inicio.split(':',[2]).join(':') }} - {{ jornada.hora_fin.split(':',[2]).join(':') }})
         </li>
       </ul>
 
@@ -65,5 +65,10 @@ const nextPage = () => currentPage.value < totalPages.value && loadData(currentP
 const prevPage = () => currentPage.value > 1 && loadData(currentPage.value - 1);
 
 onMounted(() => loadData(1));
-watch(search, () => setTimeout(() => loadData(1), 900));
+
+watch(search, () => {
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => await loadData(1), 900)
+});
+
 </script>

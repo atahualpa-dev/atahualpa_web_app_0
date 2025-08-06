@@ -65,5 +65,9 @@ const nextPage = () => currentPage.value < totalPages.value && loadData(currentP
 const prevPage = () => currentPage.value > 1 && loadData(currentPage.value - 1);
 
 onMounted(() => loadData(1));
-watch(search, () => setTimeout(() => loadData(1), 900));
+let debouncerTimer = null;
+watch(search, () =>{ 
+  clearTimeout(debouncerTimer);
+  debouncerTimer =setTimeout(async () => await loadData(1), 900)
+});
 </script>

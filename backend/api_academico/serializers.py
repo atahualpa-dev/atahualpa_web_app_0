@@ -2,6 +2,10 @@ from rest_framework import serializers
 from . import models as academico_models
 from api_usuarios.models import CustomUser
 from . import simple_serializers
+import api_usuarios.simple_serializers as usuarios_serializers
+import api_horarios.models as horarios_models
+import api_horarios.serializers as horarios_serializers
+import api_horarios.simple_serializers as horarios_simple_serializers
 
 class RelacionLaboralSerializer(serializers.ModelSerializer):
     class Meta:
@@ -63,6 +67,7 @@ class DocenteSerializer(serializers.ModelSerializer):
     relacion_laboral_detalle = serializers.SerializerMethodField()
     funciones_detalle = serializers.SerializerMethodField()
     especialidades_detalle = serializers.SerializerMethodField()
+    usuario_detalle = serializers.SerializerMethodField()
     def validate(self, attrs):
         cedula = attrs.get('cedula')
         qs = academico_models.Docente.objects.filter(cedula=cedula, activo=True)
@@ -99,6 +104,8 @@ class DocenteSerializer(serializers.ModelSerializer):
     def get_especialidades_detalle(self, instance):
         especialidades_activas = instance.especialidades.filter(activo=True)
         return simple_serializers.EspecialidadSimpleSerializer(especialidades_activas, many=True).data
+    def get_usuario_detalle(self, instance):
+        return usuarios_serializers.CustomUserSimpleSerializer(instance.usuario).data
 
 class PeriodoLectivoSerializer(serializers.ModelSerializer):
     class Meta:
@@ -114,6 +121,7 @@ class PeriodoLectivoSerializer(serializers.ModelSerializer):
         return attrs
 
 class JornadaSerializer(serializers.ModelSerializer):
+    bloques_horarios_detalle = serializers.SerializerMethodField()
     class Meta:
         model = academico_models.Jornada
         fields = '__all__'
@@ -125,6 +133,10 @@ class JornadaSerializer(serializers.ModelSerializer):
         if qs.exists():
             raise serializers.ValidationError({'error': 'La jornada ya existe.'})
         return attrs
+    def get_bloques_horarios_detalle(self, instance):
+        if horarios_models.BloqueHorario.objects.filter(jornada=instance, activo=True).exists():
+            horarios= horarios_models.BloqueHorario.objects.filter(jornada=instance, activo=True, dia='LUNES')
+            return horarios_simple_serializers.BloqueHorarioSimpleSerializer(horarios, many=True).data
 
 class CursoSerializer(serializers.ModelSerializer):
     class Meta:

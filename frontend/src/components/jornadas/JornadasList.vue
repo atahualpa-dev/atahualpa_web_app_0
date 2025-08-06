@@ -1,6 +1,6 @@
 <template>
   <!-- Contenedor principal de la vista de jornadas -->
-<div class="w-full max-w-4xl p-6 mt-4">
+<div class="w-full max-w-4xl">
   <!-- Título de la sección -->
   <h2 class="base-h2 text-base mt-2 md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
     Registro de jornadas
@@ -29,9 +29,9 @@
     <div v-else>
       <div class="block sm:hidden">
         <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
-          <div class="inline-block min-w-full py-2 align-middle">
+          <div class="block w-full py-2 align-middle">
             <div class="overflow-y-auto max-h-[80vh]">
-              <table class="min-w-full divide-y divide-gray-200 border border-gray-300">
+              <table class="w-full divide-y divide-gray-200 border border-gray-300">
                 <thead class="bg-gray-100 text-sm">
                   <tr>
                     <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">ID</th>
@@ -78,48 +78,49 @@
         </div>
       </div>
       <div class="hidden sm:block">
-        <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden mx-auto">
-          <thead class="bg-gray-100 text-sm">
-            <tr>
-              <th class="py-2 px-4">ID</th>
-              <th class="py-2 px-4 text-center">Nombre</th>
-              <th class="py-2 px-4 text-center">Hora Inicio</th>
-              <th class="py-2 px-4 text-center">Hora Finalización</th>
-              <th class="py-2 px-4 text-center">Activo</th>
-              <th class="py-2 px-4 text-center">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="!loading && jornadas.length === 0">
-              <td colspan="6" class="text-center py-6 text-gray-500">No hay jornadas para mostrar.</td>
-            </tr>
-            <tr v-else v-for="jornada in jornadas" :key="jornada.id" class="text-xs text-gray-800 border-b border-gray-300">
-              <td class="py-2 px-4">{{ jornada.id }}</td>
-              <td class="py-2 px-4 text-center">{{ jornada.nombre }}</td>
-              <td class="py-2 px-4 text-center">{{ jornada.hora_inicio }}</td>
-              <td class="py-2 px-4 text-center">{{ jornada.hora_finalizacion }}</td>
-              <td class="py-2 px-4 text-center">
-                <span :class="jornada.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="px-2 py-1 rounded text-xs font-semibold">
-                  {{ jornada.activo ? 'Sí' : 'No' }}
-                </span>
-              </td>
-              <td class="py-2 px-4 text-center">
-                <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
-                  <button @click="abrirFormulario(jornada)"
-                    class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
-                    title="Editar" aria-label="Editar jornada" :disabled="loading">
-                    <img :src="editIcon" class="w-7 h-7" alt="Editar" />
-                  </button>
-                  <button @click="abrirEliminar(jornada)"
-                    class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
-                    title="Eliminar" aria-label="Eliminar jornada" :disabled="loading">
-                    <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
-                  </button>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="w-full py-6 px-3 overflow-x-auto">
+          <table class="w-full bg-white shadow-xl rounded-lg overflow-hidden mx-auto">
+            <thead class="bg-gray-100 text-sm">
+              <tr>
+                <th class="py-2 px-4 text-center">Nombre</th>
+                <th class="py-2 px-4 text-center">Hora Inicio</th>
+                <th class="py-2 px-4 text-center">Hora Finalización</th>
+                <th class="py-2 px-4 text-center">Activo</th>
+                <th class="py-2 px-4 text-center">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-if="!loading && jornadas.length === 0">
+                <td colspan="6" class="text-center py-6 text-gray-500">No hay jornadas para mostrar.</td>
+              </tr>
+              <tr v-else v-for="jornada in jornadas" :key="jornada.id" class="text-xs text-gray-800 border-b border-gray-300">
+                <td class="py-2 px-4 text-center">{{ jornada.nombre }}</td>
+                <td class="py-2 px-4 text-center">{{ jornada.hora_inicio.split(':',[2]).join(':') }}</td>
+                <td class="py-2 px-4 text-center">{{ jornada.hora_fin.split(':',[2]).join(':') }}</td>
+                <td class="py-2 px-4 text-center">
+                  <span :class="jornada.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="px-2 py-1 rounded text-xs font-semibold">
+                    {{ jornada.activo ? 'Sí' : 'No' }}
+                  </span>
+                </td>
+                <td class="py-2 px-4 text-center">
+                  <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+                    <button @click="abrirFormulario(jornada)"
+                      class="bg-yellow-400 hover:bg-yellow-500 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-yellow-400"
+                      title="Editar" aria-label="Editar jornada" :disabled="loading">
+                      <img :src="editIcon" class="w-7 h-7" alt="Editar" />
+                    </button>
+                    <button @click="abrirEliminar(jornada)"
+                      class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
+                      title="Eliminar" aria-label="Eliminar jornada" :disabled="loading">
+                      <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
       </div>
     </div>
   </section>
@@ -143,7 +144,7 @@
     @deleted="() => cargarJornadas(currentPage, search)"
   />
   <!-- Paginación -->
-  <div class="flex justify-center items-center gap-2 mt-4">
+  <div class="flex flex-wrap justify-center items-center gap-2 mt-4">
     <button class="px-3 py-1 rounded" :disabled="currentPage === 1 || loading" @click="prevPage"
       :class="{ 'cursor-not-allowed': currentPage === 1 || loading }">
       <img :src="backArrowIcon" alt="previous page" class="w-9 h-9 hover:scale-105" />
@@ -177,7 +178,6 @@ table {
   }
   
   table {
-    display: block;
     white-space: nowrap;
   }
   
@@ -253,8 +253,10 @@ const cargarJornadas = async (page = 1, query = null) => {
 
 onMounted(() => cargarJornadas(1));
 
+let debounceTimer = null;
 watch(search, (newSearch) => {
-  setTimeout(() => cargarJornadas(1, newSearch), 900);
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(async () => await cargarJornadas(1, newSearch), 900);
 });
 
 function nextPage() {

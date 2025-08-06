@@ -50,27 +50,20 @@
               <label class="block text-sm font-semibold mb-1">Fecha Nacimiento*</label>
               <input v-model="form.fecha_nacimiento" type="date" class="input-form" />
             </div>
-            <div>
+
+            <div class="relative">
               <label class="block text-sm font-semibold mb-1">Representante*</label>
-              <select v-model="form.representante" required class="input-form" :class="{'border-red-500': errorRepresentante}">
-                <option disabled value="">Seleccione un representante</option>
-                <option v-for="rep in representantes" :key="rep.id" :value="rep.id">
-                  {{ rep.primer_nombre }} {{ rep.apellido_paterno }}
-                </option>
-              </select>
-              <p v-if="errorRepresentante" class="text-xs text-red-600 mt-1">El representante es obligatorio.</p>
+              <input type="text" class="input-form placeholder:text-gray-800"
+              placeholder="Seleccione el representante del estudiante"
+              readonly
+              @click="visibleRepresentanteSearch = true"
+              :value="selectedRepresentante? `${selectedRepresentante.primer_nombre} ${selectedRepresentante.apellido_paterno}` : ''"/>
+              <div v-if="visibleRepresentanteSearch"  class="absolute inset-0 z-10">
+                <BusquedaRepresentantes @selectedRepresentante="setSelectedRepresentante" />
+              </div>
             </div>
           </div>
-          <div class="flex items-center gap-2 mt-2">
-            <input
-              type="checkbox"
-              :checked="form.activo"
-              id="activo"
-              class="accent-blue-600"
-              @change="confirmarActivo($event)"
-            />
-            <label for="activo" class="text-sm">Activo</label>
-          </div>
+
           <div v-if="errorApi" class="text-xs text-red-600 mt-2">{{ errorApi }}</div>
           <div class="flex justify-end gap-2 mt-6">
             <button type="button" @click="$emit('close')" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition focus:outline focus:ring-2 focus:ring-red-400">Cancelar</button>
@@ -94,6 +87,7 @@
 import { reactive, watch, ref, onMounted } from 'vue';
 import estudianteService from '@/services/estudiantes';
 import representantesService from '@/services/representantes';
+import BusquedaRepresentantes from '../representantes/BusquedaRepresentantes.vue';
 
 const props = defineProps({ estudiante: Object });
 const emit = defineEmits(['close', 'saved']);
@@ -118,51 +112,27 @@ const errorApellidoPaterno = ref(false);
 const errorRepresentante = ref(false);
 const errorApi = ref('');
 const loading = ref(false);
-const representantes = ref([]);
 const mensaje = ref('');
 const exito = ref(true);
+const visibleRepresentanteSearch = ref(false);
+const selectedRepresentante = ref(null);
 
 onMounted(async () => {
-  try {
-    const res = await representantesService.list();
-    representantes.value = Array.isArray(res.data.results) ? res.data.results : [];
-  } catch (e) {
-    representantes.value = [];
+  if (props.estudiante) {
+    form.id = props.estudiante.id;
+    form.cedula = props.estudiante.cedula;
+    form.primer_nombre = props.estudiante.primer_nombre;
+    form.segundo_nombre = props.estudiante.segundo_nombre;
+    form.apellido_paterno = props.estudiante.apellido_paterno;
+    form.apellido_materno = props.estudiante.apellido_materno;
+    form.correo_electronico = props.estudiante.correo_electronico;
+    form.telefono = props.estudiante.telefono;
+    form.fecha_nacimiento = props.estudiante.fecha_nacimiento;
+    form.activo = props.estudiante.activo;
+    form.representante = props.estudiante.representante_detalle?.id;
+    selectedRepresentante.value = props.estudiante.representante_detalle? props.estudiante.representante_detalle : null;
   }
 });
-
-watch(() => props.estudiante, (nuevo) => {
-  if (nuevo) {
-    Object.assign(form, nuevo);
-    // Asegura que form.representante sea el id del representante
-    if (nuevo.representante_detalle && nuevo.representante_detalle.id) {
-      form.representante = nuevo.representante_detalle.id;
-    } else if (nuevo.representante) {
-      form.representante = nuevo.representante;
-    } else {
-      form.representante = '';
-    }
-  } else {
-    form.id = null;
-    form.cedula = '';
-    form.primer_nombre = '';
-    form.segundo_nombre = '';
-    form.apellido_paterno = '';
-    form.apellido_materno = '';
-    form.correo_electronico = '';
-    form.telefono = '';
-    form.fecha_nacimiento = '';
-    form.representante = '';
-    form.activo = true;
-  }
-  errorCedula.value = false;
-  errorPrimerNombre.value = false;
-  errorApellidoPaterno.value = false;
-  errorRepresentante.value = false;
-  errorApi.value = '';
-  mensaje.value = '';
-  exito.value = true;
-}, { immediate: true });
 
 function validarCedula() {
   errorCedula.value = !form.cedula.trim();
@@ -209,18 +179,15 @@ const guardar = async () => {
   }
 };
 
-function confirmarActivo(event) {
-  // Si se va a desmarcar (inhabilitar)
-  if (form.activo && !event.target.checked) {
-    if (confirm('¿Está seguro de inhabilitar este registro?')) {
-      form.activo = false;
-    } else {
-      // Si cancela, deja el checkbox marcado
-      event.target.checked = true;
-    }
-  } else {
-    form.activo = event.target.checked;
+const setSelectedRepresentante = (representante) =>{
+  visibleRepresentanteSearch.value = false;
+  if (!representante){
+    selectedRepresentante.value = null
+    form.representante = null
+    return
   }
+  form.representante = representante.id
+  selectedRepresentante.value = representante
 }
 </script>
 

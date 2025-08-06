@@ -75,8 +75,8 @@ def generar_horarios(request):
     def bloque_valido_para_docente(docente, jornada_grado, bloque):
         if docente.horario == 'AMBOS':
             return True
-        return (docente.horario.upper() == jornada_grado.nombre.upper() 
-                and docente.horario.upper() == bloque.jornada.nombre.upper())
+        return (docente.horario.upper() == jornada_grado.categoria.upper()
+                and docente.horario.upper() == bloque.jornada.categoria.upper())
     # Definir variables del modelo
     periodos_pedagogicos = {}
     bloques_usados = {} 
@@ -126,7 +126,7 @@ def generar_horarios(request):
                     if key in periodos_pedagogicos:
                         expr.append(periodos_pedagogicos[key])
             if not expr:
-                logs.append(f"Error: Sin opciones de asignación, {detalle.asignatura.nombre} en grado {grado.nombre}")
+                logs.append(f"Error: Sin opciones de asignación, {detalle.asignatura.nombre} en grado {grado.curso.nombre} - {grado.paralelo}")
             model.Add(sum(expr) == detalle.nro_periodos)
     # Ningún docente puede dar 2 clases al mismo tiempo
     for docente in docentes:
@@ -157,7 +157,7 @@ def generar_horarios(request):
             if key[0] == docente.id:
                 expr.append(var)
         if expr:
-            model.Add(sum(expr) >= 19)  # Mínimo 19 periodos por docente, se puede ajustar
+            model.Add(sum(expr) >= 18)  # Mínimo 19 periodos por docente, se puede ajustar
     # Límites de la carga horario docente
     MAX_PERIODOS_DOCENTES = 25
     MAX_PERIODOS_DIRECTIVOS = 6

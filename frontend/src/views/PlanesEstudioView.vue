@@ -22,15 +22,15 @@
         </router-link>
       </section>
 
-      <section class="mt-2 md:mt-3 min-w-full px-3">
+      <section class=" w-full px-3">
         <div v-if="loading" class="text-center py-8">Cargando planes de estudio...</div>
         <div v-else-if="errorLoading" class="text-red-500 text-center py-8">Error al cargar los planes de estudio</div>
         <div v-else>
           <div class="block sm:hidden">
             <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
-              <div class="inline-block min-w-full py-2 align-middle">
+              <div class="block w-full py-2 align-middle">
                 <div class="overflow-y-auto max-h-[80vh]">
-                  <table class="min-w-full divide-y divide-gray-200 border border-gray-300">
+                  <table class="w-full divide-y divide-gray-200 border border-gray-300">
                     <thead class="bg-gray-100 text-sm">
                       <tr>
                         <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Curso</th>
@@ -40,7 +40,10 @@
                       </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
-                      <tr v-for="plan in planesEstudio" :key="plan.id" :class="{'bg-gray-100': plan.id % 2 === 0}">
+                      <tr v-if="planesEstudio.length === 0">
+                      <td colspan="4" class="text-center py-6 text-gray-500">No hay planes de estudio para mostrar.</td>
+                    </tr>
+                      <tr v-else v-for="plan in planesEstudio" :key="plan.id" :class="{'bg-gray-100': plan.id % 2 === 0}">
                         <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900 border">{{ plan.curso_detalle?.nombre }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ plan.curso_detalle?.subnivel }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ plan.periodos_pedagogicos_requeridos }}</td>
@@ -67,8 +70,8 @@
             </div>
           </div>
           <div class="hidden sm:block">
-            <div class="w-full max-w-4xl mx-auto p-6 mt-4">
-              <table class="min-w-full bg-white shadow-xl rounded-lg overflow-hidden">
+            <div class="w-full mx-auto py-6 px-3">
+              <table class="w-full bg-white shadow-xl rounded-lg overflow-hidden">
                 <thead class="bg-gray-100 text-sm">
                   <tr>
                     <th class="py-2 px-4">Curso</th>
@@ -78,7 +81,10 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-for="plan in planesEstudio" :key="plan.id" class="text-xs text-gray-800 border-b border-gray-300">
+                  <tr v-if="planesEstudio.length === 0">
+                    <td colspan="4" class="text-center py-6 text-gray-500">No hay planes de estudio para mostrar.</td>
+                  </tr>
+                  <tr v-else v-for="plan in planesEstudio" :key="plan.id" class="text-xs text-gray-800 border-b border-gray-300">
                     <td class="py-2 px-4">{{ plan.curso_detalle?.nombre }}</td>
                     <td class="py-2 px-4 text-center">{{ plan.curso_detalle?.subnivel }}</td>
                     <td class="py-2 px-4 text-center">{{ plan.periodos_pedagogicos_requeridos }}</td>
@@ -197,10 +203,12 @@ function handleNotification(result, message) {
   }
 }
 
+let debouncerTimer = null;
 watch(() => search.value, (newSearch) => {
-  setTimeout(() => {
-    loadPlanesEstudio(1, newSearch);
-  }, 1500);
+  clearTimeout(debouncerTimer);
+  debouncerTimer = setTimeout(async () => {
+    await loadPlanesEstudio(1, newSearch);
+  }, 900);
 });
 
 function nextPage() {
@@ -231,7 +239,6 @@ table {
   }
   
   table {
-    display: block;
     white-space: nowrap;
   }
   
