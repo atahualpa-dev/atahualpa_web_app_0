@@ -4,7 +4,7 @@
       <SideBarView />
     </div>
     <main id="content" class="md:fixed inset-0 md:ml-[25%] lg:ml-[20%] p-4 overflow-y-auto flex flex-col items-center">
-      <div class="bg-white border border-gray-200 rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto mt-8">
+      <div class="bg-white border border-gray-200 rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto mt-4">
         <div class="sticky top-0 bg-white z-10 border-b border-gray-200 px-6 py-4 flex justify-between items-center">
           <h2 class="text-lg font-semibold text-gray-800 text-center w-full">Mi Horario</h2>
         </div>

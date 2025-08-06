@@ -294,9 +294,7 @@ const verifyPeriodos = () =>{
 }
 
 const verifyNumberField = (value) => {
-  if (!value) return false;
-  if(value <= 0) return false;
-  return value % 1 === 0;
+  return typeof value === 'number' && value >= 0 && Number.isInteger(value);
 }
 
 const isSaveButtonDisabled = computed(() => {

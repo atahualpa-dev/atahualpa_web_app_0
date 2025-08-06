@@ -95,7 +95,8 @@ onMounted( () =>{
     hora_inicio.value = props.jornada.hora_inicio;
     hora_fin.value = props.jornada.hora_fin;
     activo.value = props.jornada.activo;
-    bloquesHorarios.value = props.jornada.bloques_horarios_detalle.map(bh => {
+    if (props.jornada.bloques_horarios_detalle) {
+      bloquesHorarios.value = props.jornada.bloques_horarios_detalle.map(bh => {
       const bloque = {
         index: indexBloque.value,
         id: bh.id,
@@ -105,6 +106,7 @@ onMounted( () =>{
       indexBloque.value++;
       return bloque
     });
+    }
     categoria.value = props.jornada.categoria
   }
 })

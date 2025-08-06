@@ -32,6 +32,7 @@
                   <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Primer Nombre</th>
                   <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Apellido Paterno</th>
                   <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Correo</th>
+                  <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Título</th>
                   <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">Categoría</th>
                   <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Acciones</th>
                 </tr>
@@ -45,6 +46,7 @@
                   <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border">{{ docente.primer_nombre }}</td>
                   <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border">{{ docente.apellido_paterno }}</td>
                   <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border">{{ docente.correo_electronico }}</td>
+                  <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border">{{ docente.titulo }}</td>
                   <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border">
                     <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-semibold">
                       {{ docente.categoria }}
@@ -81,6 +83,9 @@
               <th class="py-2 px-4">Primer Nombre</th>
               <th class="py-2 px-4">Apellido Paterno</th>
               <th class="py-2 px-4">Correo</th>
+              <th class="py-2 px-4">Título</th>
+              <th class="py-2 px-4">Especialidades</th>
+              <th class="py-2 px-4">Horario</th>
               <th class="py-2 px-4">Categoría</th>
               <th class="py-2 px-4">Acciones</th>
             </tr>
@@ -94,6 +99,14 @@
               <td class="py-2 px-4">{{ docente.primer_nombre }}</td>
               <td class="py-2 px-4">{{ docente.apellido_paterno }}</td>
               <td class="py-2 px-4">{{ docente.correo_electronico }}</td>
+              <td class="py-2 px-4">{{ docente.titulo }}</td>
+              <td class="py-2 px-4 flex flex-col gap-1">
+                <span v-for="especialidad in docente.especialidades_detalle" :key="especialidad.id"
+                  class="bg-gray-100  text-gray-800 px-2 py-1 rounded text-xs font-semibold">
+                  {{ especialidad.nombre }}
+                </span>
+              </td>
+              <td class="py-2 px-4">{{ docente.horario }}</td>
               <td class="py-2 px-4">
                 <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-semibold">
                   {{ docente.categoria }}

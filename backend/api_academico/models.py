@@ -92,13 +92,13 @@ class Jornada (models.Model):
     nombre = models.CharField(max_length=60, unique=True)
     hora_inicio = models.TimeField()
     hora_fin = models.TimeField()
-    categoria = models.CharField(max_length=30, null=True, blank=True)
+    categoria = models.CharField(max_length=30, null=True, blank=True) #MATUTINA o VESPERTINA
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'jornadas'
         ordering = ['id']
     def __str__(self):
-        return f"{self.nombre} ({self.hora_inicio}-{self.hora_finalizacion})"
+        return f"{self.nombre} ({self.hora_inicio}-{self.hora_fin})"
 
 class Curso(models.Model):
     nombre = models.CharField(max_length=60, unique=True)

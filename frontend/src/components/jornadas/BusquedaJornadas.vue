@@ -14,7 +14,7 @@
         <li v-for="jornada in jornadas" :key="jornada.id"
             class="text-sm text-gray-500 font-medium m-0.5 py-0.5 hover:bg-amber-100 rounded-lg hover:cursor-pointer"
             @click="selectItem(jornada)">
-          {{ jornada.nombre }} ({{ jornada.hora_inicio }} - {{ jornada.hora_finalizacion }})
+          {{ jornada.nombre }} ({{ jornada.hora_inicio.split(':',[2]).join(':') }} - {{ jornada.hora_fin.split(':',[2]).join(':') }})
         </li>
       </ul>
 
