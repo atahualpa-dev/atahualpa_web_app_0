@@ -73,7 +73,6 @@ const getGradosByPeriodoLectivo =async (periodoLectivoId) => {
       throw new Error("Fallo al obtener los grados por periodo lectivo");
     }
     results = response.data.grados;
-    console.log(results);
   }catch(error){
     console.error("Error al obtener grados por periodo lectivo:", error);
   }
