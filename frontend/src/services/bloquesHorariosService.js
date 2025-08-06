@@ -3,7 +3,7 @@ import api from "../axios";
 const getBloquesHorarios = async () =>{
     let results = null;
     try{
-        const response = await api.get('/horarios/bloques-horarios/');
+        const response = await api.get('/horarios/bloques-horarios/all');
         if(response.status !== 200){
             throw new Error("Fallo al obtener los bloques de horarios");
         }
