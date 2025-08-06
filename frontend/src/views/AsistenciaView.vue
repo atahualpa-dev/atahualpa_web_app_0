@@ -9,29 +9,37 @@
         <strong>Bloque:</strong> {{ bloqueHorario?.dia }} {{ bloqueHorario?.hora_inicio }} - {{ bloqueHorario?.hora_fin }}<br>
         <strong>Fecha:</strong> {{ fechaActual }}
       </div>
-      <form @submit.prevent="enviarAsistencia">
-        <table class="min-w-full border border-gray-300 mb-4">
-          <thead class="bg-gray-100">
-            <tr>
-              <th class="py-2 px-4 border">Estudiante</th>
-              <th class="py-2 px-4 border">Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(est, idx) in estudiantes" :key="est.id">
-              <td class="py-2 px-4 border">{{ est.primer_nombre }} {{ est.apellido_paterno }}</td>
-              <td class="py-2 px-4 border">
-                <select v-model="asistencia[est.id]" class="border rounded px-2 py-1">
-                  <option value="presente">Presente</option>
-                  <option value="ausente">Ausente</option>
-                  <option value="atraso">Atraso</option>
-                </select>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Registrar Asistencia</button>
-      </form>
+      <div v-if="asistenciaRegistrada && !modoEdicion">
+        <div class="text-green-700 font-semibold mb-4">La asistencia ya ha sido registrada para este bloque, asignatura y fecha.</div>
+        <button @click="activarEdicion" class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600">Editar Asistencia</button>
+      </div>
+      <div v-else>
+        <form @submit.prevent="enviarAsistencia">
+          <table class="min-w-full border border-gray-300 mb-4">
+            <thead class="bg-gray-100">
+              <tr>
+                <th class="py-2 px-4 border">Estudiante</th>
+                <th class="py-2 px-4 border">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(est, idx) in estudiantes" :key="est.id">
+                <td class="py-2 px-4 border">{{ est.primer_nombre }} {{ est.apellido_paterno }}</td>
+                <td class="py-2 px-4 border">
+                  <select v-model="asistencia[est.id]" class="border rounded px-2 py-1">
+                    <option value="presente">Presente</option>
+                    <option value="ausente">Ausente</option>
+                    <option value="atraso">Atraso</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+            {{ modoEdicion ? 'Guardar Cambios' : 'Registrar Asistencia' }}
+          </button>
+        </form>
+      </div>
       <div v-if="success" class="text-green-600 mt-4">¡Asistencia registrada correctamente!</div>
     </div>
   </div>
@@ -60,6 +68,45 @@ const fechaActual = new Date().toISOString().slice(0, 10);
 const asignaturaId = route.query.asignatura_id;
 const bloqueId = route.query.bloque_id;
 
+const asistenciaRegistrada = ref(false);
+const modoEdicion = ref(false);
+let registrosExistentes = ref([]);
+
+const cargarAsistenciaExistente = async () => {
+  // Consulta si ya existe asistencia para este bloque, asignatura, fecha y docente
+  try {
+    const params = {
+      asignatura: asignaturaId,
+      bloque_horario: bloqueId,
+      fecha: fechaActual,
+      docente: userStore.id
+    };
+    const resp = await asistenciaService.list(params);
+    // Soporta tanto respuesta paginada (results) como lista directa
+    const registros = Array.isArray(resp.data)
+      ? resp.data
+      : (resp.data.results || []);
+    if (registros.length > 0) {
+      asistenciaRegistrada.value = true;
+      registrosExistentes.value = registros;
+      // Prellenar los selects si se va a editar
+      registros.forEach(reg => {
+        asistencia.value[reg.estudiante] = reg.estado;
+      });
+    } else {
+      asistenciaRegistrada.value = false;
+      registrosExistentes.value = [];
+    }
+  } catch (e) {
+    error.value = 'Error al consultar asistencia existente';
+  }
+};
+
+const activarEdicion = () => {
+  modoEdicion.value = true;
+  // Los selects ya están prellenados en cargarAsistenciaExistente
+};
+
 onMounted(async () => {
   loading.value = true;
   error.value = '';
@@ -76,6 +123,8 @@ onMounted(async () => {
     estudiantes.value.forEach(est => {
       asistencia.value[est.id] = 'presente';
     });
+    // Consultar si ya existe asistencia
+    await cargarAsistenciaExistente();
   } catch (e) {
     error.value = e?.response?.data?.error || 'Error al cargar los estudiantes';
   }
@@ -86,19 +135,33 @@ const enviarAsistencia = async () => {
   success.value = false;
   error.value = '';
   try {
-    const registros = estudiantes.value.map(est => ({
-      docente: userStore.id,
-      estudiante: est.id,
-      asignatura: asignaturaId,
-      bloque_horario: bloqueId,
-      fecha: fechaActual,
-      estado: asistencia.value[est.id],
-    }));
-    // Enviar cada registro (puedes optimizar con un endpoint batch si lo implementas)
-    for (const reg of registros) {
-      await asistenciaService.create(reg);
+    if (asistenciaRegistrada.value && modoEdicion.value) {
+      // Editar los registros existentes
+      for (const reg of registrosExistentes.value) {
+        await asistenciaService.update(reg.id, {
+          ...reg,
+          estado: asistencia.value[reg.estudiante]
+        });
+      }
+      success.value = true;
+      modoEdicion.value = false;
+      await cargarAsistenciaExistente();
+    } else {
+      // Crear nuevos registros
+      const registros = estudiantes.value.map(est => ({
+        docente: userStore.id,
+        estudiante: est.id,
+        asignatura: asignaturaId,
+        bloque_horario: bloqueId,
+        fecha: fechaActual,
+        estado: asistencia.value[est.id],
+      }));
+      for (const reg of registros) {
+        await asistenciaService.create(reg);
+      }
+      success.value = true;
+      await cargarAsistenciaExistente();
     }
-    success.value = true;
   } catch (e) {
     error.value = e?.response?.data?.error || 'Error al registrar la asistencia';
   }
