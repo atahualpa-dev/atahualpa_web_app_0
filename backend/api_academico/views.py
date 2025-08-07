@@ -440,7 +440,11 @@ class IsDocenteOrAdmin(BasePermission):
 
 class IsAdminOnly(BasePermission):
     def has_permission(self, request, view):
-        return request.user.is_authenticated and request.user.is_staff
+        es_admin = request.user.is_authenticated and (
+            request.user.is_staff or
+            request.user.groups.filter(name__iexact='administrativo').exists()
+        )
+        return es_admin
 
 class AsistenciaViewSet(viewsets.ModelViewSet):
     queryset = models.Asistencia.objects.all().order_by('-fecha', 'bloque_horario')
@@ -448,6 +452,34 @@ class AsistenciaViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated, IsDocenteOrAdmin]
     filter_backends = [filters.SearchFilter]
     search_fields = ['fecha', 'docente__id', 'asignatura__id', 'bloque_horario__id', 'estudiante__id']
+
+    @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated, IsAdminOnly])
+    def faltas_atrasos(self, request):
+        """
+        Devuelve registros de asistencia con estado 'ausente' o 'atraso' y justificación vacía o nula.
+        Permite filtrar por fecha, curso, asignatura, estudiante, etc.
+        """
+        from .serializers import AsistenciaFaltaAtrasoSerializer
+        queryset = models.Asistencia.objects.filter(
+            estado__in=['ausente', 'atraso'],
+        ).filter(
+            models_dj.Q(justificacion__isnull=True) | models_dj.Q(justificacion='')
+        ).select_related('estudiante', 'asignatura')
+        # Filtros opcionales
+        fecha = request.query_params.get('fecha')
+        asignatura_id = request.query_params.get('asignatura')
+        bloque_id = request.query_params.get('bloque_horario')
+        estudiante_id = request.query_params.get('estudiante')
+        if fecha:
+            queryset = queryset.filter(fecha=fecha)
+        if asignatura_id:
+            queryset = queryset.filter(asignatura_id=asignatura_id)
+        if bloque_id:
+            queryset = queryset.filter(bloque_horario_id=bloque_id)
+        if estudiante_id:
+            queryset = queryset.filter(estudiante_id=estudiante_id)
+        serializer = AsistenciaFaltaAtrasoSerializer(queryset, many=True)
+        return Response(serializer.data)
 
     def get_queryset(self):
         queryset = models.Asistencia.objects.all()
@@ -486,12 +518,14 @@ class AsistenciaViewSet(viewsets.ModelViewSet):
 
     def update(self, request, *args, **kwargs):
         # Solo administrativos pueden justificar
-        if not request.user.is_staff:
+        es_admin = request.user.is_staff or request.user.groups.filter(name__iexact='administrativo').exists()
+        if not es_admin:
             return Response({'error': 'Solo administrativos pueden justificar.'}, status=status.HTTP_403_FORBIDDEN)
         return super().update(request, *args, **kwargs)
 
     def partial_update(self, request, *args, **kwargs):
         # Solo administrativos pueden justificar
-        if not request.user.is_staff:
+        es_admin = request.user.is_staff or request.user.groups.filter(name__iexact='administrativo').exists()
+        if not es_admin:
             return Response({'error': 'Solo administrativos pueden justificar.'}, status=status.HTTP_403_FORBIDDEN)
         return super().partial_update(request, *args, **kwargs)

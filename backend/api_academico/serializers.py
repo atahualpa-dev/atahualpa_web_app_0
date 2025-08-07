@@ -319,6 +319,37 @@ class DetallePlanEstudioSerializer(serializers.ModelSerializer):
 # ------------------ SERIALIZER DE ASISTENCIA ------------------
 from api_horarios.models import BloqueHorario
 
+class AsistenciaFaltaAtrasoSerializer(serializers.ModelSerializer):
+    estudiante_nombre = serializers.SerializerMethodField()
+    asignatura_nombre = serializers.SerializerMethodField()
+    grado_nombre = serializers.SerializerMethodField()
+
+    class Meta:
+        model = academico_models.Asistencia
+        fields = [
+            'id', 'estudiante', 'estudiante_nombre', 'asignatura', 'asignatura_nombre',
+            'bloque_horario', 'fecha', 'estado', 'justificacion', 'grado_nombre'
+        ]
+
+    def get_estudiante_nombre(self, obj):
+        est = obj.estudiante
+        if not est:
+            return ''
+        nombre = getattr(est, 'primer_nombre', '') or getattr(est, 'first_name', '')
+        apellido = getattr(est, 'apellido_paterno', '') or getattr(est, 'last_name', '')
+        return f"{nombre} {apellido}".strip()
+
+    def get_asignatura_nombre(self, obj):
+        return obj.asignatura.nombre if obj.asignatura else ''
+
+    def get_grado_nombre(self, obj):
+        # Buscar el grado/paralelo del estudiante en el periodo lectivo actual
+        detalle = academico_models.DetalleGrado.objects.filter(estudiante=obj.estudiante, grado__activo=True, grado__periodo_lectivo__en_curso=True).select_related('grado').first()
+        if detalle and detalle.grado:
+            grado = detalle.grado
+            return f"{grado.curso.nombre} {grado.paralelo}" if grado.curso else grado.paralelo
+        return ''
+
 class AsistenciaSerializer(serializers.ModelSerializer):
     docente = serializers.PrimaryKeyRelatedField(queryset=academico_models.Docente.objects.all())
     estudiante = serializers.PrimaryKeyRelatedField(queryset=academico_models.Estudiante.objects.all())

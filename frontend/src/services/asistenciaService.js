@@ -12,5 +12,11 @@ export default {
   },
   async retrieve(id) {
     return api.get(`academico/asistencias/${id}/`);
+  },
+  async listFaltasAtrasos(params) {
+    return api.get('academico/asistencias/faltas_atrasos/', { params });
+  },
+  async partialUpdate(id, data) {
+    return api.patch(`academico/asistencias/${id}/`, data);
   }
 };

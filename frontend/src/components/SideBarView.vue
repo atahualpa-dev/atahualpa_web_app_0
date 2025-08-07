@@ -133,7 +133,7 @@ const menuItems = ref([
         items: [
             {name:"Registro de información", url:"/registros-academicos"}, 
             {name:"Horarios distributivos", url:"/horarios-distributivos"},
-            {name:"Justificaciones de asistencia", url:"/"}, 
+            {name:"Justificaciones de asistencia", url:"/justificaciones-asistencia"}, 
         ],
         activo: false
     },
