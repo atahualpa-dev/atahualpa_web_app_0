@@ -53,7 +53,7 @@
                                 <span class="font-medium text-gray-700">Username: </span>
                                 {{ solicitud.user_detalle.username }}
                                 <span class="text-red-500 font-medium text-xs"
-                                    v-if="!solicitud.user_detalle.is_active || !solicitud.user_detalle.borrado">
+                                    v-if="!solicitud.user_detalle.is_active || solicitud.user_detalle.borrado">
                                     (Usuario Inactivo/Borrado)</span>
                             </p>
                             <p>
@@ -150,6 +150,7 @@ const mode = ref('aprobacion');
 
 onMounted(async () => {
     await loadSolicitudes(1);
+    console.log(solicitudes.value);
 });
 
 const loadSolicitudes = async (page) => {
