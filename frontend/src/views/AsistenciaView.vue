@@ -1,32 +1,35 @@
 <template>
-  <div class="w-full max-w-3xl mx-auto mt-8 bg-white rounded shadow p-6">
-    <h2 class="text-xl font-bold mb-4">Registro de Asistencia</h2>
-    <div v-if="loading" class="text-center py-4">Cargando estudiantes...</div>
+  <div>
+      <SideBarView />
+    </div>
+  <div class="asistencia-main-container asistencia-main-centered">
+    <h2 class="asistencia-h2">Registro de asistencia</h2>
+    <div v-if="loading" class="flex justify-center items-center py-8">
+      <span class="loader"></span>
+      <span class="ml-2 text-gray-500">Cargando...</span>
+    </div>
     <div v-else-if="error" class="text-center text-red-500 py-4">{{ error }}</div>
     <div v-else>
-      <div class="mb-4">
-        <strong>Asignatura:</strong> {{ asignatura?.nombre }}<br>
-        <strong>Bloque:</strong> {{ bloqueHorario?.dia }} {{ bloqueHorario?.hora_inicio }} - {{ bloqueHorario?.hora_fin }}<br>
-        <strong>Fecha:</strong> {{ fechaActual }}
+      <div class="asistencia-info mb-4">
+        <span><strong>Asignatura:</strong> {{ asignatura?.nombre }}</span>
+        <span><strong>Bloque:</strong> {{ bloqueHorario?.dia }} {{ bloqueHorario?.hora_inicio }} - {{ bloqueHorario?.hora_fin }}</span>
+        <span><strong>Fecha:</strong> {{ fechaActual }}</span>
       </div>
-      <div v-if="asistenciaRegistrada && !modoEdicion">
-        <div class="text-green-700 font-semibold mb-4">La asistencia ya ha sido registrada para este bloque, asignatura y fecha.</div>
-        <button @click="activarEdicion" class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600">Editar Asistencia</button>
-      </div>
-      <div v-else>
-        <form @submit.prevent="enviarAsistencia">
-          <table class="min-w-full border border-gray-300 mb-4">
-            <thead class="bg-gray-100">
+      <div v-if="modoVer">
+        <div class="mb-4 font-semibold">Visualización de asistencia registrada:</div>
+        <div class="asistencia-table-container">
+          <table class="asistencia-table">
+            <thead>
               <tr>
-                <th class="py-2 px-4 border">Estudiante</th>
-                <th class="py-2 px-4 border">Estado</th>
+                <th>Estudiante</th>
+                <th>Estado</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(est, idx) in estudiantes" :key="est.id">
-                <td class="py-2 px-4 border">{{ est.primer_nombre }} {{ est.apellido_paterno }}</td>
-                <td class="py-2 px-4 border">
-                  <select v-model="asistencia[est.id]" class="border rounded px-2 py-1">
+              <tr v-for="(est, idx) in estudiantes" :key="est.id" :class="{'bg-gray-50': idx % 2 === 0}">
+                <td>{{ est.primer_nombre }} {{ est.apellido_paterno }}</td>
+                <td>
+                  <select v-model="asistencia[est.id]" class="asistencia-select" disabled>
                     <option value="presente">Presente</option>
                     <option value="ausente">Ausente</option>
                     <option value="atraso">Atraso</option>
@@ -35,8 +38,39 @@
               </tr>
             </tbody>
           </table>
-          <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
-            {{ modoEdicion ? 'Guardar Cambios' : 'Registrar Asistencia' }}
+        </div>
+        <button @click="cerrarVer" class="asistencia-btn-gray">Cerrar</button>
+      </div>
+      <div v-else-if="asistenciaRegistrada && !modoEdicion">
+        <div class="text-green-700 font-semibold mb-4">La asistencia ya ha sido registrada para este bloque, asignatura y fecha.</div>
+        <button @click="verAsistencia" class="asistencia-btn-blue">Ver Asistencia</button>
+      </div>
+      <div v-else>
+        <form @submit.prevent="enviarAsistencia">
+          <div class="asistencia-table-container">
+            <table class="asistencia-table">
+              <thead>
+                <tr>
+                  <th>Estudiante</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(est, idx) in estudiantes" :key="est.id" :class="{'bg-gray-50': idx % 2 === 0}">
+                  <td>{{ est.primer_nombre }} {{ est.apellido_paterno }}</td>
+                  <td>
+                    <select v-model="asistencia[est.id]" class="asistencia-select">
+                      <option value="presente">Presente</option>
+                      <option value="ausente">Ausente</option>
+                      <option value="atraso">Atraso</option>
+                    </select>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <button type="submit" class="asistencia-btn-blue">
+            Registrar Asistencia
           </button>
         </form>
       </div>
@@ -45,8 +79,159 @@
   </div>
 </template>
 
+<style scoped>
+.asistencia-main-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 2rem 0 20% 10%;
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 2px 16px 0 rgba(0,0,0,0.08);
+  padding: 2rem 1.5rem 2.5rem 1.5rem;
+}
+.asistencia-main-centered {
+  /* Sidebar ocupa 25% (md:w-3/12) en md y 20% (lg:w-1/5) en lg */
+  margin-left: 0;
+}
+@media (min-width: 768px) {
+  .asistencia-main-centered {
+    margin-left: 20%;
+  }
+}
+@media (min-width: 1024px) {
+  .asistencia-main-centered {
+    margin-left: 25%;
+  }
+}
+.asistencia-h2 {
+  font-size: 1.25rem;
+  margin-top: 0.5rem;
+  text-align: center;
+  text-transform: capitalize;
+  padding: 0.5rem 1rem;
+  background: #f8fafc;
+  border-radius: 0.5rem;
+  border: 3px solid #0369a1;
+  border-bottom-width: 6px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  margin-bottom: 1.5rem;
+}
+.asistencia-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  font-size: 1rem;
+  background: #f1f5f9;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  margin-bottom: 1.5rem;
+  border: 1.5px solid #e0e7ef;
+}
+.asistencia-table-container {
+  width: 100%;
+  overflow-x: auto;
+  margin-bottom: 1.5rem;
+}
+.asistencia-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  font-size: 0.95rem;
+  box-shadow: 0 1px 4px 0 rgba(0,0,0,0.04);
+}
+.asistencia-table th, .asistencia-table td {
+  border: 1px solid #e2e8f0;
+  padding: 0.75rem 1rem;
+  text-align: left;
+}
+.asistencia-table th {
+  background: #f1f5f9;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+}
+.asistencia-table tr.bg-gray-50 {
+  background: #f8fafc;
+}
+.asistencia-select {
+  border: 1.5px solid #cbd5e1;
+  border-radius: 0.375rem;
+  padding: 0.35rem 0.75rem;
+  font-size: 1rem;
+  background: #f9fafb;
+  outline: none;
+  min-width: 120px;
+}
+.asistencia-btn-blue {
+  background: #0369a1;
+  color: #fff;
+  padding: 0.6rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  font-size: 1rem;
+  margin-top: 0.5rem;
+  transition: background 0.2s;
+  border: none;
+}
+.asistencia-btn-blue:hover {
+  background: #0ea5e9;
+}
+.asistencia-btn-gray {
+  background: #bd2222;
+  color: #fff;
+  padding: 0.6rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  font-size: 1rem;
+  margin-top: 0.5rem;
+  transition: background 0.2s;
+  border: none;
+}
+.asistencia-btn-gray:hover {
+  background: #334155;
+}
+.loader {
+  border: 4px solid #e5e7eb;
+  border-top: 4px solid #0369a1;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  animation: spin 1s linear infinite;
+  display: inline-block;
+}
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@media (max-width: 640px) {
+  .asistencia-main-container {
+    padding: 1rem 0.25rem 1.5rem 0.25rem;
+    border-radius: 0.5rem;
+  }
+  .asistencia-h2 {
+    font-size: 1rem;
+    padding: 0.5rem 0.5rem;
+  }
+  .asistencia-info {
+    font-size: 0.95rem;
+    gap: 0.5rem;
+    padding: 0.5rem 0.5rem;
+  }
+  .asistencia-table th, .asistencia-table td {
+    padding: 0.5rem 0.5rem;
+    font-size: 0.9rem;
+  }
+  .asistencia-select {
+    min-width: 90px;
+    font-size: 0.95rem;
+  }
+}
+</style>
+
 <script setup>
 import { ref, onMounted } from 'vue';
+import SideBarView from '../components/SideBarView.vue';
 import { useRoute } from 'vue-router';
 import asistenciaService from '../services/asistenciaService';
 import estudiantesService from '../services/estudiantes'; 
@@ -70,6 +255,7 @@ const bloqueId = route.query.bloque_id;
 
 const asistenciaRegistrada = ref(false);
 const modoEdicion = ref(false);
+const modoVer = ref(false);
 let registrosExistentes = ref([]);
 
 const cargarAsistenciaExistente = async () => {
@@ -105,6 +291,14 @@ const cargarAsistenciaExistente = async () => {
 const activarEdicion = () => {
   modoEdicion.value = true;
   // Los selects ya están prellenados en cargarAsistenciaExistente
+};
+
+const verAsistencia = () => {
+  modoVer.value = true;
+};
+
+const cerrarVer = () => {
+  modoVer.value = false;
 };
 
 onMounted(async () => {
