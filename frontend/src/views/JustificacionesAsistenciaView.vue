@@ -20,7 +20,7 @@
               <th>Materia</th>
               <th>Grado/Paralelo</th>
               <th>Estado</th>
-              <th>Justificar</th>
+              <th>Observaciones</th>
               <th>Acción</th>
             </tr>
           </thead>
@@ -39,22 +39,20 @@
                 </span>
               </td>
               <td>
-                <select v-model="asistencia.justificar" class="justificaciones-select">
-                  <option value="">Seleccionar</option>
-                  <option value="si">Sí</option>
-                  <option value="no">No</option>
-                </select>
+                <input v-model="asistencia.observaciones" class="justificaciones-input" type="text" placeholder="Observaciones..." />
               </td>
               <td>
-                <button @click="guardarJustificacion(asistencia)" class="justificaciones-btn-guardar" :disabled="asistencia.justificar === '' || guardando[asistencia.id]">
-                  Guardar
+                <button @click="guardarJustificacion(asistencia)" class="justificaciones-btn-guardar" :disabled="guardando[asistencia.id]">
+                  Justificar
                 </button>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-      <div v-if="success" class="text-green-600 mt-4">Justificación guardada correctamente.</div>
+      <div v-if="success" class="text-green-600 mt-4">
+        El estudiante <b>{{ successEstudiante }}</b> fue justificado correctamente.
+      </div>
     </div>
   </div>
 </template>
@@ -71,6 +69,7 @@ const userStore = useUserStore();
 const loading = ref(true);
 const error = ref('');
 const success = ref(false);
+const successEstudiante = ref('');
 const asistencias = ref([]);
 const guardando = ref({});
 
@@ -82,7 +81,7 @@ const cargarAsistencias = async () => {
     // Enriquecer con nombres de estudiante, asignatura, grado/paralelo
     asistencias.value = resp.data.map(a => ({
       ...a,
-      justificar: ''
+      observaciones: a.observaciones || ''
     }));
   } catch (e) {
     error.value = 'Error al cargar asistencias.';
@@ -91,14 +90,18 @@ const cargarAsistencias = async () => {
 };
 
 const guardarJustificacion = async (asistencia) => {
-  if (!asistencia.justificar) return;
   guardando.value[asistencia.id] = true;
   try {
     await asistenciaService.partialUpdate(asistencia.id, {
-      justificacion: asistencia.justificar === 'si' ? 'Justificado por administración' : '',
+      justificacion: 'Justificado por administración',
+      observaciones: asistencia.observaciones,
     });
+    successEstudiante.value = asistencia.estudiante_nombre;
     success.value = true;
-    setTimeout(() => success.value = false, 2000);
+    setTimeout(() => {
+      success.value = false;
+      successEstudiante.value = '';
+    }, 2000);
     await cargarAsistencias();
   } catch (e) {
     error.value = 'Error al guardar la justificación.';

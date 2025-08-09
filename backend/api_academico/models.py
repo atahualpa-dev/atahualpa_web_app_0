@@ -234,6 +234,7 @@ class Asistencia(models.Model):
     fecha = models.DateField()
     estado = models.CharField(max_length=10, choices=ESTADO_CHOICES)
     justificacion = models.TextField(blank=True, null=True)
+    observaciones = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
