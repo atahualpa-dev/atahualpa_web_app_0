@@ -1,30 +1,58 @@
 <template>
-  <div class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30 z-50">
-    <div class="bg-white rounded-lg shadow-lg w-full max-w-lg p-8 relative"
-         style="max-height: 90vh; display: flex; flex-direction: column;">
-      <button
-        class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl"
-        @click="$emit('close')"
-        title="Cerrar"
-      >×</button>
-      <h2 class="text-xl font-bold mb-6">{{ especialidad && especialidad.id ? 'Editar' : 'Nueva' }} Especialidad</h2>
-      <form @submit.prevent="guardar" class="space-y-4">
-        <div v-if="mensaje" :class="exito ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="mb-2 px-4 py-2 rounded text-center font-semibold">
-          {{ mensaje }}
-        </div>
+  <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white border border-gray-200 rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white z-10 border-b border-gray-200 px-6 py-4 flex justify-between items-center">
+        <h3 class="text-lg font-semibold">{{ especialidad && especialidad.id ? 'Editar Especialidad' : 'Nueva Especialidad' }}</h3>
+        <button 
+          @click="$emit('close')" 
+          class="text-gray-500 text-2xl hover:text-gray-700"
+          title="Cerrar"
+        >&times;</button>
+      </div>
+      
+      <!-- Mensaje de confirmación -->
+      <div v-if="mensaje" :class="exito ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="px-6 py-2 text-center font-semibold">
+        {{ mensaje }}
+      </div>
+      
+      <form class="space-y-4 p-6" @submit.prevent="guardar" @keydown.enter.prevent>
         <div>
-          <label class="block font-semibold">Nombre*</label>
-          <input v-model="nombre" required maxlength="60" class="w-full border rounded px-2 py-1" :class="{'border-red-500': errorNombre}" @blur="validarNombre" />
+          <label class="block text-sm font-medium obligatorio">Nombre</label>
+          <input 
+            v-model="nombre" 
+            required 
+            class="base-input w-full" 
+            :class="{'border-red-500': errorNombre}" 
+            @blur="validarNombre" 
+            maxlength="60" 
+            aria-label="Nombre de la especialidad" 
+          />
           <p v-if="errorNombre" class="text-xs text-red-600 mt-1">El nombre es obligatorio.</p>
         </div>
+        
+        <div class="flex items-center gap-2">
+          <input type="checkbox" v-model="activo" id="activo" />
+          <label for="activo" class="text-sm">Activo</label>
+        </div>
+        
         <div v-if="errorApi" class="text-xs text-red-600 mt-2">{{ errorApi }}</div>
-        <div class="flex gap-2 justify-end mt-6">
-          <button type="button" @click="$emit('close')" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition">Cancelar</button>
-          <button type="submit"
-            :disabled="errorNombre || loading || (!nombre.trim())"
-            class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition focus:outline focus:ring-2 focus:ring-blue-400 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2">
+        
+        <div class="flex justify-end gap-2 pt-4">
+          <button 
+            type="button" 
+            class="base-button py-1 px-3 bg-red-500 text-white hover:bg-red-600" 
+            @click="$emit('close')"
+          >
+            Cancelar
+          </button>
+          <button 
+            type="submit" 
+            :disabled="errorNombre || loading || !nombre.trim()" 
+            class="base-button py-1 px-3 bg-blue-600 text-white flex items-center gap-2"
+            :class="{'opacity-60 cursor-not-allowed': loading}"
+          >
             <span v-if="loading" class="loader mr-2"></span>
-            Guardar
+            {{ especialidad && especialidad.id ? 'Guardar Cambios' : 'Guardar' }}
           </button>
         </div>
       </form>
@@ -108,6 +136,7 @@ const guardar = async () => {
   animation: spin 1s linear infinite;
   display: inline-block;
 }
+
 @keyframes spin {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }

@@ -1,37 +1,56 @@
 <template>
-  <div class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30 z-50">
-    <div class="bg-white rounded-lg shadow-lg w-full max-w-md p-8 relative"
-         style="max-height: 90vh; display: flex; flex-direction: column;">
-      <button
-        class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl"
-        @click="$emit('close')"
-        title="Cerrar"
-      >×</button>
-      <h2 class="text-xl font-bold mb-6">{{ form.id ? 'Editar' : 'Nueva' }} Función</h2>
+  <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white border border-gray-200 rounded-xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+      <div class="sticky top-0 bg-white z-10 border-b border-gray-200 px-6 py-4 flex justify-between items-center">
+        <h3 class="text-lg font-semibold">{{ form.id ? 'Editar Función' : 'Nueva Función' }}</h3>
+        <button 
+          @click="$emit('close')" 
+          class="text-gray-500 text-2xl hover:text-gray-700"
+          title="Cerrar"
+        >&times;</button>
+      </div>
+      
       <!-- Mensaje de confirmación -->
-      <div v-if="mensaje.text" :class="mensaje.exito ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="mb-4 px-4 py-2 rounded text-center font-semibold">
+      <div v-if="mensaje.text" :class="mensaje.exito ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="px-6 py-2 text-center font-semibold">
         {{ mensaje.text }}
       </div>
-      <div style="overflow-y: auto; flex: 1;">
-        <form @submit.prevent="guardar" class="space-y-4">
-          <!-- Campo nombre con validación visual -->
-          <div>
-            <label class="block text-sm font-semibold mb-1">Nombre*</label>
-            <input v-model="form.nombre" required class="input-form" :class="{'border-red-500': errorNombre}" @blur="validarNombre" maxlength="60" aria-label="Nombre de la función" />
-            <p v-if="errorNombre" class="text-xs text-red-600 mt-1">El nombre es obligatorio.</p>
-          </div>
-          <!-- Mensaje de error de la API -->
-          <div v-if="errorApi" class="text-xs text-red-600 mt-2">{{ errorApi }}</div>
-          <!-- Botones de acción -->
-          <div class="flex justify-end gap-2 mt-6">
-            <button type="button" @click="$emit('close')" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition focus:outline focus:ring-2 focus:ring-red-400">Cancelar</button>
-            <button type="submit" :disabled="errorNombre || loading || !form.nombre.trim()" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition focus:outline focus:ring-2 focus:ring-blue-400 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2">
-              <span v-if="loading" class="loader mr-2"></span>
-              Guardar
-            </button>
-          </div>
-        </form>
-      </div>
+      
+      <form class="space-y-4 p-6" @submit.prevent="guardar" @keydown.enter.prevent>
+        <div>
+          <label class="block text-sm font-medium obligatorio">Nombre</label>
+          <input 
+            v-model="form.nombre" 
+            required 
+            class="base-input w-full" 
+            :class="{'border-red-500': errorNombre}" 
+            @blur="validarNombre" 
+            maxlength="60" 
+            aria-label="Nombre de la función" 
+          />
+          <p v-if="errorNombre" class="text-xs text-red-600 mt-1">El nombre es obligatorio.</p>
+        </div>
+        
+        <div v-if="errorApi" class="text-xs text-red-600 mt-2">{{ errorApi }}</div>
+        
+        <div class="flex justify-end gap-2 pt-4">
+          <button 
+            type="button" 
+            class="base-button py-1 px-3 bg-red-500 text-white hover:bg-red-600" 
+            @click="$emit('close')"
+          >
+            Cancelar
+          </button>
+          <button 
+            type="submit" 
+            :disabled="errorNombre || loading || !form.nombre.trim()" 
+            class="base-button py-1 px-3 bg-blue-600 text-white flex items-center gap-2"
+            :class="{'opacity-60 cursor-not-allowed': loading}"
+          >
+            <span v-if="loading" class="loader mr-2"></span>
+            {{ form.id ? 'Guardar Cambios' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 </template>
@@ -48,9 +67,10 @@ const form = reactive({
   nombre: '',
   activo: true,
 });
-const errorNombre = ref(false); // Error de validación del nombre
-const errorApi = ref(''); // Error de la API
-const loading = ref(false); // Estado de carga
+
+const errorNombre = ref(false);
+const errorApi = ref('');
+const loading = ref(false);
 const mensaje = reactive({ text: '', exito: true });
 
 watch(() => props.funcion, (nuevo) => {
@@ -97,14 +117,9 @@ const guardar = async () => {
     loading.value = false;
   }
 };
-
 </script>
 
-
 <style scoped>
-.input-form {
-  @apply w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-200 transition;
-}
 .loader {
   border: 2px solid #f3f3f3;
   border-top: 2px solid #3498db;

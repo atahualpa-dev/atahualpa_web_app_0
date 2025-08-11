@@ -25,7 +25,7 @@
     </div>
     
     <main id="content" class="md:fixed inset-0 md:ml-[25%] lg:ml-[20%] p-4 overflow-y-auto flex flex-col items-center">
-      <div class="fixed p-1 left-5 my-3 md:left-1/4 md:ml-2 group" id="notificaciones-solicitudes">
+      <div class="absolute p-1 left-5 my-3 group" id="notificaciones-solicitudes">
         <router-link to="/gestion-solicitudes-recuperacion">
           <img :src="notificationIcon" class="w-9 h-9" alt="Notificaciones solicitudes de recuperación de cuenta"/>
         </router-link>

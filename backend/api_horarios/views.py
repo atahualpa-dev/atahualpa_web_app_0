@@ -488,7 +488,7 @@ def get_horario_actual(request):
 from rest_framework import viewsets
 
 class BloqueHorarioViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = models.BloqueHorario.objects.filter(activo=True)
+    queryset = models.BloqueHorario.objects.all()
     serializer_class = serializers.BloqueHorarioSerializer
 
 class BloquesHorariosView(APIView):
