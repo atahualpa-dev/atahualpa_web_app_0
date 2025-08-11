@@ -1,7 +1,45 @@
 <template>
   <SideBarView />
-  <div class="justificaciones-main-container justificaciones-main-centered">
+  <!-- Notificación -->
+  <div v-show="notificacionActiva" class="fixed top-3 right-3 z-50">
+    <Notificacion
+      :message="mensajeNotificacion"
+      :type="notificationType"
+      @close-notification="notificacionActiva = false">
+    </Notificacion>
+  </div>
+   
+  <div class="justificaciones-main-container justificaciones-main-centered relative">
+  
+    <!-- Lista de estudiantes con 3+ faltas/atrasos -->
+    <div v-if="mostrarListaEstudiantes && esAdmin" class="absolute right-0 top-20 z-50 bg-white border border-gray-300 rounded-lg shadow-lg p-4 w-96 max-h-96 overflow-y-auto">
+      <h3 class="font-bold mb-2 text-lg">Estudiantes con mas de 3 faltas/atrasos injustificados</h3>
+      <ul>
+        <li v-for="item in estudiantesConTresFaltas" :key="item.estudiante">
+          <div class="mb-2">
+            <span class="font-semibold">{{ item.estudiante }}</span>
+            <ul class="ml-4 list-disc">
+              <li v-for="falta in item.faltas" :key="falta.id">
+                {{ falta.fecha }} - {{ falta.estado }} - {{ falta.asignatura_nombre }}
+              </li>
+            </ul>
+          </div>
+        </li>
+      </ul>
+      <div v-if="estudiantesConTresFaltas.length === 0" class="text-gray-500">No hay estudiantes con 3 o más faltas/atrasos injustificados.</div>
+      <button class="mt-2 px-3 py-1 bg-blue-600 text-white rounded hover:bg-blue-700" @click="mostrarListaEstudiantes = false">Cerrar</button>
+    </div>
     <h2 class="justificaciones-h2">Justificaciones de asistencia</h2>
+     <!-- Icono de notificación de faltas/atrasos -->
+    <div v-if="esAdmin" class="absolute left-50 top-12 z-30 group">
+      <button @click="mostrarListaEstudiantes = !mostrarListaEstudiantes" class="relative">
+        <img :src="iconoJustificacion" class="w-9 h-9" alt="Notificaciones de justificación" />
+        <span v-if="estudiantesConTresFaltas.length > 0" class="text-white bg-red-600 rounded-full text-xs absolute right-0 top-0 px-2 py-0.5">{{ estudiantesConTresFaltas.length }}</span>
+      </button>
+      <span class="absolute top-full left-0 mt-2 bg-black text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+        Estudiantes con mas de 3 faltas/atrasos injustificados
+      </span>
+    </div>
     <div v-if="loading" class="flex justify-center items-center py-8">
       <span class="loader"></span>
       <span class="ml-2 text-gray-500">Cargando...</span>
@@ -50,28 +88,52 @@
           </tbody>
         </table>
       </div>
-      <div v-if="success" class="text-green-600 mt-4">
-        El estudiante <b>{{ successEstudiante }}</b> fue justificado correctamente.
-      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, computed } from 'vue';
 import SideBarView from '../components/SideBarView.vue';
+import Notificacion from '../components/Notificacion.vue';
 import asistenciaService from '../services/asistenciaService';
 import estudiantesService from '../services/estudiantes';
 import asignaturaService from '../services/asignaturaService';
 import { useUserStore } from '../stores/userStore';
+import iconoJustificacion from '../assets/icons/notification-icon.ico';
 
 const userStore = useUserStore();
 const loading = ref(true);
 const error = ref('');
-const success = ref(false);
-const successEstudiante = ref('');
 const asistencias = ref([]);
 const guardando = ref({});
+
+// Notificación
+const notificacionActiva = ref(false);
+const mensajeNotificacion = ref('');
+const notificationType = ref('success');
+
+// Estado para mostrar la lista de estudiantes con 3+ faltas/atrasos
+const mostrarListaEstudiantes = ref(false);
+
+// Computed para saber si es admin
+const esAdmin = computed(() => userStore.is_staff || (userStore.groups && userStore.groups.includes('administrativo')));
+
+// Computed para estudiantes con 3+ faltas/atrasos injustificados
+const estudiantesConTresFaltas = computed(() => {
+  // Agrupar por estudiante
+  const agrupado = {};
+  for (const a of asistencias.value) {
+    if (!agrupado[a.estudiante_nombre]) agrupado[a.estudiante_nombre] = [];
+    if (a.estado === 'ausente' || a.estado === 'atraso') {
+      agrupado[a.estudiante_nombre].push(a);
+    }
+  }
+  // Filtrar los que tienen 3 o más
+  return Object.entries(agrupado)
+    .filter(([_, faltas]) => faltas.length >= 3)
+    .map(([estudiante, faltas]) => ({ estudiante, faltas }));
+});
 
 const cargarAsistencias = async () => {
   loading.value = true;
@@ -89,6 +151,17 @@ const cargarAsistencias = async () => {
   loading.value = false;
 };
 
+const mostrarNotificacion = (result, estudiante) => {
+  notificacionActiva.value = true;
+  notificationType.value = result ? 'success' : 'error';
+  mensajeNotificacion.value = result
+    ? `El estudiante ${estudiante} fue justificado correctamente.`
+    : 'Error al guardar la justificación.';
+  setTimeout(() => {
+    notificacionActiva.value = false;
+  }, 5000);
+};
+
 const guardarJustificacion = async (asistencia) => {
   guardando.value[asistencia.id] = true;
   try {
@@ -96,22 +169,16 @@ const guardarJustificacion = async (asistencia) => {
       justificacion: 'Justificado por administración',
       observaciones: asistencia.observaciones,
     });
-    successEstudiante.value = asistencia.estudiante_nombre;
-    success.value = true;
-    setTimeout(() => {
-      success.value = false;
-      successEstudiante.value = '';
-    }, 2000);
+    mostrarNotificacion(true, asistencia.estudiante_nombre);
     await cargarAsistencias();
   } catch (e) {
-    error.value = 'Error al guardar la justificación.';
+    mostrarNotificacion(false, asistencia.estudiante_nombre);
   }
   guardando.value[asistencia.id] = false;
 };
 
 onMounted(() => {
-  const esAdmin = userStore.is_staff || (userStore.groups && userStore.groups.includes('administrativo'));
-  if (!esAdmin) {
+  if (!esAdmin.value) {
     error.value = 'Solo los usuarios administrativos pueden acceder a esta sección.';
     loading.value = false;
     return;
