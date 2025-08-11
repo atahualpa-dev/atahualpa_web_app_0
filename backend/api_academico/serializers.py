@@ -328,7 +328,7 @@ class AsistenciaFaltaAtrasoSerializer(serializers.ModelSerializer):
         model = academico_models.Asistencia
         fields = [
             'id', 'estudiante', 'estudiante_nombre', 'asignatura', 'asignatura_nombre',
-            'bloque_horario', 'fecha', 'estado', 'justificacion', 'grado_nombre'
+            'bloque_horario', 'fecha', 'estado', 'justificacion', 'observaciones', 'grado_nombre'
         ]
 
     def get_estudiante_nombre(self, obj):

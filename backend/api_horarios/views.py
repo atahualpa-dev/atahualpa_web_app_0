@@ -75,6 +75,9 @@ def generar_horarios(request):
     def bloque_valido_para_docente(docente, jornada_grado, bloque):
         if docente.horario == 'AMBOS':
             return True
+        # Validar que ninguno sea None antes de usar upper()
+        if not docente.horario or not jornada_grado.categoria or not bloque.jornada.categoria:
+            return False
         return (docente.horario.upper() == jornada_grado.categoria.upper()
                 and docente.horario.upper() == bloque.jornada.categoria.upper())
     # Definir variables del modelo
