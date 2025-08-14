@@ -11,12 +11,19 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         user = self.user
         if not user.is_active or user.borrado:
             raise serializers.ValidationError("User account is inactive.")
-        
+
+        docente = None
+        if hasattr(user, 'docentes') and user.docentes.all().exists():
+            docente = user.docentes.all().first()
+
         data.update({
             'user_id': self.user.id,
             'username': self.user.username,
             'groups': list(self.user.groups.values_list('name', flat=True)),
-            'permissions': list(self.user.get_all_permissions())
+            'permissions': list(self.user.get_all_permissions()),
+            'docente_id': docente.id if docente else None,
+            'docente_primer_nombre': docente.primer_nombre if docente else None,
+            'docente_apellido_paterno': docente.apellido_paterno if docente else None
         })
         return data
     
@@ -27,11 +34,37 @@ class GroupSerializer(serializers.ModelSerializer):
     
 class UserSerializer(serializers.ModelSerializer):
     groups = serializers.PrimaryKeyRelatedField(queryset=Group.objects.all(), many=True, required=False)
-    password = serializers.CharField(write_only=True, required=False)  # Cambia a required=False
+    password = serializers.CharField(write_only=True, required=False)
+
+    docente_id = serializers.SerializerMethodField()
+    docente_primer_nombre = serializers.SerializerMethodField()
+    docente_apellido_paterno = serializers.SerializerMethodField()
 
     class Meta:
         model = CustomUser
-        fields = ['id', 'username', 'first_name', 'last_name', 'groups', 'email', 'is_active', 'borrado', 'password']
+        fields = [
+            'id', 'username', 'first_name', 'last_name', 'groups', 'email', 'is_active', 'borrado', 'password',
+            'docente_id', 'docente_primer_nombre', 'docente_apellido_paterno'
+        ]
+
+    def get_docente_id(self, obj):
+        docente = getattr(obj, 'docentes', None)
+        if docente and hasattr(docente, 'all') and docente.all().exists():
+            # Si existen varios, tomamos el primero
+            return docente.all().first().id
+        return None
+
+    def get_docente_primer_nombre(self, obj):
+        docente = getattr(obj, 'docentes', None)
+        if docente and hasattr(docente, 'all') and docente.all().exists():
+            return docente.all().first().primer_nombre
+        return None
+
+    def get_docente_apellido_paterno(self, obj):
+        docente = getattr(obj, 'docentes', None)
+        if docente and hasattr(docente, 'all') and docente.all().exists():
+            return docente.all().first().apellido_paterno
+        return None
 
     def create(self, validated_data):
         groups_data = validated_data.pop('groups', [])
