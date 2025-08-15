@@ -1,21 +1,17 @@
 <template>
   <div class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 p-4">
     <div class="bg-white border border-gray-200 rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-      <!-- Cabecera -->
       <div class="sticky top-0 bg-white z-10 border-b border-gray-200 px-4 sm:px-6 py-3 sm:py-4 flex justify-between items-center">
         <h3 class="text-base sm:text-lg font-semibold">{{ props.jornada?.id ? 'Editar Jornada' : 'Nueva Jornada' }}</h3>
         <button @click="$emit('close')" class="text-gray-500 hover:text-gray-700 text-2xl leading-none">&times;</button>
       </div>
       
-      <!-- Mensaje -->
       <div v-if="mensaje" :class="exito ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="px-4 sm:px-6 py-2 text-center font-semibold text-sm sm:text-base">
         {{ mensaje }}
       </div>
       
-      <!-- Formulario -->
       <form class="space-y-4 p-4 sm:p-6" @submit.prevent="handleSubmit" @keydown.enter.prevent>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Nombre -->
           <div>
             <label class="block text-sm font-medium obligatorio">Nombre</label>
             <input 
@@ -29,10 +25,9 @@
             <p v-if="errorNombre" class="text-xs text-red-600 mt-1">El nombre es obligatorio.</p>
           </div>
           
-          <!-- Categoría -->
           <div>
             <label class="block text-sm font-medium obligatorio">Categoría</label>
-            <select v-model="categoria" class="base-input w-full" required>
+            <select v-model="categoria" class="base-input w-full" required :disabled="blockBloquesHorarios">
               <option disabled value="0">Seleccione una categoría</option>
               <option value="MATUTINA">MATUTINA</option>
               <option value="VESPERTINA">VESPERTINA</option>
@@ -40,7 +35,6 @@
           </div>
         </div>
 
-        <!-- Bloques horarios -->
         <div>
           <label class="block text-sm font-medium obligatorio">Bloques horarios</label>
           <div class="space-y-2 mt-2">
@@ -54,6 +48,7 @@
                 @input="validarBloque(bloque)" 
                 class="base-input w-full sm:flex-1 py-1 text-sm"
                 required
+                :disabled="blockBloquesHorarios"
               />
               <span class="text-gray-500 hidden sm:inline">a</span>
               <input 
@@ -62,11 +57,13 @@
                 @input="validarBloque(bloque)" 
                 class="base-input w-full sm:flex-1 py-1 text-sm"
                 required
+                :disabled="blockBloquesHorarios"
               />
               <button 
                 type="button" 
                 class="text-red-500 hover:text-red-700 p-1 ml-auto sm:ml-0"
                 @click.prevent="deleteBloqueHorario(bloque.index)"
+                :disabled="blockBloquesHorarios"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
@@ -78,6 +75,7 @@
             type="button" 
             class="base-button py-1 px-3 mt-2 bg-blue-600 text-white text-sm flex items-center gap-1 w-full sm:w-auto justify-center"
             @click.prevent="createBloqueHorario"
+            :disabled="blockBloquesHorarios"
           >
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
               <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
@@ -85,9 +83,19 @@
             Agregar bloque
           </button>
           <p v-if="errorBloques" class="text-xs text-red-600 mt-1">{{ errorBloques }}</p>
+
+          <p class="text-xs font-semibold text-amber-600 mt-3">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-600" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l6.516 11.59c.75 1.334-.213 2.99-1.742 2.99H3.483c-1.53 0-2.493-1.656-1.743-2.99l6.517-11.59zM11 14a1 1 0 11-2 0 1 1 0 012 0zm-1-7a1 1 0 00-1 1v3a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+            Advertencia:
+            <span class="text-amber-600 font-normal">
+            Una vez que existan horarios escolares generados en el sistema, no será posible cambiar los bloques horarios en el modo edición. <br>
+            Verifica y confirma que las horas sean correctas antes de guardar.
+          </span>
+          </p>
         </div>
 
-        <!-- Horas inicio/fin -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
           <div>
             <label class="block text-sm font-medium">Hora de inicio</label>
@@ -110,10 +118,8 @@
           </div>
         </div>
 
-        <!-- Error API -->
         <div v-if="errorApi" class="text-xs text-red-600 mt-2">{{ errorApi }}</div>
 
-        <!-- Botones -->
         <div class="flex flex-col sm:flex-row justify-end gap-2 pt-4">
           <button 
             type="button" 
@@ -140,6 +146,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import jornadaService from '../../services/jornadaService';
+import horarioService from '../../services/horariosService';
 
 const props = defineProps({
   jornada: {
@@ -160,8 +167,9 @@ const exito = ref(true);
 const bloquesHorarios = ref([]);
 const indexBloque = ref(0);
 const categoria = ref('0');
+const blockBloquesHorarios = ref(false);
 
-onMounted(() => {
+onMounted(async () => {
   if(props.jornada && props.jornada.id) {
     nombre.value = props.jornada.nombre;
     activo.value = props.jornada.activo;
@@ -178,6 +186,10 @@ onMounted(() => {
       });
     }
     categoria.value = props.jornada.categoria || '0';
+    const existsHorario = await horarioService.existsHorarioDistributivo();
+    if(existsHorario && props.jornada?.id){
+      blockBloquesHorarios.value = true
+    }
   }
 });
 
@@ -222,7 +234,7 @@ const handleSubmit = async () => {
     if (props.jornada?.id) {
       const resultUpdate = await jornadaService.updateJornada(props.jornada.id, data);
       if (!resultUpdate.success) throw new Error(resultUpdate.message);
-      if (bloquesHorarios.value.length > 0){
+      if (bloquesHorarios.value.length > 0 && !blockBloquesHorarios.value) {
         const horarios = prepareBloques(props.jornada.id);
         await jornadaService.setBloquesHorariosJornadas(props.jornada.id, horarios);
       }
@@ -317,17 +329,6 @@ function prepareBloques(jornadaId) {
   margin-left: 2px;
 }
 
-.base-input {
-  @apply px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-200 transition;
-}
-
-.base-button {
-  @apply rounded transition focus:outline focus:ring-2 focus:ring-offset-2;
-}
-
-.base-button:focus {
-  @apply ring-blue-400;
-}
 
 .loader {
   border: 2px solid #f3f3f3;

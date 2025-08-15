@@ -426,8 +426,30 @@ def guardar_bloques_horarios_jornada(request):
     if not serializer.is_valid():
         return Response({'error': 'Los bloques horarios no son válidos.'}, status=status.HTTP_400_BAD_REQUEST)
     horarios_models.BloqueHorario.objects.filter(jornada = jornada_id).update(activo = False)
-    bloques_horarios = serializer.save()
-    return Response({'bloques_horarios': horarios_serializers.BloqueHorarioSerializer(instance=bloques_horarios, many=True).data}, status=status.HTTP_200_OK)
+    resultado = []
+    #bloques_horarios = serializer.save()
+    for bloque_data in serializer.validated_data:
+        bloque_existente = horarios_models.BloqueHorario.objects.filter(
+            jornada_id=jornada_id,
+            dia=bloque_data['dia'],
+            hora_inicio=bloque_data['hora_inicio'],
+            hora_fin=bloque_data['hora_fin']
+        ).first()
+        if bloque_existente:
+            bloque_existente.activo = True
+            bloque_existente.save()
+            resultado.append(bloque_existente)
+        else:
+            nuevo_bloque = horarios_models.BloqueHorario.objects.create(
+                jornada_id=jornada_id,
+                dia=bloque_data['dia'],
+                hora_inicio=bloque_data['hora_inicio'],
+                hora_fin=bloque_data['hora_fin'],
+                activo =True
+            )
+            resultado.append(nuevo_bloque)
+    response_data = horarios_serializers.BloqueHorarioSerializer(resultado, many=True).data
+    return Response({'bloques_horarios': response_data}, status=status.HTTP_200_OK)
 
 # ------------------ ASISTENCIA VIEWSET ------------------
 from rest_framework.permissions import BasePermission
