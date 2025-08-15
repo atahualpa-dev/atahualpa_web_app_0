@@ -528,3 +528,22 @@ class BloquesHorariosView(APIView):
         serializer = serializers.BloqueHorarioSerializer(instance=bloques_horarios, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
         
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def get_bloques_horarios_by_grado(request):
+    grado_id = request.data.get('grado_id')
+    if not grado_id:
+        return Response({"error": "El ID del grado es requerido", "success": False}, 
+                        status=status.HTTP_400_BAD_REQUEST)
+    try:
+        grado = academico_models.Grado.objects.get(id=grado_id, activo=True)
+    except academico_models.Grado.DoesNotExist:
+        return Response({"error": "El grado no existe o no está activo", "success": False}, 
+                        status=status.HTTP_404_NOT_FOUND)
+    bloques_horarios = models.BloqueHorario.objects.filter(jornada=grado.jornada).order_by('dia').order_by('hora_inicio')
+    if not bloques_horarios.exists():
+        return Response({"error": "No hay bloques horarios activos para la jornada de este grado", "success": False}, 
+                        status=status.HTTP_400_BAD_REQUEST)
+    serializer = serializers.BloqueHorarioSerializer(instance=bloques_horarios, many=True)
+    return Response(serializer.data, status=status.HTTP_200_OK)
