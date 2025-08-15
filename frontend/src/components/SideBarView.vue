@@ -140,7 +140,7 @@ const menuItems = ref([
     {
         title: "Docente",
         items: [
-            {name:"Asistencia estudiantil", url:"/"}, 
+            {name:"Asistencia estudiantil", url:"/historial-asistencia"}, 
             {name:"Consulta de horarios", url:"/mi-horario"},
         ],
         activo: false

@@ -2,9 +2,12 @@ import {defineStore} from 'pinia'
 
 export const useUserStore = defineStore('user', {
     state: () => ({
-        id:null,
-        username:'',
+        id: null,
+        username: '',
         groups: [],
+        docente_id: null,
+        docente_primer_nombre: '',
+        docente_apellido_paterno: ''
     }),
 
     actions: {
@@ -12,11 +15,17 @@ export const useUserStore = defineStore('user', {
             this.id = data.user_id;
             this.username = data.username;
             this.groups = data.groups || [];
+            this.docente_id = data.docente_id || null;
+            this.docente_primer_nombre = data.docente_primer_nombre || '';
+            this.docente_apellido_paterno = data.docente_apellido_paterno || '';
         },
         clearUser(){
             this.id = null;
             this.username = '';
             this.groups = [];
+            this.docente_id = null;
+            this.docente_primer_nombre = '';
+            this.docente_apellido_paterno = '';
         }
     },
     persist:{

@@ -9,6 +9,9 @@
           <h2 class="text-lg font-semibold text-gray-800 text-center w-full">Mi Horario</h2>
         </div>
         <section class="px-4 py-2 overflow-x-auto md:overflow-x-hidden">
+          <div v-if="nombreDocente" class="text-center mb-2 text-base text-blue-900 font-semibold">
+            Horario del docente: {{ nombreDocente }}
+          </div>
           <div v-if="loading" class="text-center py-4">Cargando horario...</div>
           <div v-else-if="error" class="text-center text-red-500 py-4">{{ error }}</div>
           <div v-else-if="horario.length === 0" class="text-center py-4">No tienes horario asignado para el periodo lectivo actual.</div>
@@ -26,7 +29,11 @@
                   <div v-for="(item, idx) in horarioPorDiaYHora[dia][hora]" :key="idx" class="mb-1 last:mb-0 bg-blue-50 border-l-4 border-blue-500 p-2 rounded cursor-pointer hover:bg-blue-100"
                     @click="irARegistroAsistencia(item)">
                     <p class="font-medium text-sm text-blue-800">{{ item.asignatura.nombre }}</p>
-                    <p class="text-sm text-blue-600">{{ nombreDocente }}</p>
+                    <p class="text-xs text-gray-700">
+                      {{ item.grado?.curso ? item.grado.curso : 'Sin curso' }}<span v-if="item.grado?.paralelo"> {{ item.grado.paralelo }}</span>
+                    </p>
+                    <!--<p class="text-sm text-blue-600">{{ item.docente?.primer_nombre }} {{ item.docente?.apellido_paterno }}</p>-->
+                    <!--<pre class="text-xs text-gray-400">{{ JSON.stringify(item, null, 2) }}</pre>-->
                     <p class="text-xs text-gray-500 mt-1">{{ formatHora(item.bloque_horario.hora_inicio) }} - {{ formatHora(item.bloque_horario.hora_fin) }}</p>
                     <span class="text-xs text-blue-700 font-semibold block mt-1">Tomar asistencia</span>
                   </div>
@@ -73,11 +80,15 @@ onMounted(async () => {
   try {
     const resp = await horarioService.getMiHorarioDocente();
     horario.value = resp?.horario || [];
-    // Obtener datos del docente asociado al usuario
-    if (userStore.id) {
-      const docenteResp = await docenteService.retrieve(userStore.id);
-      const d = docenteResp.data;
-      nombreDocente.value = `${d.primer_nombre || ''} ${d.apellido_paterno || ''}`.trim();
+    // Tomar el nombre directamente desde userStore.user
+    // Ahora los campos están directamente en el store
+    if (
+      userStore.docente_primer_nombre &&
+      userStore.docente_apellido_paterno
+    ) {
+      nombreDocente.value = `${userStore.docente_primer_nombre} ${userStore.docente_apellido_paterno}`.trim();
+    } else {
+      nombreDocente.value = 'Docente no identificado';
     }
   } catch (e) {
     error.value = e?.response?.data?.error || 'Error al cargar el horario';
@@ -143,17 +154,7 @@ const horarioPorDiaYHora = computed(() => {
   return result;
 });
 
-onMounted(async () => {
-  loading.value = true;
-  error.value = '';
-  try {
-    const resp = await horarioService.getMiHorarioDocente();
-    horario.value = resp?.horario || [];
-  } catch (e) {
-    error.value = e?.response?.data?.error || 'Error al cargar el horario';
-  }
-  loading.value = false;
-});
+// Eliminado segundo onMounted duplicado
 </script>
 
 <style scoped>

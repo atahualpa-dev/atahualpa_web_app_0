@@ -24,6 +24,7 @@ import HorariosDistributivosView from "../views/HorariosDistributivosView.vue";
 import MiHorarioView from "../views/MiHorarioView.vue";
 import AsistenciaView from "../views/AsistenciaView.vue";
 import JustificacionesAsistenciaView from "../views/JustificacionesAsistenciaView.vue";
+import HistorialAsistenciaView from "../views/HistorialAsistenciaView.vue";
 import api from '../axios.js'
 
 const routes = [
@@ -60,6 +61,7 @@ const routes = [
     {path: '/horarios-distributivos', name:'horarios-distributivos', component: HorariosDistributivosView, meta: { requiresAuth: true, title: 'Horarios Distributivos - Atahualpa Web' }},
     {path: '/mi-horario', name:'mi-horario', component: MiHorarioView, meta: { requiresAuth: true, title: 'Mi Horario - Atahualpa Web' }},
     {path: '/asistencia', name:'asistencia', component: AsistenciaView, meta: { requiresAuth: true, title: 'Asistencia Estudiantil - Atahualpa Web' }},
+    {path: '/historial-asistencia', name:'historial-asistencia', component: HistorialAsistenciaView, meta: { requiresAuth: true, title: 'Historial Asistencia Estudiantil - Atahualpa Web' }},
     {path: '/justificaciones-asistencia', name:'justificaciones-asistencia', component: JustificacionesAsistenciaView, meta: { requiresAuth: true, title: 'Justificaciones de Asistencia - Atahualpa Web' }},
 ]
 
