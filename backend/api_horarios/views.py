@@ -45,10 +45,15 @@ def generar_horarios(request):
     model = cp_model.CpModel()
     # Obtener datos iniciales
     grados = academico_models.Grado.objects.filter(periodo_lectivo__en_curso=True, activo=True)
-    bloques_horarios = models.BloqueHorario.objects.filter(activo=True, jornada__activo=True) 
+    bloques_horarios = models.BloqueHorario.objects.filter(activo=True, jornada__activo=True).order_by("?")
     docentes = academico_models.Docente.objects.filter(activo=True).prefetch_related('funciones', 'especialidades')
     logs.append(f"Grados encontrados: {grados.count()}")
     logs.append(f"Docentes encontrados: {docentes.count()}")
+    import random
+    docentes = list(docentes)
+    random.shuffle(docentes)
+    grados = list(grados)
+    random.shuffle(grados)
     # Preparar estructuras de datos
     planes_estudio = {
         grado.id: academico_models.PlanEstudio.objects.filter(curso=grado.curso, activo=True).first()
