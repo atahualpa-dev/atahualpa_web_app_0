@@ -1,16 +1,16 @@
 <template>
-  <div>
-    <SideBarView />
-  </div>
-  <div class="w-full h-full mx-auto">
+  <div class="w-full h-full mx-auto p-0 m-0 justify-center">
+    <div>
+      <SideBarView />
+    </div>
     <main id="content" class="md:fixed inset-0 md:ml-[25%] lg:ml-[20%] p-4 overflow-y-auto flex flex-col items-center">
-      <div class="bg-white border rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto mt-4">
-        <div class="sticky top-0 bg-white z-10 border-b px-6 py-4 flex justify-between items-center">
+      <div class="bg-white border border-gray-200 rounded-xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto mt-4">
+        <div class="sticky top-0 bg-white z-10 border-b border-gray-200 px-6 py-4 flex justify-between items-center">
           <h2 class="text-lg font-semibold text-gray-800 text-center w-full">Historial de Asistencia Estudiantil</h2>
         </div>
         <section class="px-4 py-2 overflow-x-auto md:overflow-x-hidden">
-          <div class="flex justify-between items-center mb-4">
-            <div v-if="nombreDocente" class="text-base text-blue-900 font-semibold">Historial docente: {{ nombreDocente }}</div>
+          <div class="flex flex-col sm:flex-row justify-between items-center mb-4 gap-y-2 gap-x-4">
+            <div v-if="nombreDocente" class="text-base text-blue-900 font-semibold text-center sm:text-left">Historial docente: {{ nombreDocente }}</div>
             <div class="flex items-center gap-3">
               <label class="font-medium mr-2">Semana:</label>
               <input type="week" v-model="semana" @change="cambiarSemana" class="border rounded px-2 py-1" />
@@ -22,14 +22,14 @@
           <table v-else class="min-w-full border border-gray-300">
             <thead class="bg-gray-100">
               <tr>
-                <th class="py-3 px-4 border font-medium">Hora</th>
-                <th v-for="(dia, dIdx) in dias" :key="dIdx" class="py-3 px-4 border font-medium">{{ formatDia(dia) }}</th>
+                <th class="py-3 px-4 border border-gray-300 font-medium">Hora</th>
+                <th v-for="(dia, dIdx) in dias" :key="dIdx" class="py-3 px-4 border border-gray-300 font-medium">{{ formatDia(dia) }}</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(hora, hIdx) in horasUnicas" :key="hIdx">
-                <td class="py-3 px-4 border text-center bg-gray-50 font-medium">{{ formatHora(hora) }}</td>
-                <td v-for="(dia, dIdx) in dias" :key="`${hora}-${dIdx}`" class="p-2 border min-h-[80px] min-w-[150px]">
+              <tr v-for="(hora, hIdx) in horasUnicas" :key="hIdx" class="hover:bg-gray-50">
+                <td class="py-3 px-4 border border-gray-300 text-center bg-gray-50 font-medium">{{ formatHora(hora) }}</td>
+                <td v-for="(dia, dIdx) in dias" :key="`${hora}-${dIdx}`" class="p-2 border border-gray-300 min-h-[80px] min-w-[150px]">
                   <div v-for="(item, idx) in horarioPorDiaYHora[dia][hora]" :key="idx" class="mb-1 last:mb-0 bg-blue-50 border-l-4 border-blue-500 p-2 rounded cursor-pointer hover:bg-blue-100"
                     @click="mostrarHistorial(item)">
                     <p class="font-medium text-sm text-blue-800">{{ item.asignatura.nombre }}</p>
@@ -266,35 +266,40 @@ function fechaDeSemanaDia(semanaStr, dia) {
 </script>
 
 <style scoped>
-.asistencia-main-container {
-  width: 100%;
-  max-width: 900px;
-  margin: 2rem 0 20% 10%;
-  background: #fff;
-  border-radius: 1rem;
-  box-shadow: 0 2px 16px 0 rgba(0,0,0,0.08);
-  padding: 2rem 1.5rem 2.5rem 1.5rem;
+table {
+    min-width: 800px;
 }
-.asistencia-main-centered {
-  margin-left: 0;
+td {
+    vertical-align: top;
 }
-@media (max-width: 600px) {
-  .asistencia-main-container {
-    max-width: 96vw;
-    margin: 1vw 2vw;
-    padding: 1rem 0.5rem 1.5rem 0.5rem;
+@media (max-width: 640px) {
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+    overflow-x: auto;
+    display: block;
+    width: 100vw;
+    margin-left: -1rem;
+    margin-right: -1rem;
+  }
+  table {
+    display: block;
+    white-space: nowrap;
+    min-width: 600px;
+  }
+  th, td {
+    min-width: 60px;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
   }
 }
-@media (min-width: 768px) {
-  .asistencia-main-centered {
-    margin-left: 20%;
+@media (max-width: 640px) {
+  thead {
+    position: sticky;
+    top: 0;
+    z-index: 10;
   }
 }
-@media (min-width: 1024px) {
-  .asistencia-main-centered {
-    margin-left: 25%;
-  }
-}
+/* Asistencia info y modal conservan estilos útiles */
 .asistencia-info {
   display: flex;
   flex-wrap: wrap;
