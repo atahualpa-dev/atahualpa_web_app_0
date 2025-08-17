@@ -43,16 +43,17 @@
 import { ref, computed, onMounted } from 'vue';
 import docentes from '../services/docentes';
 import asignaturaService from '../services/asignaturaService';
+import bloquesHorariosService from '../services/bloquesHorariosService';
 
 const props = defineProps({
-    gradoData: { type: Object, required: true },
-    bloquesHorariosData: { type: Array, required: true }
+    gradoData: { type: Object, required: true }
 });
 
 const docentesDetalle = ref([]);
 const asignaturasDetalle = ref([]);
 const emit = defineEmits(['close']);
 const dias = ['LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES'];
+const bloquesHorariosDetalle  = ref([]);
 
 const formatDia = (dia) => {
     const diasMap = {
@@ -70,23 +71,24 @@ const formatHora = (hora) => {
 };
 
 const horasUnicas = computed(() => {
-    return [...new Set(props.bloquesHorariosData.map(b => b.hora_inicio))];
+    return [...new Set(bloquesHorariosDetalle.value.map(b => b.hora_inicio))];
 });
 
 const eventosCombinados = computed(() => {
     return props.gradoData.horarios.map(h => {
-        let bloque = props.bloquesHorariosData.find(b => b.id === h.bloque_horario);
+        const bloque = bloquesHorariosDetalle.value.find(b => b.id === h.bloque_horario) || {};
         const docente = docentesDetalle.value.find(d => d.id === h.docente);
-        bloque.docente = docente ? `${docente.primer_nombre} ${docente.apellido_paterno}` : '';
         const asignatura = asignaturasDetalle.value.find(a => a.id === h.asignatura);
-        bloque.asignatura = asignatura ? asignatura.nombre : '';
         return {
             ...h,
             ...bloque,
+            docente: docente ? `${docente.primer_nombre} ${docente.apellido_paterno}` : '',
+            asignatura: asignatura ? asignatura.nombre : '',
             id: `${h.bloque_horario}-${h.asignatura}-${h.docente}`
         };
     });
 });
+
 
 const getEventos = (hora, dia) => {
     return eventosCombinados.value.filter(e =>
@@ -116,9 +118,16 @@ const setAsignaturasDetails = async () => {
     asignaturasDetalle.value = await asignaturaService.getAsignaturasByIds(Array.from(asignaturasIds));
 };
 
+const setBloquesHorarios = async () => {
+    if (props.gradoData && props.gradoData.detalle_grado) {
+        bloquesHorariosDetalle.value = await bloquesHorariosService.getBloquesHorariosByGrado(props.gradoData.detalle_grado.id);
+    }
+};
+
 onMounted(async () => {
     await setDocentesDetails();
     await setAsignaturasDetails();
+    await setBloquesHorarios();
 });
 
 const closeForm = () => emit('close');

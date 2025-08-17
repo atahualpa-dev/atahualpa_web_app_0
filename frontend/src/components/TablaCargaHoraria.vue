@@ -70,8 +70,7 @@
   <div v-if="visiblePreviewHorario" class="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50 ">
     <HorarioGradoPreview
     :gradoData="gradoData"
-    @close="visiblePreviewHorario = false"
-    :bloquesHorariosData="bloquesHorariosData">
+    @close="visiblePreviewHorario = false">
     </HorarioGradoPreview>
   </div>
 </template>
@@ -80,7 +79,6 @@
 import { ref, computed, onMounted } from 'vue';
 import gradoService from '../services/gradoService.js';
 import HorarioGradoPreview from './HorarioGradoPreview.vue';
-import bloquesHorariosService from '../services/bloquesHorariosService.js';
 
 const grados = ref([]);
 const props = defineProps({
@@ -90,7 +88,6 @@ const props = defineProps({
 const visibleDetalleHorarioPopup = ref(null);
 const visiblePreviewHorario = ref(false);
 const gradoData = ref(null);
-const bloquesHorariosData = ref(null);
 
 const abrirHorarioPreview = (gradoId) =>{
   gradoData.value = props.data.horarios_por_grado[gradoId];
@@ -136,7 +133,6 @@ const docentesAgrupados = computed(() => {
 
 onMounted(async () => {
   grados.value = await gradoService.getGradosByPeriodoLectivo(props.periodoLectivo.id);
-  bloquesHorariosData.value = await bloquesHorariosService.getBloquesHorarios();
 });
 </script>
 

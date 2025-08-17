@@ -45,10 +45,15 @@ def generar_horarios(request):
     model = cp_model.CpModel()
     # Obtener datos iniciales
     grados = academico_models.Grado.objects.filter(periodo_lectivo__en_curso=True, activo=True)
-    bloques_horarios = models.BloqueHorario.objects.filter(activo=True, jornada__activo=True) 
+    bloques_horarios = models.BloqueHorario.objects.filter(activo=True, jornada__activo=True).order_by("?")
     docentes = academico_models.Docente.objects.filter(activo=True).prefetch_related('funciones', 'especialidades')
     logs.append(f"Grados encontrados: {grados.count()}")
     logs.append(f"Docentes encontrados: {docentes.count()}")
+    import random
+    docentes = list(docentes)
+    random.shuffle(docentes)
+    grados = list(grados)
+    random.shuffle(grados)
     # Preparar estructuras de datos
     planes_estudio = {
         grado.id: academico_models.PlanEstudio.objects.filter(curso=grado.curso, activo=True).first()
@@ -68,6 +73,18 @@ def generar_horarios(request):
     for detalles in detalles_por_grado.values():
         for detalle in detalles:
             asignaturas_dict[detalle.asignatura.id] = detalle.asignatura
+
+    for grado_id, detalles in detalles_por_grado.items():
+        for detalle in detalles:
+            asignatura = detalle.asignatura
+            docentes_calificados = [
+                d for d in docentes 
+                if (not asignatura.especialidad or 
+                    (d.especialidades.exists() and 
+                    d.especialidades.filter(pk=asignatura.especialidad.id).exists()))
+            ]
+            if not docentes_calificados:
+                logs.append(f"Error: No hay docentes calificados para la asignatura {asignatura.nombre} en grado {grados_dict[grado_id].cursor.nombre} - {grados_dict[grado_id].paralelo}")
     logs.append(f"Asignaturas encontradas: {len(asignaturas_dict)}")
     for grado_id, detalles in detalles_por_grado.items():
         grado = grados_dict.get(grado_id)
@@ -188,6 +205,8 @@ def generar_horarios(request):
     # output
     if solver_status == cp_model.MODEL_INVALID:
         tiempo_resolucion = f"{solver.WallTime():.2f} segundos"
+        logs.append("Posible causa: Hay un problema con la configuración de los datos")
+        logs.append("Revisión necesaria: Verifique que todos los grados tengan planes de estudio y que los docentes estén correctamente asignados a las asignaturas")
         return Response({
             "status": "MODEL_INVALID",
             "logs": logs,
@@ -196,6 +215,11 @@ def generar_horarios(request):
             "tiempo_resolucion": tiempo_resolucion}, status=status.HTTP_200_OK)
     elif solver_status == cp_model.INFEASIBLE:
         tiempo_resolucion = f"{solver.WallTime():.2f} segundos"
+        logs.append("Posible causa: No hay suficiente disponibilidad para asignar todas las clases con las restricciones actuales")
+        logs.append("Sugerencias:")
+        logs.append("- Aumente los bloques horarios disponibles")
+        logs.append("- Verifique que haya suficientes docentes calificados para todas las asignaturas")
+        logs.append("- Revise que los docentes tengan disponibilidad en las jornadas requeridas")
         return Response({"status": "INFEASIBLE", 
                         "logs": logs, 
                         "success": False,
@@ -273,7 +297,11 @@ def generar_horarios(request):
             "resultado": "Horarios generados exitosamente"
         }, status=status.HTTP_200_OK)
     else:
-        logs.append("Error: El modelo no alcanzó una solución óptima.")
+        logs.append("Posible causa: El sistema no encontró una solución óptima en el tiempo asignado")
+        logs.append("Sugerencias:")
+        logs.append("- Aumente el tiempo de búsqueda para la generación de horarios")
+        logs.append("- Revise si hay restricciones demasiado estrictas")
+        logs.append("- Verifique que los datos de entrada sean consistentes")
         return Response({"status": "NO_OPTIMAL", "success": False, "logs": logs}, status=status.HTTP_400_BAD_REQUEST)
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
@@ -488,7 +516,7 @@ def get_horario_actual(request):
 from rest_framework import viewsets
 
 class BloqueHorarioViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = models.BloqueHorario.objects.filter(activo=True)
+    queryset = models.BloqueHorario.objects.all()
     serializer_class = serializers.BloqueHorarioSerializer
 
 class BloquesHorariosView(APIView):
@@ -500,3 +528,22 @@ class BloquesHorariosView(APIView):
         serializer = serializers.BloqueHorarioSerializer(instance=bloques_horarios, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
         
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def get_bloques_horarios_by_grado(request):
+    grado_id = request.data.get('grado_id')
+    if not grado_id:
+        return Response({"error": "El ID del grado es requerido", "success": False}, 
+                        status=status.HTTP_400_BAD_REQUEST)
+    try:
+        grado = academico_models.Grado.objects.get(id=grado_id, activo=True)
+    except academico_models.Grado.DoesNotExist:
+        return Response({"error": "El grado no existe o no está activo", "success": False}, 
+                        status=status.HTTP_404_NOT_FOUND)
+    bloques_horarios = models.BloqueHorario.objects.filter(jornada=grado.jornada).order_by('dia').order_by('hora_inicio')
+    if not bloques_horarios.exists():
+        return Response({"error": "No hay bloques horarios activos para la jornada de este grado", "success": False}, 
+                        status=status.HTTP_400_BAD_REQUEST)
+    serializer = serializers.BloqueHorarioSerializer(instance=bloques_horarios, many=True)
+    return Response(serializer.data, status=status.HTTP_200_OK)

@@ -1,13 +1,15 @@
 <template>
   <div class="w-full mx-auto p-0 m-0 justify-center">
-    <div v-if="visibleForm" class="fixed inset-0 z-40 bg-black bg-opacity-50 flex items-center justify-center">
-      <FormularioCurso 
-        :mode="mode"
-        :visibleForm="visibleForm"
-        :cursoData="cursoData"
-        @success="handleCloseForm"
-        @shouldReload="loadCursos(currentPage)" />
-    </div>
+    <Teleport to="body">
+      <div v-if="visibleForm" class="fixed inset-0 z-[9999] bg-black bg-opacity-50 flex items-center justify-center">
+        <FormularioCurso 
+          :mode="mode"
+          :visibleForm="visibleForm"
+          :cursoData="cursoData"
+          @success="handleCloseForm"
+          @shouldReload="loadCursos(currentPage)" />
+      </div>
+    </Teleport>
 
     <section id="curso-content" >
       <h2 class="base-h2 text-base mt-2 md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
@@ -122,13 +124,17 @@
       </div>
     </section>
 
-    <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <VentanaConfirmacion :message="confirmationMessage" @response="handleConfirmationResponse" />
-    </div>
+    <Teleport to="body">
+      <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[10000]">
+        <VentanaConfirmacion :message="confirmationMessage" @response="handleConfirmationResponse" />
+      </div>
+    </Teleport>
 
-    <div v-if="visibleNotification" class="fixed top-3 right-3 z-50">
-      <Notificacion :message="notificationMessage" :type="notificationType" @close-notification="visibleNotification = false" />
-    </div>
+    <Teleport to="body">
+      <div v-if="visibleNotification" class="fixed top-3 right-3 z-[10001]">
+        <Notificacion :message="notificationMessage" :type="notificationType" @close-notification="visibleNotification = false" />
+      </div>
+    </Teleport>
   </div>
 </template>
 
