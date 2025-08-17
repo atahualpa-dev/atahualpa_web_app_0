@@ -31,16 +31,19 @@
               <tr v-for="(hora, hIdx) in horasUnicas" :key="hIdx" class="hover:bg-gray-50">
                 <td class="py-3 px-4 border border-gray-300 text-center bg-gray-50 font-medium">{{ formatHora(hora) }}</td>
                 <td v-for="(dia, dIdx) in dias" :key="`${hora}-${dIdx}`" class="p-2 border border-gray-300 min-h-[80px] min-w-[150px]">
-                  <div v-for="(item, idx) in horarioPorDiaYHora[dia][hora]" :key="idx" class="mb-1 last:mb-0 bg-blue-50 border-l-4 border-blue-500 p-2 rounded cursor-pointer hover:bg-blue-100"
-                    @click="irARegistroAsistencia(item)">
+                  <div v-for="(item, idx) in horarioPorDiaYHora[dia][hora]" :key="idx"
+                    :class="[ 'mb-1 last:mb-0 bg-blue-50 border-l-4 border-blue-500 p-2 rounded', esDiaActual(dia) ? 'cursor-pointer hover:bg-blue-100' : 'opacity-60 cursor-not-allowed bg-gray-100' ]"
+                    @click="esDiaActual(dia) && !asistenciaRegistradaPorBloque[item.bloque_horario.id] ? irARegistroAsistencia(item) : null">
                     <p class="font-medium text-sm text-blue-800">{{ item.asignatura.nombre }}</p>
                     <p class="text-xs text-gray-700">
                       {{ item.grado?.curso ? item.grado.curso : 'Sin curso' }}<span v-if="item.grado?.paralelo"> {{ item.grado.paralelo }}</span>
                     </p>
-                    <!--<p class="text-sm text-blue-600">{{ item.docente?.primer_nombre }} {{ item.docente?.apellido_paterno }}</p>-->
-                    <!--<pre class="text-xs text-gray-400">{{ JSON.stringify(item, null, 2) }}</pre>-->
                     <p class="text-xs text-gray-500 mt-1">{{ formatHora(item.bloque_horario.hora_inicio) }} - {{ formatHora(item.bloque_horario.hora_fin) }}</p>
-                    <span class="text-xs text-blue-700 font-semibold block mt-1">Tomar asistencia</span>
+                    <!-- Solo el día actual: muestra mensaje y boton -->
+                    <template v-if="esDiaActual(dia)">
+                      <span v-if="!asistenciaRegistradaPorBloque[item.bloque_horario.id]" class="text-xs text-blue-700 font-semibold block mt-1">Tomar asistencia</span>
+                      <span v-else class="text-xs text-green-700 font-semibold block mt-1">Ver asistencia registrada</span>
+                    </template>
                   </div>
                 </td>
               </tr>
@@ -59,6 +62,7 @@ import horarioService from '../services/horariosService';
 import SideBarView from '../components/SideBarView.vue';
 import { useUserStore } from '../stores/userStore';
 import docenteService from '../services/docentes';
+import asistenciaService from '../services/asistenciaService';
 
 const router = useRouter();
 const horario = ref([]);
@@ -79,27 +83,66 @@ function irARegistroAsistencia(item) {
   });
 }
 
+async function consultarAsistenciaDiaActual() {
+  // Consulta si ya se registró asistencia para cada bloque del día actual
+  // Actualiza asistenciaRegistradaPorBloque[bloqueId] = true/false
+  asistenciaRegistradaPorBloque.value = {};
+
+  // Solo para bloques del día actual
+  const hoyDia = dias.find(dia => esDiaActual(dia));
+  if (!hoyDia) return;
+  // Para cada bloque del día actual
+  const bloquesHoy = horarioPorDiaYHora.value[hoyDia];
+  for (const hora in bloquesHoy) {
+    for (const item of bloquesHoy[hora]) {
+      // Consulta al backend si existe asistencia registrada
+      try {
+        const fechaToday = fechaDeSemanaDiaActual(hoyDia);
+        const params = {
+          bloque_horario: item.bloque_horario.id,
+          asignatura: item.asignatura.id,
+          fecha: fechaToday,
+          docente: userStore.id
+        };
+        // Se usa asistenciaService.list (igual que en HistorialAsistenciaView.vue)
+        const resp = await asistenciaService.list(params);
+        // Puede venir en "data" o "data.results"
+        const registros = Array.isArray(resp.data) ? resp.data : (resp.data?.results || []);
+        asistenciaRegistradaPorBloque.value[item.bloque_horario.id] = registros.length > 0;
+      } catch {
+        asistenciaRegistradaPorBloque.value[item.bloque_horario.id] = false;
+      }
+    }
+  }
+}
+
+const asistenciaRegistradaPorBloque = ref({});
+
 onMounted(async () => {
   loading.value = true;
   error.value = '';
   try {
     const resp = await horarioService.getMiHorarioDocente();
     horario.value = resp?.horario || [];
-    // Tomar el nombre directamente desde userStore.user
-    // Ahora los campos están directamente en el store
     if (
-      userStore.docente_primer_nombre &&
-      userStore.docente_apellido_paterno
+      userStore.docente_primer_nombre && userStore.docente_apellido_paterno
     ) {
       nombreDocente.value = `${userStore.docente_primer_nombre} ${userStore.docente_apellido_paterno}`.trim();
     } else {
       nombreDocente.value = 'Docente no identificado';
     }
+    await consultarAsistenciaDiaActual();
   } catch (e) {
     error.value = e?.response?.data?.error || 'Error al cargar el horario';
   }
   loading.value = false;
 });
+
+// Chequear cada minuto si cambió el día y recargar encabezado
+setInterval(() => {
+  calcularIntervaloSemana();
+  consultarAsistenciaDiaActual();
+}, 60000);
 
 // Días de la semana en orden (en mayúsculas para formato)
 const dias = [
@@ -115,6 +158,31 @@ const semanaActualNumero = ref('');
 const semanaActualYear = ref('');
 const semanaActualLunes = ref('');
 const semanaActualViernes = ref('');
+
+// Obtiene la fecha ISO (yyyy-mm-dd) para un día de la semana actual
+function fechaDeSemanaDiaActual(dia) {
+  // Basado en semana ISO actual
+  const hoy = new Date();
+  const year = hoy.getFullYear();
+  const week = getWeek(hoy);
+  // Calcular lunes
+  const d = new Date(hoy);
+  const dayNum = d.getDay() === 0 ? 7 : d.getDay(); // lunes=1
+  const lunes = new Date(d);
+  lunes.setDate(d.getDate() - (dayNum - 1));
+  // Map dias index
+  const diasIdx = { 'LUNES': 0, 'MARTES': 1, 'MIÉRCOLES': 2, 'JUEVES': 3, 'VIERNES': 4 };
+  const offset = diasIdx[dia.toUpperCase()] || 0;
+  const fecha = new Date(lunes);
+  fecha.setDate(lunes.getDate() + offset);
+  return fecha.toISOString().slice(0, 10);
+}
+
+// Retorna true si el día corresponde a la fecha actual
+function esDiaActual(dia) {
+  const hoyISO = new Date().toISOString().slice(0, 10);
+  return fechaDeSemanaDiaActual(dia) === hoyISO;
+}
 
 function getWeek(date) {
   // Semana ISO-8601
