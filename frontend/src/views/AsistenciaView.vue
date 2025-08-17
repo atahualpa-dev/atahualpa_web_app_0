@@ -248,7 +248,15 @@ const estudiantes = ref([]);
 const asistencia = ref({});
 const asignatura = ref(null);
 const bloqueHorario = ref(null);
-const fechaActual = new Date().toISOString().slice(0, 10);
+// Obtener la fecha local en formato YYYY-MM-DD
+const getFechaLocal = () => {
+  const hoy = new Date();
+  const year = hoy.getFullYear();
+  const month = String(hoy.getMonth() + 1).padStart(2, '0');
+  const day = String(hoy.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+const fechaActual = getFechaLocal();
 
 const asignaturaId = route.query.asignatura_id;
 const bloqueId = route.query.bloque_id;
