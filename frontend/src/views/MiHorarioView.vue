@@ -12,6 +12,11 @@
           <div v-if="nombreDocente" class="text-center mb-2 text-base text-blue-900 font-semibold">
             Horario del docente: {{ nombreDocente }}
           </div>
+          <!-- Resumen de semana actual -->
+          <div class="asistencia-info flex flex-col items-center gap-2 mb-3 bg-blue-50 border border-blue-200 rounded px-5 py-3">
+            <span><b>Semana:</b> {{ semanaActualNumero }} - <b>Fecha:</b> {{ semanaActualLunes }} <b>al</b> {{ semanaActualViernes }}</span>
+          </div>
+  
           <div v-if="loading" class="text-center py-4">Cargando horario...</div>
           <div v-else-if="error" class="text-center text-red-500 py-4">{{ error }}</div>
           <div v-else-if="horario.length === 0" class="text-center py-4">No tienes horario asignado para el periodo lectivo actual.</div>
@@ -105,6 +110,51 @@ const dias = [
   'VIERNES',
 ];
 
+// Cálculo del número de semana actual y fechas de lunes-viernes
+const semanaActualNumero = ref('');
+const semanaActualYear = ref('');
+const semanaActualLunes = ref('');
+const semanaActualViernes = ref('');
+
+function getWeek(date) {
+  // Semana ISO-8601
+  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+  const weekNum = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+  return weekNum;
+}
+
+function pad0(n) { return n.toString().padStart(2, '0'); }
+
+function formatoFechaCorta(fechaStr) {
+  // "YYYY-MM-DD" => "DD/MM/YYYY"
+  const [y, m, d] = fechaStr.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function calcularIntervaloSemana() {
+  let hoy = new Date();
+  // Asegurarse que sea en UTC, semana ISO
+  const year = hoy.getFullYear();
+  const week = getWeek(hoy);
+  semanaActualNumero.value = week;
+  semanaActualYear.value = year;
+  // Lunes de esta semana ISO-8601
+  const dayNum = hoy.getDay() === 0 ? 7 : hoy.getDay(); // lunes=1...domingo=7
+  const lunes = new Date(hoy);
+  lunes.setDate(hoy.getDate() - (dayNum - 1));
+  // Viernes= lunes + 4
+  const viernes = new Date(lunes);
+  viernes.setDate(lunes.getDate() + 4);
+  // Formato ISO corto
+  semanaActualLunes.value = formatoFechaCorta(lunes.toISOString().slice(0,10));
+  semanaActualViernes.value = formatoFechaCorta(viernes.toISOString().slice(0,10));
+}
+
+calcularIntervaloSemana();
+
 const formatDia = (dia) => {
   const diasMap = {
     'LUNES': 'Lunes',
@@ -158,6 +208,17 @@ const horarioPorDiaYHora = computed(() => {
 </script>
 
 <style scoped>
+.asistencia-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  font-size: 1rem;
+  background: #f1f5f9;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  margin-bottom: 1.5rem;
+  border: 1.5px solid #e0e7ef;
+}
 table {
     min-width: 800px;
 }
