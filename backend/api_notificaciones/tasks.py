@@ -5,6 +5,8 @@ import os
 from firebase_admin import storage, credentials
 import firebase_admin
 import api.settings as settings
+import tempfile
+import mimetypes
 
 @shared_task
 def enviar_notificacion_externa(notificacion_id):
@@ -31,11 +33,14 @@ def enviar_notificacion_externa(notificacion_id):
     if notificacion.archivo_url:
         bucket = storage.bucket()
         blob = bucket.blob(notificacion.archivo_url)
-        temp_file = '/tmp/' + os.path.basename(notificacion.archivo_url)
-        blob.download_to_filename(temp_file)
+        filename = os.path.basename(notificacion.archivo_url)
+        temp_file = tempfile.NamedTemporaryFile(delete=False, suffix=os.path.splitext(filename)[1])
         try:
-            email.attach_file(temp_file)
+            blob.download_to_filename(temp_file.name)
+            temp_file.close()
+            with open(temp_file.name, "rb") as f:
+                email.attach(filename, f.read(), blob.content_type)
         finally:
-            if os.path.exists(temp_file):
-                os.remove(temp_file)
+            if os.path.exists(temp_file.name):
+                os.remove(temp_file.name)
     email.send()

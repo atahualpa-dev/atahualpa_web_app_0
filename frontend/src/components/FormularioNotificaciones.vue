@@ -10,7 +10,7 @@
                 </svg>
             </button>
         </div>
-        <form class="space-y-4 p-6" @submit.prevent="" @keydown.enter.prevent>
+        <form class="space-y-4 p-6" @submit.prevent="handleSubmit" @keydown.enter.prevent>
             <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div class="flex flex-col gap-4">
                     <div class="flex flex-col gap-1">
@@ -44,7 +44,7 @@
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            <input class="font-medium text-gray-800 text-sm bg-blue-50 disabled:cursor-not-allowed outline-none" readonly v-model="notificationForm.remitente">
+                            <input class="font-medium text-gray-800 text-sm bg-blue-50 disabled:cursor-not-allowed outline-none" readonly  value="Tú">
                         </div>
                     </div>
 
@@ -185,24 +185,29 @@
 </template>
 
 <script setup>
-import {ref, computed, watch} from 'vue';
+import {ref, computed, watch, onMounted} from 'vue';
 import BusquedaUsuarios from './usuarios/BusquedaUsuarios.vue';
 import BusquedaEmails from './BusquedaEmails.vue';
+import { usePeriodoLectivoStore } from '../stores/periodoLectivoStore';
+import notificacionesService from '../services/notificacionesService';
+
 
 const selectedDestinatariosInternos = ref([]);
 const selectedDestinatariosExternos = ref([]);
 const selectedDestinatario = ref(null);
 const visibleUsuarioSearch = ref(false);
+const periodoStore = usePeriodoLectivoStore();
 
 const notificationForm = ref({
     id: null,
     tipo: 'INTERNO',
-    remitente: 'Tú',
     destinatarios_internos: [],
     destinatarios_externos: [],
     asunto: '',
     mensaje: '',
     archivo: null,
+    archivo_url: '',
+    periodo_lectivo: null
 });
 
 const isSaveButtonDisabled = computed(() => {
@@ -273,6 +278,20 @@ watch( () => notificationForm.value.tipo, (newTipo) => { //limpiar al cambiar ti
     notificationForm.value.destinatarios_externos = [];
 });
 
+onMounted(async () =>{
+    await periodoStore.setCurrentPeriodo()
+    notificationForm.value.periodo_lectivo = periodoStore.currentPeriodo.id;
+})
+
+const handleSubmit = async () =>{
+    console.log(notificationForm.value);
+    const result = await notificacionesService.createNotificacion(notificationForm.value);
+    if (result) {
+        console.log('Notificación enviada exitosamente');
+    } else {
+        console.error('Error al enviar la notificación:', result.error);
+    }
+}
 
 </script>
 
