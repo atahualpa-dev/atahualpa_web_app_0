@@ -26,7 +26,7 @@ class NotificacionViewSet(viewsets.ModelViewSet):
             periodo_lectivo__eliminado=False
         )
         queryset = queryset.filter(
-            Q(remitente=user) | Q(destinatarios__in=[user])
+            Q(remitente=user) | Q(destinatarios_internos__in=[user])
         ).distinct().order_by('-fecha_envio')
         return queryset
     
@@ -38,7 +38,7 @@ class NotificacionViewSet(viewsets.ModelViewSet):
         if archivo:
             bucket = storage.bucket()
             blob = bucket.blob(f"notificaciones/{datetime.now().strftime('%Y%m%d%H%M%S')}_{archivo.name}")
-            blob.upload_from_file(archivo)
+            blob.upload_from_file(archivo.file, content_type=archivo.content_type)
             archivo_url = blob.name 
 
         notificacion = serializer.save(
@@ -46,13 +46,15 @@ class NotificacionViewSet(viewsets.ModelViewSet):
             archivo_url=archivo_url
         )
         
-        destinatarios_ids = self.request.data.get('destinatarios', [])
+        destinatarios_ids = self.request.data.get('destinatarios_internos', [])
         if destinatarios_ids:
             if isinstance(destinatarios_ids, str):
                 destinatarios_ids = destinatarios_ids.split(',')
-            notificacion.destinatarios.set(destinatarios_ids)
-        
+            notificacion.destinatarios_internos.set(destinatarios_ids)
+
         if notificacion.tipo.lower() == 'externo':
+            if not models.DestinatarioExterno.objects.filter(notificacion=notificacion).exists():
+                raise serializers.ValidationError("Debe agregar al menos un destinatario externo.")
             enviar_notificacion_externa.delay(notificacion.id)
             
 
@@ -72,7 +74,7 @@ def obtener_archivo(request):
         temp_file.close()
         filename = os.path.basename(archivo_url)
         with open(temp_file.name, 'rb') as f:
-            response = FileResponse(f, as_attachment=True, filename=filename)
+            response = FileResponse(f.read(), as_attachment=True, filename=filename)
     finally:
         os.unlink(temp_file.name)
     return response

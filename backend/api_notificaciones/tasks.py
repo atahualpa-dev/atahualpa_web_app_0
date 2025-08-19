@@ -1,6 +1,6 @@
 from celery import shared_task
 from django.core.mail import EmailMultiAlternatives
-from .models import Notificacion
+from .models import Notificacion, DestinatarioExterno
 import os
 from firebase_admin import storage, credentials
 import firebase_admin
@@ -16,7 +16,12 @@ def enviar_notificacion_externa(notificacion_id):
         })
     subject = notificacion.asunto
     from_email = settings.DEFAULT_FROM_EMAIL
-    to_emails = [user.email for user in notificacion.destinatarios.all()]
+    destinatarios = []
+    if notificacion.destinatarios_externos.exists():
+        destinatarios = [externo.correo for externo in DestinatarioExterno.objects.filter(notificacion=notificacion)]
+    else:
+        destinatarios = [user.email for user in notificacion.destinatarios_internos.all()]
+    to_emails = destinatarios
     email = EmailMultiAlternatives(
         subject=subject,
         body=notificacion.mensaje,
@@ -28,5 +33,9 @@ def enviar_notificacion_externa(notificacion_id):
         blob = bucket.blob(notificacion.archivo_url)
         temp_file = '/tmp/' + os.path.basename(notificacion.archivo_url)
         blob.download_to_filename(temp_file)
-        email.attach_file(temp_file)
+        try:
+            email.attach_file(temp_file)
+        finally:
+            if os.path.exists(temp_file):
+                os.remove(temp_file)
     email.send()

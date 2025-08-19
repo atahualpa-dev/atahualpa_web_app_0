@@ -148,7 +148,7 @@ const menuItems = ref([
     {
         title: "General",
         items: [
-            {name:"Notificaciones", url:"/"}, ],
+            {name:"Notificaciones", url:"/notificaciones"}, ],
         activo: false
     }
 ]);

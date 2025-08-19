@@ -25,6 +25,7 @@ import MiHorarioView from "../views/MiHorarioView.vue";
 import AsistenciaView from "../views/AsistenciaView.vue";
 import JustificacionesAsistenciaView from "../views/JustificacionesAsistenciaView.vue";
 import HistorialAsistenciaView from "../views/HistorialAsistenciaView.vue";
+import NotificacionesView from "../views/NotificacionesView.vue";
 import api from '../axios.js'
 
 const routes = [
@@ -63,6 +64,7 @@ const routes = [
     {path: '/asistencia', name:'asistencia', component: AsistenciaView, meta: { requiresAuth: true, title: 'Asistencia Estudiantil - Atahualpa Web' }},
     {path: '/historial-asistencia', name:'historial-asistencia', component: HistorialAsistenciaView, meta: { requiresAuth: true, title: 'Historial Asistencia Estudiantil - Atahualpa Web' }},
     {path: '/justificaciones-asistencia', name:'justificaciones-asistencia', component: JustificacionesAsistenciaView, meta: { requiresAuth: true, title: 'Justificaciones de Asistencia - Atahualpa Web' }},
+    {path: '/notificaciones', name:'notificaciones', component: NotificacionesView, meta: { requiresAuth: true, title: 'Notificaciones - Atahualpa Web' } },
 ]
 
 const router = createRouter({
