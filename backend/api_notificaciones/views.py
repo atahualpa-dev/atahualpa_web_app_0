@@ -2,6 +2,7 @@ from django.shortcuts import render
 from rest_framework.response import Response
 from rest_framework import viewsets, permissions
 from rest_framework.decorators import action, permission_classes, api_view
+from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 import api_notificaciones.models as models
@@ -18,6 +19,7 @@ class NotificacionViewSet(viewsets.ModelViewSet):
     queryset = models.Notificacion.objects.all()
     serializer_class = serializers.NotificacionSerializer
     parser_classes = [MultiPartParser, FormParser]
+    permission_classes = [IsAuthenticated]
     
     def get_queryset(self):
         user = self.request.user
@@ -79,3 +81,20 @@ def obtener_archivo(request):
         os.unlink(temp_file.name)
     return response
 
+
+from api_notificaciones.email_utils import get_global_emails_queryset
+from api_notificaciones.pagination import GlobalEmailPagination
+from django.db.models import Q
+
+class GlobalEmailAPIView(APIView):
+    pagination_class = GlobalEmailPagination
+    permission_classes = [IsAuthenticated]
+    def get(self, request):
+        queryset = get_global_emails_queryset()
+        search = request.query_params.get('search', None)
+        if search:
+            queryset = get_global_emails_queryset(search=search)
+        paginator = self.pagination_class()
+        page = paginator.paginate_queryset(queryset, request)
+        emails = [item['correo_electronico'] for item in page] if page else []
+        return paginator.get_paginated_response(emails)

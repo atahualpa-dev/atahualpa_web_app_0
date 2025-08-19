@@ -55,19 +55,29 @@
                             </svg>
                             Destinatarios
                         </label>
-                        <div class="flex gap-2">
+                        <div class="flex flex-col gap-2">
                             <div class="relative flex-grow">
                                 <input type="text" 
-                                class="base-input py-2 pl-9 pr-3 w-full rounded-lg" 
+                                class="relative base-input py-2 pl-9 pr-3 w-full rounded-lg" 
                                 readonly
-                                placeholder="Buscar usuarios..."/>
+                                placeholder="Buscar usuarios..."
+                                @click="visibleUsuarioSearch = true"
+                                :value="(selectedDestinatario && notificationForm.tipo === 'INTERNO' ? selectedDestinatario.username : '') || 
+                                (selectedDestinatario && notificationForm.tipo === 'EXTERNO' ? selectedDestinatario : '')"/>
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                     </svg>
                                 </div>
+                                <div class="absolute inset-0 z-10" v-if="visibleUsuarioSearch && notificationForm.tipo === 'INTERNO'">
+                                    <BusquedaUsuarios @selected-user="setSelectedDestinatario" />
+                                </div>
+                                <div class="absolute inset-0 z-10" v-if="visibleUsuarioSearch && notificationForm.tipo === 'EXTERNO'">
+                                    <BusquedaEmails @selectedEmail="setSelectedDestinatario" />
+                                </div>
                             </div>
-                            <button class="flex items-center gap-1 text-white bg-blue-600 py-2 px-3 rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+                            <button class="flex items-center gap-1 self-start text-white bg-blue-600 py-1 px-3 rounded-lg text-xs font-medium hover:bg-blue-700 transition-colors"
+                            @click.prevent="addSelectedDestinatario">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                                 </svg>
@@ -75,9 +85,20 @@
                             </button>
                         </div>
                         <div class="mt-2 flex flex-wrap gap-2">
-                            <span class="inline-flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-full text-sm">
-                                <span>usuario1@ejemplo.com</span>
-                                <button class="text-gray-500 hover:text-red-500">
+                            <span class="inline-flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-full text-xs font-medium"
+                            v-for="(user, index) in selectedDestinatariosInternos" :key="index" v-if="notificationForm.tipo === 'INTERNO'">                            
+                                <span>{{ user.username }}</span>
+                                <button class="text-gray-500 hover:text-red-500" @click.prevent="removeDestinatarioInterno(user.email)">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </span>
+
+                            <span class="inline-flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-full text-xs font-medium"
+                            v-for="(email, index) in selectedDestinatariosExternos" :key="index" v-if="notificationForm.tipo === 'EXTERNO'">                            
+                                <span>{{ email }}</span>
+                                <button class="text-gray-500 hover:text-red-500" @click.prevent="removeDestinatarioExterno(email)">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                                     </svg>
@@ -164,7 +185,15 @@
 </template>
 
 <script setup>
-import {ref, computed} from 'vue';
+import {ref, computed, watch} from 'vue';
+import BusquedaUsuarios from './usuarios/BusquedaUsuarios.vue';
+import BusquedaEmails from './BusquedaEmails.vue';
+
+const selectedDestinatariosInternos = ref([]);
+const selectedDestinatariosExternos = ref([]);
+const selectedDestinatario = ref(null);
+const visibleUsuarioSearch = ref(false);
+
 const notificationForm = ref({
     id: null,
     tipo: 'INTERNO',
@@ -175,9 +204,6 @@ const notificationForm = ref({
     mensaje: '',
     archivo: null,
 });
-const selectedDestinatariosInternos = ref([]);
-const selectedDestinatariosExternos = ref([]);
-const selectedDesinatario = ref(null);
 
 const isSaveButtonDisabled = computed(() => {
     return !notificationForm.value.asunto || 
@@ -186,6 +212,65 @@ const isSaveButtonDisabled = computed(() => {
     (notificationForm.value.tipo === 'EXTERNO' && notificationForm.value.destinatarios_externos.length === 0) ||
     (notificationForm.value.tipo === 'INTERNO' && notificationForm.value.destinatarios_internos.length === 0) ||
     (notificationForm.value.archivo && notificationForm.value.archivo.size > 10 * 1024 * 1024); // 10MB máximo
+});
+
+watch(selectedDestinatariosInternos, (newValue) => {
+    notificationForm.value.destinatarios_internos = newValue.map(user => user.id);
+}, { deep: true });
+
+watch(selectedDestinatariosExternos, (newValue) => {
+    notificationForm.value.destinatarios_externos = newValue;
+}, { deep: true });
+
+const setSelectedDestinatario = (item) =>{
+    visibleUsuarioSearch.value = false;
+    if (!item){
+        selectedDestinatario.value = null;
+        return;
+    }
+    selectedDestinatario.value = item;
+    console.log('Selected User:', selectedDestinatario.value);
+}
+
+const addSelectedDestinatario = () =>{
+    const value = selectedDestinatario.value;
+    if(value){
+        switch(notificationForm.value.tipo){
+            case 'INTERNO':
+                if (!destinatarioAdded(value)) {
+                    selectedDestinatariosInternos.value.push(value);
+                }
+                break;
+            case 'EXTERNO':
+                if (!destinatarioAdded(value)) {
+                    selectedDestinatariosExternos.value.push(value);
+                }
+                break;
+        }
+    }
+}
+
+const destinatarioAdded = (destinatario) =>{
+    switch (notificationForm.value.tipo) {
+        case 'INTERNO':
+            return selectedDestinatariosInternos.value.some(d => d.email === destinatario.email); //objeto completo de usuario
+        case 'EXTERNO':
+            return selectedDestinatariosExternos.value.includes(destinatario); //email directo
+    }
+}
+
+const removeDestinatarioInterno = (email) => {
+    selectedDestinatariosInternos.value = selectedDestinatariosInternos.value.filter(d => d.email !== email);
+};
+const removeDestinatarioExterno = (email) => {
+    selectedDestinatariosExternos.value = selectedDestinatariosExternos.value.filter(d => d !== email);
+};
+watch( () => notificationForm.value.tipo, (newTipo) => { //limpiar al cambiar tipo de notificación
+    selectedDestinatario.value = null;
+    selectedDestinatariosInternos.value = [];
+    selectedDestinatariosExternos.value = [];
+    notificationForm.value.destinatarios_internos = [];
+    notificationForm.value.destinatarios_externos = [];
 });
 
 
