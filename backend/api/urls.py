@@ -22,4 +22,5 @@ urlpatterns = [
     path('api/usuarios/', include('api_usuarios.urls')),
     path('api/academico/', include('api_academico.urls')),
     path('api/horarios/', include('api_horarios.urls')),
+    path('api/notificaciones/', include('api_notificaciones.urls')),
 ]

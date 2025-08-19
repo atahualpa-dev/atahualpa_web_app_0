@@ -54,3 +54,6 @@ logs
 *.njsproj
 *.sln
 *.sw?
+
+
+backend/api/project_credentials.json

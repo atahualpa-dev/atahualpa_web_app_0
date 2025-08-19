@@ -4,9 +4,6 @@ import os
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-
-BASE_DIR = Path(__file__).resolve().parent.parent
 ENV_PATH = BASE_DIR.parent / ".env"
 load_dotenv(dotenv_path=ENV_PATH)
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
@@ -33,6 +30,7 @@ INSTALLED_APPS = [
     'api_usuarios',
     'api_academico',
     'api_horarios',
+    'api_notificaciones',
     'rest_framework_simplejwt.token_blacklist',
 ]
 
@@ -125,6 +123,17 @@ DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
 FRONTEND_RESTORE_PASSWORD_VIEW=os.getenv('FRONTEND_RESTORE_PASSWORD_VIEW')
 
+
+CELERY_BROKER_URL = 'redis://localhost:6379/0'
+CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = 'America/Guayaquil'
+
+FIREBASE_JSON_CONFIG_PATH = os.getenv('FIREBASE_JSON_CONFIG_PATH')
+FIREBASE_CREDENTIALS = os.path.join(BASE_DIR, FIREBASE_JSON_CONFIG_PATH)
+FIREBASE_STORAGE_BUCKET = os.getenv('FIREBASE_STORAGE_BUCKET')
 # Internationalization
 # https://docs.djangoproject.com/en/5.1/topics/i18n/
 
