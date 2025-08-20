@@ -185,7 +185,9 @@ const loadNotificaciones = async (pageNum, query = null) => {
         if (result.success) {
             notificaciones.value = result.notificaciones;
             totalPages.value = result.totalPages;
-            currentPage.value = result.currentPage;
+            currentPage.value = pageNum;
+            console.log(totalPages.value)
+            console.log(currentPage.value)
         } else {
             errorLoading.value = true;
         }
