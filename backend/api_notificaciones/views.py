@@ -55,13 +55,6 @@ class NotificacionViewSet(viewsets.ModelViewSet):
             remitente=self.request.user,
             archivo_url=archivo_url
         )
-        
-        destinatarios_ids = self.request.data.get('destinatarios_internos', [])
-        if destinatarios_ids:
-            if isinstance(destinatarios_ids, str):
-                destinatarios_ids = destinatarios_ids.split(',')
-            notificacion.destinatarios_internos.set(destinatarios_ids)
-
         if notificacion.tipo.lower() == 'externo':
             if not models.DestinatarioExterno.objects.filter(notificacion=notificacion).exists():
                 raise serializers.ValidationError("Debe agregar al menos un destinatario externo.")

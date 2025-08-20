@@ -49,7 +49,7 @@ const createNotificacion = async (data) => {
             const idsString = data.destinatarios_internos.map(id => id.toString()).join(',');
             formData.append("destinatarios_internos", idsString);
             console.log("📧 Destinatarios internos:", idsString);
-        }
+        } 
         
         // Destinatarios externos - enviar como string separada por comas
         if (data.destinatarios_externos && Array.isArray(data.destinatarios_externos) && data.destinatarios_externos.length > 0) {
