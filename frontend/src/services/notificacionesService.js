@@ -91,8 +91,78 @@ const createNotificacion = async (data) => {
     return result;
 };
 
+const getNotificaciones = async (page = 1, search = null, extraFilters = {}) => {
+    let results = null;
+    try {
+        let url = `/notificaciones/?page=${page}`;
+        if (search) {
+            url += `&search=${encodeURIComponent(search)}`;
+        }
+        if (extraFilters) {
+            Object.keys(extraFilters).forEach((key) => {
+                url += `&${key}=${encodeURIComponent(extraFilters[key])}`;
+            });
+        }
+        const response = await api.get(url);
+        if (response.status !== 200) {
+            throw new Error("Fallo al obtener notificaciones");
+        }
+        const notificaciones = Array.isArray(response.data.results)
+            ? response.data.results.filter((n) => n)
+            : [];
+        const count = response.data.count || 0;
+        const totalPages = Math.max(1, Math.ceil(count / 20));
+        results = {
+            notificaciones,
+            count,
+            totalPages,
+            success: true,
+        };
+    } catch (error) {
+        console.error("Error al obtener notificaciones:", error);
+    }
+    return results || { notificaciones: [], count: 0, totalPages: 1, success: false };
+}
+
+const getArchivo = async (archivoUrl) =>{
+    let result = false
+    try{
+        const response = await api.post('notificaciones/obtener-archivo/', 
+            { 
+                archivo_url: archivoUrl
+            }, 
+            {
+                responseType: 'blob' 
+            },);
+        if(response.status !== 200){
+            throw new Error("Fallo al obtener archivo");
+        }
+        const blob = new Blob([response.data]);
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        let fileName = "nofoundfile.txt";
+        const contentDisposition = response.headers['content-disposition'];
+        if (contentDisposition) {
+            const fileNameMatch = contentDisposition.match(/filename="?([^"]+)"?/);
+            if (fileNameMatch && fileNameMatch[1]) {
+                fileName = decodeURIComponent(fileNameMatch[1]);
+            }
+        }
+        link.setAttribute("download", fileName);
+        link.click();
+        window.URL.revokeObjectURL(url);
+        result = true
+    }catch(error){
+        console.error("Error al obtener archivo:", error);
+    }
+    return result;
+}
+
 const notificacionesService = {
     getGlobalEmails,
     createNotificacion,
+    getNotificaciones,
+    getArchivo
 };
 export default notificacionesService;

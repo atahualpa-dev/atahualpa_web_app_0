@@ -4,11 +4,14 @@
             <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
                 Formulario de Notificación
             </h3>
-            <button @click="$emit('close')" class="text-gray-500 hover:text-gray-700 transition-colors">
+            <button @click="closeForm" class="text-gray-500 hover:text-gray-700 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </button>
+        </div>
+        <div v-if="mensaje" :class="exito ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="px-6 py-2 text-center font-semibold">
+            {{ mensaje }}
         </div>
         <form class="space-y-4 p-6" @submit.prevent="handleSubmit" @keydown.enter.prevent>
             <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -21,7 +24,7 @@
                             Tipo de notificación
                         </label>
                         <div class="relative">
-                            <select class="base-input py-2 pl-9 pr-3 w-full " v-model="notificationForm.tipo" required>
+                            <select class="base-input py-2 pl-9 pr-3 w-full " v-model="notificationForm.tipo" required :disabled="props.notificacionData.id">
                                 <option value="INTERNO" selected>Interno</option>
                                 <option value="EXTERNO">Externo</option>
                             </select>
@@ -44,7 +47,7 @@
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A13.937 13.937 0 0112 16c2.5 0 4.847.655 6.879 1.804M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
-                            <input class="font-medium text-gray-800 text-sm bg-blue-50 disabled:cursor-not-allowed outline-none" readonly  value="Tú">
+                            <input class="font-medium text-gray-800 text-sm bg-blue-50 disabled:cursor-not-allowed outline-none" readonly  v-model="remitente" />
                         </div>
                     </div>
 
@@ -69,14 +72,15 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                     </svg>
                                 </div>
-                                <div class="absolute inset-0 z-10" v-if="visibleUsuarioSearch && notificationForm.tipo === 'INTERNO'">
+                                <div class="absolute inset-0 z-10" v-if="visibleUsuarioSearch && notificationForm.tipo === 'INTERNO' && !props.notificacionData.id">
                                     <BusquedaUsuarios @selected-user="setSelectedDestinatario" />
                                 </div>
-                                <div class="absolute inset-0 z-10" v-if="visibleUsuarioSearch && notificationForm.tipo === 'EXTERNO'">
+                                <div class="absolute inset-0 z-10" v-if="visibleUsuarioSearch && notificationForm.tipo === 'EXTERNO' && !props.notificacionData.id">
                                     <BusquedaEmails @selectedEmail="setSelectedDestinatario" />
                                 </div>
                             </div>
                             <button class="flex items-center gap-1 self-start text-white bg-blue-600 py-1 px-3 rounded-lg text-xs font-medium hover:bg-blue-700 transition-colors"
+                            v-if="!props.notificacionData.id"
                             @click.prevent="addSelectedDestinatario">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -88,7 +92,7 @@
                             <span class="inline-flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-full text-xs font-medium"
                             v-for="(user, index) in selectedDestinatariosInternos" :key="index" v-if="notificationForm.tipo === 'INTERNO'">                            
                                 <span>{{ user.username }}</span>
-                                <button class="text-gray-500 hover:text-red-500" @click.prevent="removeDestinatarioInterno(user.email)">
+                                <button class="text-gray-500 hover:text-red-500" @click.prevent="removeDestinatarioInterno(user.email)" v-if="!props.notificacionData.id">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                                     </svg>
@@ -98,7 +102,7 @@
                             <span class="inline-flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-full text-xs font-medium"
                             v-for="(email, index) in selectedDestinatariosExternos" :key="index" v-if="notificationForm.tipo === 'EXTERNO'">                            
                                 <span>{{ email }}</span>
-                                <button class="text-gray-500 hover:text-red-500" @click.prevent="removeDestinatarioExterno(email)">
+                                <button class="text-gray-500 hover:text-red-500" @click.prevent="removeDestinatarioExterno(email)" v-if="!props.notificacionData.id">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                                     </svg>
@@ -117,7 +121,7 @@
                             Asunto
                         </label>
                         <div class="relative">
-                            <input type="text" class="base-input py-2 pl-9 pr-3 w-full rounded-lg" placeholder="Ingrese el asunto" required v-model="notificationForm.asunto"/>
+                            <input type="text" class="base-input py-2 pl-9 pr-3 w-full rounded-lg" placeholder="Ingrese el asunto" required v-model="notificationForm.asunto" :readonly="props.notificacionData.id"/>
                             <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -134,7 +138,7 @@
                             Mensaje
                         </label>
                         <div class="relative">
-                            <textarea class="base-input py-2 pl-9 pr-3 w-full h-32 rounded-lg" placeholder="Escriba su mensaje aquí..." required maxlength="600" v-model="notificationForm.mensaje"></textarea>
+                            <textarea class="base-input py-2 pl-9 pr-3 w-full h-32 rounded-lg" placeholder="Escriba su mensaje aquí..." required maxlength="600" v-model="notificationForm.mensaje" :readonly="props.notificacionData.id"></textarea>
                             <div class="absolute top-2 left-0 pl-3">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
@@ -144,7 +148,7 @@
                         <div class="text-right text-xs text-gray-500">{{notificationForm.mensaje.length}}/600 caracteres</div>
                     </div>
 
-                    <div class="flex flex-col gap-1">
+                    <div class="flex flex-col gap-1" v-if="!props.notificacionData.id">
                         <label class="text-sm font-medium text-gray-700 flex items-center gap-1">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
@@ -160,12 +164,29 @@
                             </div>
                         </div>
                     </div>
+                    
+                    <!--descargar archivo -->
+                    <div class="flex flex-col gap-1" >
+                        <label class="text-sm font-medium text-gray-700 flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                            </svg>
+                            Descargar archivo adjunto
+                        </label>
+                        <div class="relative">
+                            <p class="text-sm font-medium mt-1 text-gray-700 hover:text-gray-800 rounded-xl bg-gray-200 py-1 px-1.5 text-center hover:underline hover:cursor-pointer"
+                            id="download-link"
+                            @click="descargarArchivo">
+                                {{ props.notificacionData.archivo_url }}
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </section>
 
             <!-- Botones de acción -->
-            <div class="flex justify-end gap-3 pt-4 border-t border-gray-200">
-                <button type="button" @click="$emit('close')" class="flex items-center gap-1 px-4 py-2 border border-gray-300 bg-red-500 rounded-lg text-sm font-medium text-white hover:bg-red-600 transition-colors">
+            <div class="flex justify-end gap-3 pt-4 border-t border-gray-200"  v-if="!props.notificacionData.id">
+                <button type="button" @click="closeForm" class="flex items-center gap-1 px-4 py-2 border border-gray-300 bg-red-500 rounded-lg text-sm font-medium text-white hover:bg-red-600 transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -191,12 +212,18 @@ import BusquedaEmails from './BusquedaEmails.vue';
 import { usePeriodoLectivoStore } from '../stores/periodoLectivoStore';
 import notificacionesService from '../services/notificacionesService';
 
-
+const emit = defineEmits(['close']);
+const props = defineProps({
+    notificacionData:{type:Object, required:false, default:null},
+});
 const selectedDestinatariosInternos = ref([]);
 const selectedDestinatariosExternos = ref([]);
 const selectedDestinatario = ref(null);
 const visibleUsuarioSearch = ref(false);
 const periodoStore = usePeriodoLectivoStore();
+const mensaje = ref('');
+const exito = ref(false);
+const remitente = ref('Tú');
 
 const notificationForm = ref({
     id: null,
@@ -272,6 +299,7 @@ const removeDestinatarioExterno = (email) => {
 };
 watch( () => notificationForm.value.tipo, (newTipo) => { //limpiar al cambiar tipo de notificación
     selectedDestinatario.value = null;
+    if (props.notificacionData.id) return //no borrar en vista previa
     selectedDestinatariosInternos.value = [];
     selectedDestinatariosExternos.value = [];
     notificationForm.value.destinatarios_internos = [];
@@ -279,19 +307,84 @@ watch( () => notificationForm.value.tipo, (newTipo) => { //limpiar al cambiar ti
 });
 
 onMounted(async () =>{
+    if(props.notificacionData){
+        console.log('Cargando datos de notificación:', props.notificacionData);
+        notificationForm.value.id = props.notificacionData.id;
+        notificationForm.value.tipo = props.notificacionData.tipo.toUpperCase();
+        notificationForm.value.asunto = props.notificacionData.asunto;
+        notificationForm.value.mensaje = props.notificacionData.mensaje;
+        remitente.value = props.notificacionData.remitente_detalle.username || 'Tú';
+        switch(notificationForm.value.tipo){
+            case 'INTERNO':
+                props.notificacionData.detalle_destinatarios_internos.forEach(destinatario => {
+                    selectedDestinatariosInternos.value.push(destinatario);
+                });
+                break;
+            case 'EXTERNO':
+                props.notificacionData.detalle_destinatarios_externos.forEach(destinatario => {
+                    selectedDestinatariosExternos.value.push(destinatario.correo);
+                });
+                break;
+        }
+    }   
+    
     await periodoStore.setCurrentPeriodo()
     notificationForm.value.periodo_lectivo = periodoStore.currentPeriodo.id;
+    
 })
 
 const handleSubmit = async () =>{
     console.log(notificationForm.value);
     const result = await notificacionesService.createNotificacion(notificationForm.value);
     if (result) {
-        console.log('Notificación enviada exitosamente');
+        exito.value = true;
+        mensaje.value = 'Notificación enviada correctamente.';
     } else {
-        console.error('Error al enviar la notificación:', result.error);
+        exito.value = false;
+        mensaje.value = 'Error al enviar la notificación.';
     }
+    setTimeout(() => {
+        mensaje.value = '';
+        exito.value = false;
+        emit('close');
+    }, 1500);
 }
+
+const descargarArchivo = async () => {
+    const result = await notificacionesService.getArchivo(props.notificacionData.archivo_url);
+    if (result) {
+        mensaje.value = 'Archivo descargado correctamente';
+        exito.value = true
+    }else{
+        mensaje.value = 'Error al descargar el archivo';
+        exito.value = false
+    }
+    setTimeout(() => {
+        mensaje.value = '';
+    }, 3000);
+    
+};
+
+const clearForm = () => {
+    notificationForm.value = {
+        id: null,
+        tipo: 'INTERNO',
+        destinatarios_internos: [],
+        destinatarios_externos: [],
+        asunto: '',
+        mensaje: '',
+        archivo: null,
+        archivo_url: '',
+        periodo_lectivo: null
+    };
+    selectedDestinatariosInternos.value = [];
+    selectedDestinatariosExternos.value = [];
+    selectedDestinatario.value = null;
+};
+const closeForm = () => {
+    clearForm();
+    emit('close');
+};
 
 </script>
 

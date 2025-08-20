@@ -27,9 +27,17 @@ class NotificacionViewSet(viewsets.ModelViewSet):
             periodo_lectivo__en_curso=True,
             periodo_lectivo__eliminado=False
         )
-        queryset = queryset.filter(
-            Q(remitente=user) | Q(destinatarios_internos__in=[user])
-        ).distinct().order_by('-fecha_envio')
+        only_recibidos = self.request.query_params.get('recibidos', None)
+        only_enviados = self.request.query_params.get('enviados', None)
+        if only_recibidos == 'true':
+            queryset = queryset.filter( Q(destinatarios_internos__in=[user])
+            ).distinct().order_by('-fecha_envio')
+        elif only_enviados == 'true':
+            queryset = queryset.filter(remitente=user).distinct().order_by('-fecha_envio')
+        else:
+            queryset = queryset.filter(
+                Q(remitente=user) | Q(destinatarios_internos__in=[user])
+            ).distinct().order_by('-fecha_envio')
         return queryset
     
     def perform_create(self, serializer):
@@ -60,27 +68,36 @@ class NotificacionViewSet(viewsets.ModelViewSet):
             enviar_notificacion_externa.delay(notificacion.id)
             
 
+from django.http import HttpResponse
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def obtener_archivo(request):
     archivo_url = request.data.get('archivo_url')
     if not archivo_url:
         return Response({'error': 'No se proporcionó archivo_url'}, status=status.HTTP_400_BAD_REQUEST)
-    bucket = storage.bucket()
-    blob = bucket.blob(archivo_url)
-    if not blob.exists():
-        return Response({'error': 'Archivo no encontrado'}, status=status.HTTP_404_NOT_FOUND)
-    temp_file = tempfile.NamedTemporaryFile(delete=False)
     try:
-        blob.download_to_filename(temp_file.name)
-        temp_file.close()
+        bucket = storage.bucket()
+        blob = bucket.blob(archivo_url)
+        
+        if not blob.exists():
+            return Response({'error': 'Archivo no encontrado'}, status=status.HTTP_404_NOT_FOUND)
+        blob.reload()  # Recargar metadata
+        content_type = blob.content_type or 'application/octet-stream'
         filename = os.path.basename(archivo_url)
-        with open(temp_file.name, 'rb') as f:
-            response = FileResponse(f.read(), as_attachment=True, filename=filename)
-    finally:
-        os.unlink(temp_file.name)
-    return response
-
+        if filename.count('_') >= 1:
+            # formato de archivos: YYYYMMDDHHMMSS_nombre_archivo.ext
+            parts = filename.split('_', 1)  
+            if len(parts) > 1:
+                filename = parts[1]
+        archivo_bytes = blob.download_as_bytes()
+        response = HttpResponse(archivo_bytes, content_type=content_type)
+        response['Content-Disposition'] = f'attachment; filename="{filename}"'
+        response['Content-Length'] = len(archivo_bytes)
+        response['Access-Control-Expose-Headers'] = 'Content-Disposition, Content-Length'
+        return response
+    except Exception as e:
+        return Response({'error': f'Error al procesar el archivo: {str(e)}'}, 
+                        status=status.HTTP_500_INTERNAL_SERVER_ERROR)
 
 from api_notificaciones.email_utils import get_global_emails_queryset
 from api_notificaciones.pagination import GlobalEmailPagination
