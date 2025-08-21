@@ -31,7 +31,7 @@
         <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
           <div class="block w-full py-2 align-middle">
             <div class="overflow-y-auto max-h-[80vh]">
-              <table class="w-full divide-y divide-gray-200 border border-gray-300">
+              <table class="w-full divide-y divide-gray-200 border border-gray-300 relative z-[1]">
                 <thead class="bg-gray-100 text-sm">
                   <tr>
                     <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-left text-xs font-medium text-gray-700 uppercase tracking-wider border">ID</th>

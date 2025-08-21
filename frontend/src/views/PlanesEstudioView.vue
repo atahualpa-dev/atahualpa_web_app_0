@@ -22,7 +22,7 @@
         </router-link>
       </section>
 
-      <section class=" w-full px-3">
+      <section class=" w-full px-3 relative z-[1]">
         <div v-if="loading" class="text-center py-8">Cargando planes de estudio...</div>
         <div v-else-if="errorLoading" class="text-red-500 text-center py-8">Error al cargar los planes de estudio</div>
         <div v-else>

@@ -18,7 +18,7 @@
         + Nueva relación
       </button>
     </section>
-    <section class="min-w-full px-3">
+    <section class="min-w-full px-3 relative z-[1]">
       <!-- Tabla con scroll SOLO en móviles -->
       <div class="block sm:hidden">
         <div class="relative overflow-x-auto shadow-md sm:rounded-lg">

@@ -18,7 +18,7 @@
         + Nueva actividad
       </button>
     </section>
-    <section class="w-full px-3">
+    <section class="w-full px-3 relative z-[1]">
       <!-- Tabla con scroll SOLO en móviles -->
       <div class="block sm:hidden">
         <div class="relative overflow-x-auto shadow-md sm:rounded-lg">

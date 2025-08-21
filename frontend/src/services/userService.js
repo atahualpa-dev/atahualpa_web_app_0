@@ -60,12 +60,42 @@ const updateUser = async (id, userData) => {
 
 const list = () => api.get('/usuarios/');
 
+const getUsersCustom = async(page = 1, search=null, extraFilters={}) =>{
+  const pageSize = 20;
+  let results = null;
+  try{
+    let url = `/usuarios/?page=${page}`;
+    if(search){
+      url += `&search=${encodeURIComponent(search)}`;
+    }
+    if(extraFilters){
+      Object.keys(extraFilters).forEach((key) => {
+        url += `&${key}=${encodeURIComponent(extraFilters[key])}`;
+      });
+    }
+    const response = await api.get(url);
+    if (response.status !== 200) {
+      throw new Error("Fallo al obtener los usuarios");
+    }
+    const users = Array.isArray(response.data.results) 
+      ? response.data.results 
+      : [];
+    const count = response.data.count || 0;
+    const totalPages = Math.max(1, Math.ceil(count / pageSize));
+    results = { users, count, totalPages, success: true };
+  }catch(error){
+    console.error("Error al obtener los usuarios", error);
+  }
+  return results || {users: [], count: 0, totalPages: 1, success: false};
+}
+
 const userService = {
   createUser,
   existsUsername,
   updateUser,
   existsUserEmail,
-  list
+  list,
+  getUsersCustom
 };
 
 export default userService;

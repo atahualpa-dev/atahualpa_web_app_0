@@ -32,7 +32,7 @@
             </section>
             
             <!-- Tabla con scroll SOLO en móviles -->
-            <section class="w-full px-3">
+            <section class="w-full px-3 relative z-[1]">
                 <div class="block sm:hidden">
                     <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
                         <div class="block w-full py-1 align-middle">

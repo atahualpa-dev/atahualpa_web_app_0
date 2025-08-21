@@ -56,7 +56,7 @@
         </button>
       </section>
       
-      <section class="w-full px-3">
+      <section class="w-full px-3 relative z-[1]">
         <!-- Tabla con scroll SOLO en móviles -->
         <div class="block md:hidden">
           <div class="relative overflow-x-auto shadow-md sm:rounded-lg">

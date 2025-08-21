@@ -62,7 +62,6 @@ import { ref, onMounted, watch } from 'vue';
 import userService from '../../services/userService';
 import backArrowIcon from '../../assets/icons/back-arrow-icon.ico';
 import nextArrowIcon from '../../assets/icons/next-arrow-icon.ico';
-import { all } from 'axios';
 
 const usuarios = ref([]);
 const totalPages = ref(0);
@@ -83,29 +82,11 @@ watch(search, async () => {
   }, 900);
 });
 
-const loadUsuarios = async (page = 1) => {
-  const pageSize = 20;
-  try {
-    const response = await userService.list();
-    const allUsers = response?.data?.results || [];
-    const filtered = allUsers.filter(u =>
-      u.username.toLowerCase().includes(search.value.toLowerCase()) ||
-      (u.first_name && u.first_name.toLowerCase().includes(search.value.toLowerCase())) ||
-      (u.last_name && u.last_name.toLowerCase().includes(search.value.toLowerCase()))
-    );
-    const startIndex = (page - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-
-    usuarios.value = filtered.slice(startIndex, endIndex);
-    totalPages.value = Math.max(1, Math.ceil(filtered.length / pageSize));
-    currentPage.value = page;
-  } catch (error) {
-    console.error("Error al obtener usuarios:", error);
-    usuarios.value = [];
-    totalPages.value = 1;
-    currentPage.value = 1;
-  }
-
+const loadUsuarios = async (page = 1, query = null, extraFilters = {}) => {
+  const result = await userService.getUsersCustom(page, search.value, extraFilters);
+  usuarios.value = result.users;
+  totalPages.value = result.totalPages;
+  currentPage.value = page;
   document.getElementById("buscador")?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
