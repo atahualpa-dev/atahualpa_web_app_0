@@ -8,7 +8,17 @@
                 Notificaciones
             </h2>
 
-            <div class="bg-white w-full mt-4 md:mt-7 max-w-4xl rounded-xl shadow-md border border-gray-200 flex flex-wrap justify-between py-2 px-4 md:sticky top-0">
+            <div v-if="!periodoLectivoActivo" class="bg-white w-full mt-8 max-w-3xl rounded-xl shadow-md border border-gray-200 p-6 text-center">
+                <div class="flex justify-center mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-semibold text-gray-800 mb-2">Período Académico Inactivo</h3>
+                <p class="text-gray-600 mb-4">No es posible enviar mensajes hasta que se exista un período académico activo.</p>
+            </div>
+
+            <div v-if="periodoLectivoActivo" class="bg-white w-full mt-4 md:mt-7 max-w-4xl rounded-xl shadow-md border border-gray-200 flex flex-wrap justify-between py-2 px-4 md:sticky top-0">
                 <button class="flex items-center gap-2 border-2 border-gray rounded-md px-3 py-1.5 text-sm font-medium text-gray-700 border-b-4
                 hover:bg-gray-50 hover:border-amber-400 transition-all duration-200 ease"
                 @click="visibleForm = true">
@@ -45,7 +55,7 @@
             </div>
 
             <!-- Lista de Notificaciones -->
-            <div class="w-full mt-6 max-w-5xl mx-auto px-5">
+            <div v-if="periodoLectivoActivo" class="w-full mt-6 max-w-5xl mx-auto px-5">
                 <!-- Lista de notificaciones -->
                 <div class="space-y-4">
                     <div v-for="notificacion in notificaciones" :key="notificacion.id" 
@@ -132,6 +142,7 @@ import { ref, onMounted } from 'vue';
 import backArrowIcon from '../assets/icons/back-arrow-icon.ico';
 import nextArrowIcon from '../assets/icons/next-arrow-icon.ico';
 import notificacionesService from '../services/notificacionesService';
+import periodoLectivoService from '../services/periodoLectivoService';
 
 const visibleForm = ref(false);
 const notificaciones = ref([]);
@@ -139,6 +150,7 @@ const totalPages = ref(1);
 const currentPage = ref(1);
 const loading = ref(false);
 const errorLoading = ref(false);
+const periodoLectivoActivo = ref(true);
 
 const extraFilters = ref({
     recibidos: true,
@@ -186,8 +198,6 @@ const loadNotificaciones = async (pageNum, query = null) => {
             notificaciones.value = result.notificaciones;
             totalPages.value = result.totalPages;
             currentPage.value = pageNum;
-            console.log(totalPages.value)
-            console.log(currentPage.value)
         } else {
             errorLoading.value = true;
         }
@@ -216,8 +226,10 @@ const openNotificacionDetails = (notificacion) => {
     visibleForm.value = true;
 };
 
-onMounted(() => {
-    loadNotificaciones(1);
+onMounted(async () => {
+    await loadNotificaciones(1);
+    const periodoLectivo = await periodoLectivoService.getCurrentPeriodoLectivo();
+    periodoLectivoActivo.value = periodoLectivo !== null;
 });
 </script>
 
