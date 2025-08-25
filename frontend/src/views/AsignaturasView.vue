@@ -84,7 +84,6 @@
                   <th class="py-2 px-4">Nombre</th>
                   <th class="py-2 px-4 text-center">Optativa</th>
                   <th class="py-2 px-4 text-center">Técnica</th>
-                  <th class="py-2 px-4 text-center">Especialidad</th>
                   <th class="py-2 px-4 text-center">Acciones</th>
                 </tr>
               </thead>
@@ -96,7 +95,6 @@
                   <td class="py-2 px-4">{{ asignatura.nombre }}</td>
                   <td class="py-2 px-4 text-center">{{ asignatura.es_optativa ? 'Sí' : 'No' }}</td>
                   <td class="py-2 px-4 text-center">{{ asignatura.es_tecnica ? 'Sí' : 'No' }}</td>
-                  <td>{{  asignatura.especialidad_detalle? asignatura.especialidad_detalle.nombre : '-' }}</td>
                   <td class="py-2 px-4 text-center">
                     <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
                       <button @click="abrirFormularioEditar(asignatura)"

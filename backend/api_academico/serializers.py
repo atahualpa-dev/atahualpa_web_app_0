@@ -63,10 +63,13 @@ class DocenteSerializer(serializers.ModelSerializer):
     especialidades = serializers.PrimaryKeyRelatedField(queryset=academico_models.Especialidad.objects.all()
         , many=True, required=False, write_only=True
     )
+    asignaturas = serializers.PrimaryKeyRelatedField(queryset=academico_models.Asignatura.objects.all(), 
+        many=True, required=False, write_only=True)
     #CAMPOS DE LECTURA
     relacion_laboral_detalle = serializers.SerializerMethodField()
     funciones_detalle = serializers.SerializerMethodField()
     especialidades_detalle = serializers.SerializerMethodField()
+    asignaturas_detalle = serializers.SerializerMethodField()
     usuario_detalle = serializers.SerializerMethodField()
     def validate(self, attrs):
         cedula = attrs.get('cedula')
@@ -104,6 +107,9 @@ class DocenteSerializer(serializers.ModelSerializer):
     def get_especialidades_detalle(self, instance):
         especialidades_activas = instance.especialidades.filter(activo=True)
         return simple_serializers.EspecialidadSimpleSerializer(especialidades_activas, many=True).data
+    def get_asignaturas_detalle(self, instance):
+        asignaturas_activas = instance.asignaturas.filter(activo=True)
+        return simple_serializers.AsignaturaSimpleSerializer(asignaturas_activas, many=True).data
     def get_usuario_detalle(self, instance):
         return usuarios_serializers.CustomUserSimpleSerializer(instance.usuario).data
 
@@ -261,13 +267,6 @@ class AsignaturaSerializer(serializers.ModelSerializer):
         if qs.exists():
             raise serializers.ValidationError({'error': 'La asignatura ya existe.'})
         return attrs
-    #POST, PUT Y PATCH
-    especialidad = serializers.PrimaryKeyRelatedField(queryset=academico_models.Especialidad.objects.all(), write_only=True, required=False)
-    #Campos de lectura
-    especialidad_detalle = serializers.SerializerMethodField()
-    def get_especialidad_detalle(self, instance):
-        if instance.especialidad:
-            return simple_serializers.EspecialidadSimpleSerializer(instance.especialidad).data
 class PlanEstudioSerializer(serializers.ModelSerializer):
     class Meta:
         model = academico_models.PlanEstudio

@@ -66,6 +66,7 @@ class Docente(models.Model):
     #Relaciones muchos a muchos
     funciones = models.ManyToManyField(Funcion, related_name='docentes')
     especialidades = models.ManyToManyField(Especialidad, related_name='docentes')
+    asignaturas = models.ManyToManyField('Asignatura', related_name='docentes')
     periodos_complementarios = models.ManyToManyField('api_horarios.ActividadComplementaria', through='api_horarios.PeriodoComplementarioDocente', related_name='periodos_complementarios_docentes')
     class Meta:
         db_table = 'docentes'
@@ -184,7 +185,7 @@ class Asignatura(models.Model):
     nombre = models.CharField(max_length=60, unique=True)
     es_optativa = models.BooleanField(default=False)
     es_tecnica = models.BooleanField(default=False)
-    especialidad = models.ForeignKey(Especialidad, on_delete=models.PROTECT, null=True, blank=True)
+    #especialidad = models.ForeignKey(Especialidad, on_delete=models.PROTECT, null=True, blank=True)
     activo = models.BooleanField(default=True)
     class Meta:
         db_table = 'asignaturas'
