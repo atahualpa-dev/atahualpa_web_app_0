@@ -37,12 +37,12 @@
                                 class="font-bold text-gray-700 border-b-2 border-b-sky-700 px-1 font-gray-800">Información
                                 general</span>
                             <p>
-                                <span class="font-medium text-gray-700">Fecha de creación: </span>
-                                {{ solicitud.fecha_solicitud }}
+                                <span class="font-medium text-gray-700">Fecha de creación: </span> <br>
+                                {{ formatDate( solicitud.fecha_solicitud ) }}
                             </p>
                             <p>
-                                <span class="font-medium text-gray-700">Fecha de aprobación: </span>
-                                {{ solicitud.fecha_aprobacion ? solicitud.fecha_aprobacion : 'No registrado' }}
+                                <span class="font-medium text-gray-700">Fecha de revisión: </span> <br>
+                                {{ solicitud.fecha_aprobacion ? formatDate( solicitud.fecha_aprobacion ) : 'No registrado' }}
                             </p>
                         </div>
                         <div class="flex flex-col gap-2 items-start justify-start text-sm ">
@@ -225,6 +225,17 @@ function handleNotification(result, message) {
         visibleNotification.value = false;
     }
 }
+
+const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return new Intl.DateTimeFormat('es-ES', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    }).format(date);
+};
 
 
 </script>
