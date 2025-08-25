@@ -195,9 +195,9 @@ class Asignatura(models.Model):
 class PlanEstudio(models.Model):
     curso = models.ForeignKey(Curso, on_delete=models.PROTECT, related_name='planes_estudio')
     periodos_pedagogicos_requeridos = models.IntegerField(default=0)
-    periodos_acompanamiento = models.IntegerField(default=1)
-    periodos_asignaturas_optativas = models.IntegerField(default=0)
-    periodos_bachillerato_tecnico = models.IntegerField(default=0)
+    #periodos_acompanamiento = models.IntegerField(default=1)
+    #periodos_asignaturas_optativas = models.IntegerField(default=0)
+    #periodos_bachillerato_tecnico = models.IntegerField(default=0)
     activo = models.BooleanField(default=True)
     #Relacion muchos a muchos
     asignaturas = models.ManyToManyField('Asignatura', through='DetallePlanEstudio', related_name='planes_estudio')

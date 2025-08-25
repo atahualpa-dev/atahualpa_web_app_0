@@ -42,24 +42,6 @@
               </span>
               <input class="base-input text-sm py-2 px-3" type="number" min="0"  placeholder="Ej: 4" v-model="dataFormPlanEstudio.periodos_pedagogicos_requeridos" />
             </div>
-            <div class="flex flex-col" v-if="selectedCurso && selectedCurso.subnivel === 'BGU'">
-              <label class="text-sm font-medium text-gray-700 mb-1 obligatorio">Periodos para asignaturas optativas:</label>
-              <span class="text-xs text-red-500 font-medium" 
-                v-if="dataFormPlanEstudio.periodos_asignaturas_optativas&&
-                  !verifyNumberField(dataFormPlanEstudio.periodos_asignaturas_optativas)"
-                >(Nro no válido)
-              </span>
-              <input class="base-input text-sm py-2 px-3" type="number" min="0"  v-model="dataFormPlanEstudio.periodos_asignaturas_optativas"/>
-            </div>
-            <div class="flex flex-col" v-else-if="selectedCurso && selectedCurso.subnivel === 'BT'">
-              <label class="text-sm font-medium text-gray-700 mb-1 obligatorio">Periodos para bachillerato técnico:</label>
-              <span class="text-xs text-red-500 font-medium" 
-                v-if="dataFormPlanEstudio.periodos_bachillerato_tecnico &&
-                  !verifyNumberField(dataFormPlanEstudio.periodos_bachillerato_tecnico)"
-                >(Nro no válido)
-              </span>
-              <input class="base-input text-sm py-2 px-3" type="number" min="0" v-model="dataFormPlanEstudio.periodos_bachillerato_tecnico" />
-            </div>
           </div>
         </section>
         <section id="detalle-asignaturas" class="w-full mt-6 bg-white px-6 py-5 rounded-xl shadow-xl border border-gray-200">
@@ -112,6 +94,7 @@
                   </tr>
                 </tbody>
               </table>
+              <p class="text-left text-sm font-medium text-gray-700 w-full">Subtotal de horas: {{ getSubtotalHoras }} </p>
             </div>
           </div>
         </section>
@@ -180,9 +163,6 @@ onMounted(async () =>{
     dataFormPlanEstudio.value = {
       curso: plan.curso_detalle.id,
       periodos_pedagogicos_requeridos: plan.periodos_pedagogicos_requeridos,
-      periodos_acompanamiento: plan.periodos_acompanamiento,
-      periodos_asignaturas_optativas: plan.periodos_asignaturas_optativas,
-      periodos_bachillerato_tecnico: plan.periodos_bachillerato_tecnico,
     }
     selectedAsignaturas.value = plan.plan_estudio_detalle.map(detalle => ({
       id: detalle.asignatura.id,
@@ -203,10 +183,15 @@ const closeForm = () => {
 const dataFormPlanEstudio = ref({
   curso: null,
   periodos_pedagogicos_requeridos: null,
-  periodos_acompanamiento: 1,
-  periodos_asignaturas_optativas: 0,  
-  periodos_bachillerato_tecnico: 0,
   activo: true,
+});
+
+const getSubtotalHoras = computed(() => {
+  let total = 0;
+  selectedAsignaturas.value.forEach((asignatura) => {
+    total += asignatura.nro_horas;
+  });
+  return total;
 });
 
 const asignaturaExtraFilters = ref({
@@ -272,25 +257,14 @@ const verifySelectedAsignaturas = () =>{
 
 const verifyPeriodos = () =>{
   const periodos_pedagogicos_requeridos = dataFormPlanEstudio.value.periodos_pedagogicos_requeridos;
-  const periodos_bachillerato_tecnico = dataFormPlanEstudio.value.periodos_bachillerato_tecnico;
-  const periodos_asignaturas_optativas = dataFormPlanEstudio.value.periodos_asignaturas_optativas;
   const subnivel = selectedCurso.value ? selectedCurso.value.subnivel : null;
   let total = 0;
-  let totalPeriodosBachillerato = 0;
-  let totalPeriodosOptativas = 0;
 
   selectedAsignaturas.value.forEach((asignatura) => {
     total += asignatura.nro_horas;
-    if (asignatura.es_tecnica) {
-      totalPeriodosBachillerato += asignatura.nro_horas;
-    } else if (asignatura.es_optativa) {
-      totalPeriodosOptativas += asignatura.nro_horas;
-    }
   });
-  return total === periodos_pedagogicos_requeridos &&
-    ((subnivel === 'BT' && totalPeriodosBachillerato === periodos_bachillerato_tecnico) ||
-    (subnivel === 'BGU' && totalPeriodosOptativas === periodos_asignaturas_optativas) ||
-    (subnivel === 'EGB'));
+  
+  return total === periodos_pedagogicos_requeridos;
 }
 
 const verifyNumberField = (value) => {
@@ -299,16 +273,12 @@ const verifyNumberField = (value) => {
 
 const isSaveButtonDisabled = computed(() => {
   const periodos_pedagogicos_requeridos = dataFormPlanEstudio.value.periodos_pedagogicos_requeridos;
-  const periodos_bachillerato_tecnico = dataFormPlanEstudio.value.periodos_bachillerato_tecnico;
-  const periodos_asignaturas_optativas = dataFormPlanEstudio.value.periodos_asignaturas_optativas;
   const subnivel = selectedCurso.value ? selectedCurso.value.subnivel : null;
 
   return (
     !selectedCurso.value ||
     selectedAsignaturas.value.length === 0 ||
     !verifyNumberField(periodos_pedagogicos_requeridos) ||
-    (subnivel === 'BT' && (!verifyNumberField(periodos_bachillerato_tecnico))) ||
-    (subnivel === 'BGU' && ( !verifyNumberField(periodos_asignaturas_optativas))) ||
     !verifySelectedAsignaturas() ||
     !verifyPeriodos()
   );

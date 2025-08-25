@@ -138,7 +138,7 @@ class PlanEstudioSimpleSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = academico_models.PlanEstudio
-        fields = ['id', 'curso', 'periodos_pedagogicos_requeridos', 'periodos_acompanamiento', 'periodos_asignaturas_optativas', 'periodos_bachillerato_tecnico', 'activo']
+        fields = ['id', 'curso', 'periodos_pedagogicos_requeridos', 'activo']
 
 class DetallePlanEstudioSimpleSerializer(serializers.ModelSerializer):
     asignatura = AsignaturaSimpleSerializer()
