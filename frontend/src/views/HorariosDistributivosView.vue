@@ -18,7 +18,7 @@
                         Nueva carga horaria
                     </button>
                     <button class="base-button py-1 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm disabled:bg-gray-400 disabled:cursor-not-allowed"
-                        :disabled="!currentPeriodoLectivo || !horarioData" @click="confirmarGuardar">
+                        :disabled="!currentPeriodoLectivo || !horarioData || !horarioData.success" @click="confirmarGuardar">
                         Guardar cambios
                     </button>
                     <button class="base-button py-1 px-3 bg-red-600 hover:bg-red-700 text-white text-sm disabled:bg-gray-400 disabled:cursor-not-allowed"
@@ -131,6 +131,14 @@ const newHorario = async () => {
     horarioData.value = await horarioService.generateNewHorario();
     if (horarioData.value) {
         mode.value = 'new';
+        console.log(horarioData.value);
+        if( horarioData.value.success && 
+            (Object.keys(horarioData.value.horarios_por_grado).length === 0) 
+            || (Object.keys(horarioData.value.periodos_docentes_por_grado).length === 0) ) {
+            horarioData.value.success = false;
+            horarioData.value.resultado = 'No se pudo generar la carga horaria';
+            horarioData.value.status = 'NO VALUES PROVIDED';
+        }
     }
     visibleLoading.value = false;
     visibleLogs.value = true;
