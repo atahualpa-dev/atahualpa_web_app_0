@@ -25,7 +25,6 @@ class PeriodoPedagogicoDocente(models.Model):
     docente = models.ForeignKey('api_academico.Docente', on_delete=models.PROTECT)
     asignatura = models.ForeignKey('api_academico.Asignatura', on_delete=models.PROTECT)
     grado = models.ForeignKey('api_academico.Grado', on_delete=models.PROTECT)
-    especialidad = models.ForeignKey('api_academico.Especialidad', on_delete=models.PROTECT, null=True, blank=True)
     periodo_lectivo = models.ForeignKey('api_academico.PeriodoLectivo', on_delete=models.PROTECT)
     nro_periodos = models.IntegerField(default=0)
     class Meta:

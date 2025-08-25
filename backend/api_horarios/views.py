@@ -46,7 +46,7 @@ def generar_horarios(request):
     # Obtener datos iniciales
     grados = academico_models.Grado.objects.filter(periodo_lectivo__en_curso=True, activo=True)
     bloques_horarios = models.BloqueHorario.objects.filter(activo=True, jornada__activo=True).order_by("?")
-    docentes = academico_models.Docente.objects.filter(activo=True).prefetch_related('funciones', 'especialidades')
+    docentes = academico_models.Docente.objects.filter(activo=True).prefetch_related('funciones', 'especialidades', 'asignaturas')
     logs.append(f"Grados encontrados: {grados.count()}")
     logs.append(f"Docentes encontrados: {docentes.count()}")
     import random
@@ -79,9 +79,8 @@ def generar_horarios(request):
             asignatura = detalle.asignatura
             docentes_calificados = [
                 d for d in docentes 
-                if (not asignatura.especialidad or 
-                    (d.especialidades.exists() and 
-                    d.especialidades.filter(pk=asignatura.especialidad.id).exists()))
+                if ((d.asignaturas.exists() and 
+                    d.asignaturas.filter(id=asignatura.id).exists()))
             ]
             if not docentes_calificados:
                 logs.append(f"Error: No hay docentes calificados para la asignatura {asignatura.nombre} en grado {grados_dict[grado_id].cursor.nombre} - {grados_dict[grado_id].paralelo}")
@@ -115,9 +114,9 @@ def generar_horarios(request):
                 funciones = [f.nombre.upper() for f in docente.funciones.all()]
                 if "DIRECTIVO" in funciones:
                     continue
-                if not asignatura.especialidad or (
-                    docente.especialidades.exists() and 
-                    docente.especialidades.filter(pk=asignatura.especialidad.id).exists()):
+                if (
+                    docente.asignaturas.exists() and 
+                    docente.asignaturas.filter(id=asignatura.id).exists()):
                     for bloque in bloques_horarios.filter(jornada=jornada_grado):
                         if bloque_valido_para_docente(docente, jornada_grado, bloque):
                             key = (docente.id, grado.id, asignatura.id, bloque.id)
@@ -342,8 +341,7 @@ class GuardarHorariosView(APIView):
                                 periodo_lectivo=periodo_lectivo,
                                 asignatura=asignatura,
                                 grado=grado,
-                                nro_periodos=total_periodos,
-                                especialidad=asignatura.especialidad
+                                nro_periodos=total_periodos
                             ))
                 models.PeriodoPedagogicoDocente.objects.bulk_create(
                     registros_periodos_pedagogicos_docentes, batch_size=100)
