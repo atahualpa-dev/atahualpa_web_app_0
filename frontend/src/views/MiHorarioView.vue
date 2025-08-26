@@ -9,46 +9,73 @@
           <h2 class="text-lg font-semibold text-gray-800 text-center w-full">Mi Horario</h2>
         </div>
         <section class="px-4 py-2 overflow-x-auto md:overflow-x-hidden">
-          <div v-if="nombreDocente" class="text-center mb-2 text-base text-blue-900 font-semibold">
-            Horario del docente: {{ nombreDocente }}
-          </div>
-          <!-- Resumen de semana actual -->
-          <div class="asistencia-info flex flex-col items-center gap-2 mb-3 bg-blue-50 border border-blue-200 rounded px-5 py-3">
-            <span><b>Semana:</b> {{ semanaActualNumero }} - <b>Fecha:</b> {{ semanaActualLunes }} <b>al</b> {{ semanaActualViernes }}</span>
-          </div>
-  
-          <div v-if="loading" class="text-center py-4">Cargando horario...</div>
-          <div v-else-if="error" class="text-center text-red-500 py-4">{{ error }}</div>
-          <div v-else-if="horario.length === 0" class="text-center py-4">No tienes horario asignado para el periodo lectivo actual.</div>
-          <table v-else class="min-w-full border border-gray-300">
-            <thead class="bg-gray-100">
-              <tr>
-                <th class="py-3 px-4 border border-gray-300 font-medium">Hora</th>
-                <th v-for="(dia, dIdx) in dias" :key="dIdx" class="py-3 px-4 border border-gray-300 font-medium">{{ formatDia(dia) }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(hora, hIdx) in horasUnicas" :key="hIdx" class="hover:bg-gray-50">
-                <td class="py-3 px-4 border border-gray-300 text-center bg-gray-50 font-medium">{{ formatHora(hora) }}</td>
-                <td v-for="(dia, dIdx) in dias" :key="`${hora}-${dIdx}`" class="p-2 border border-gray-300 min-h-[80px] min-w-[150px]">
-                  <div v-for="(item, idx) in horarioPorDiaYHora[dia][hora]" :key="idx"
-                    :class="[ 'mb-1 last:mb-0 bg-blue-50 border-l-4 border-blue-500 p-2 rounded', esDiaActual(dia) ? 'cursor-pointer hover:bg-blue-100' : 'opacity-60 cursor-not-allowed bg-gray-100' ]"
-                    @click="esDiaActual(dia) && !asistenciaRegistradaPorBloque[item.bloque_horario.id] ? irARegistroAsistencia(item) : null">
-                    <p class="font-medium text-sm text-blue-800">{{ item.asignatura.nombre }}</p>
-                    <p class="text-xs text-gray-700">
-                      {{ item.grado?.curso ? item.grado.curso : 'Sin curso' }}<span v-if="item.grado?.paralelo"> {{ item.grado.paralelo }}</span>
-                    </p>
-                    <p class="text-xs text-gray-500 mt-1">{{ formatHora(item.bloque_horario.hora_inicio) }} - {{ formatHora(item.bloque_horario.hora_fin) }}</p>
-                    <!-- Solo el día actual: muestra mensaje y boton -->
-                    <template v-if="esDiaActual(dia)">
-                      <span v-if="!asistenciaRegistradaPorBloque[item.bloque_horario.id]" class="text-xs text-blue-700 font-semibold block mt-1">Tomar asistencia</span>
-                      <span v-else class="text-xs text-green-700 font-semibold block mt-1">Ver asistencia registrada</span>
-                    </template>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          <template v-if="!userStore.docente_primer_nombre || !userStore.docente_apellido_paterno">
+            <!-- Mensaje visual si no existe docente asociado -->
+            <div class="bg-white w-full mt-8 max-w-3xl rounded-xl shadow-md border border-gray-200 p-6 text-center mx-auto">
+              <div class="flex justify-center mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <h3 class="text-xl font-semibold text-gray-800 mb-2">No existen datos registrados</h3>
+              <p class="text-gray-600 mb-4">No existe un docente asociado a este usuario.</p>
+            </div>
+          </template>
+          <template v-else>
+            <div class="flex justify-end mb-2" v-if="horario.length > 0">
+              <button @click="exportarHorarioPDF" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded shadow">
+                Exportar a PDF
+              </button>
+            </div>
+            <div v-if="nombreDocente" class="text-center mb-2 text-base text-blue-900 font-semibold">
+              Horario del docente: {{ nombreDocente }}
+            </div>
+            <!-- Resumen de semana actual -->
+            <div class="asistencia-info flex flex-col items-center gap-2 mb-3 bg-blue-50 border border-blue-200 rounded px-5 py-3">
+              <span><b>Semana:</b> {{ semanaActualNumero }} - <b>Fecha:</b> {{ semanaActualLunes }} <b>al</b> {{ semanaActualViernes }}</span>
+            </div>
+            <div v-if="loading" class="text-center py-4">Cargando horario...</div>
+            <div v-else-if="error" class="text-center text-red-500 py-4">{{ error }}</div>
+            <!-- Mensaje visual si no hay horario asignado -->
+            <div v-else-if="horario.length === 0" class="bg-white w-full mt-8 max-w-3xl rounded-xl shadow-md border border-gray-200 p-6 text-center mx-auto">
+              <div class="flex justify-center mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <h3 class="text-xl font-semibold text-gray-800 mb-2">No existen datos registrados</h3>
+              <p class="text-gray-600 mb-4">No tienes horario asignado para el periodo lectivo actual.</p>
+            </div>
+            <table v-else class="min-w-full border border-gray-300">
+              <thead class="bg-gray-100">
+                <tr>
+                  <th class="py-3 px-4 border border-gray-300 font-medium">Hora</th>
+                  <th v-for="(dia, dIdx) in dias" :key="dIdx" class="py-3 px-4 border border-gray-300 font-medium">{{ formatDia(dia) }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(hora, hIdx) in horasUnicas" :key="hIdx" class="hover:bg-gray-50">
+                  <td class="py-3 px-4 border border-gray-300 text-center bg-gray-50 font-medium">{{ formatHora(hora) }}</td>
+                  <td v-for="(dia, dIdx) in dias" :key="`${hora}-${dIdx}`" class="p-2 border border-gray-300 min-h-[80px] min-w-[150px]">
+                    <div v-for="(item, idx) in horarioPorDiaYHora[dia][hora]" :key="idx"
+                      :class="[ 'mb-1 last:mb-0 bg-blue-50 border-l-4 border-blue-500 p-2 rounded', esDiaActual(dia) ? 'cursor-pointer hover:bg-blue-100' : 'opacity-60 cursor-not-allowed bg-gray-100' ]"
+                      @click="esDiaActual(dia) && !asistenciaRegistradaPorBloque[item.bloque_horario.id] ? irARegistroAsistencia(item) : null">
+                      <p class="font-medium text-sm text-blue-800">{{ item.asignatura.nombre }}</p>
+                      <p class="text-xs text-gray-700">
+                        {{ item.grado?.curso ? item.grado.curso : 'Sin curso' }}<span v-if="item.grado?.paralelo"> {{ item.grado.paralelo }}</span>
+                      </p>
+                      <p class="text-xs text-gray-500 mt-1">{{ formatHora(item.bloque_horario.hora_inicio) }} - {{ formatHora(item.bloque_horario.hora_fin) }}</p>
+                      <!-- Solo el día actual: muestra mensaje y boton -->
+                      <template v-if="esDiaActual(dia)">
+                        <span v-if="!asistenciaRegistradaPorBloque[item.bloque_horario.id]" class="text-xs text-blue-700 font-semibold block mt-1">Tomar asistencia</span>
+                        <span v-else class="text-xs text-green-700 font-semibold block mt-1">Ver asistencia registrada</span>
+                      </template>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </template>
         </section>
       </div>
     </main>
@@ -56,6 +83,152 @@
 </template>
 
 <script setup>
+// Ruta del logo (debe estar en public/)
+const logoUrl = '/logo_atahualpa.png';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
+
+// Exportar horario a PDF usando jsPDF-autotable (genera la tabla desde los datos)
+async function exportarHorarioPDF() {
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  let y = 40;
+
+  // Cargar el logo y continuar con la generación del PDF
+  const img = new window.Image();
+  img.src = logoUrl;
+  img.onload = () => {
+    // Dibuja el logo en la esquina superior izquierda
+    doc.addImage(img, 'PNG', 30, 20, 60, 60);
+    // Título
+    doc.setFontSize(16);
+    doc.text('Horario del docente: ' + (nombreDocente.value || ''), pageWidth / 2, y, { align: 'center' });
+    y += 30;
+    
+
+    // Cabecera de la tabla
+    const head = [
+      ['Hora', ...dias.map(formatDia)]
+    ];
+
+    // Filas de la tabla
+    const rows = horasUnicas.value.map(hora => {
+      const fila = [formatHora(hora)];
+      dias.forEach(dia => {
+        const items = horarioPorDiaYHora.value[dia][hora];
+        if (!items || items.length === 0) {
+          fila.push('');
+        } else {
+          fila.push(items.map(item => {
+            let txt = `${item.asignatura.nombre}\n`;
+            txt += `${item.grado?.curso ? item.grado.curso : 'Sin curso'}`;
+            if (item.grado?.paralelo) txt += ` ${item.grado.paralelo}`;
+            txt += `\n${formatHora(item.bloque_horario.hora_inicio)} - ${formatHora(item.bloque_horario.hora_fin)}`;
+            return txt;
+          }).join('\n---\n'));
+        }
+      });
+      return fila;
+    });
+
+    // Genera la tabla con autotable
+    autoTable(doc, {
+      head,
+      body: rows,
+      startY: y + 10,
+      styles: {
+        fontSize: 10,
+        cellPadding: 4,
+        overflow: 'linebreak',
+        valign: 'middle',
+      },
+      headStyles: {
+        fillColor: [41, 128, 185],
+        textColor: 255,
+        fontStyle: 'bold',
+        halign: 'center',
+      },
+      bodyStyles: {
+        halign: 'center',
+        textColor: 30,
+      },
+      columnStyles: {
+        0: { halign: 'center', cellWidth: 60 },
+      },
+      theme: 'grid',
+      didDrawPage: function (data) {
+        // Opcional: puedes agregar un footer o encabezado por página aquí
+      }
+    });
+    doc.save('mi_horario.pdf');
+  };
+  img.onerror = () => {
+    alert('No se pudo cargar el logo. El PDF se generará sin logo.');
+    // Título
+    doc.setFontSize(16);
+    doc.text('Horario del docente: ' + (nombreDocente.value || ''), pageWidth / 2, y, { align: 'center' });
+    y += 20;
+    doc.setFontSize(12);
+    doc.text(`Semana: ${semanaActualNumero.value} - Fecha: ${semanaActualLunes.value} al ${semanaActualViernes.value}`, pageWidth / 2, y, { align: 'center' });
+    y += 20;
+
+    // Cabecera de la tabla
+    const head = [
+      ['Hora', ...dias.map(formatDia)]
+    ];
+
+    // Filas de la tabla
+    const rows = horasUnicas.value.map(hora => {
+      const fila = [formatHora(hora)];
+      dias.forEach(dia => {
+        const items = horarioPorDiaYHora.value[dia][hora];
+        if (!items || items.length === 0) {
+          fila.push('');
+        } else {
+          fila.push(items.map(item => {
+            let txt = `${item.asignatura.nombre}\n`;
+            txt += `${item.grado?.curso ? item.grado.curso : 'Sin curso'}`;
+            if (item.grado?.paralelo) txt += ` ${item.grado.paralelo}`;
+            txt += `\n${formatHora(item.bloque_horario.hora_inicio)} - ${formatHora(item.bloque_horario.hora_fin)}`;
+            return txt;
+          }).join('\n---\n'));
+        }
+      });
+      return fila;
+    });
+
+    // Genera la tabla con autotable
+    autoTable(doc, {
+      head,
+      body: rows,
+      startY: y + 10,
+      styles: {
+        fontSize: 10,
+        cellPadding: 4,
+        overflow: 'linebreak',
+        valign: 'middle',
+      },
+      headStyles: {
+        fillColor: [41, 128, 185],
+        textColor: 255,
+        fontStyle: 'bold',
+        halign: 'center',
+      },
+      bodyStyles: {
+        halign: 'center',
+        textColor: 30,
+      },
+      columnStyles: {
+        0: { halign: 'center', cellWidth: 60 },
+      },
+      theme: 'grid',
+      didDrawPage: function (data) {
+        // Opcional: puedes agregar un footer o encabezado por página aquí
+      }
+    });
+    doc.save('mi_horario.pdf');
+  };
+}
 import { ref, onMounted, computed } from 'vue';
 import { useRouter } from 'vue-router';
 import horarioService from '../services/horariosService';

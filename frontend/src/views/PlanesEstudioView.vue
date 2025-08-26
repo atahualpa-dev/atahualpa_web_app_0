@@ -25,6 +25,16 @@
       <section class=" w-full px-3 relative z-[1]">
         <div v-if="loading" class="text-center py-8">Cargando planes de estudio...</div>
         <div v-else-if="errorLoading" class="text-red-500 text-center py-8">Error al cargar los planes de estudio</div>
+        <!-- Mensaje visual si no hay datos registrados -->
+        <div v-else-if="planesEstudio.length === 0" class="bg-white w-full mt-8 max-w-3xl rounded-xl shadow-md border border-gray-200 p-6 text-center mx-auto">
+          <div class="flex justify-center mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-semibold text-gray-800 mb-2">No existen datos registrados</h3>
+          <p class="text-gray-600 mb-4">No hay planes de estudio para mostrar en este momento.</p>
+        </div>
         <div v-else>
           <div class="block sm:hidden">
             <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
@@ -40,10 +50,7 @@
                       </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
-                      <tr v-if="planesEstudio.length === 0">
-                      <td colspan="4" class="text-center py-6 text-gray-500">No hay planes de estudio para mostrar.</td>
-                    </tr>
-                      <tr v-else v-for="plan in planesEstudio" :key="plan.id" :class="{'bg-gray-100': plan.id % 2 === 0}">
+                      <tr v-for="plan in planesEstudio" :key="plan.id" :class="{'bg-gray-100': plan.id % 2 === 0}">
                         <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900 border">{{ plan.curso_detalle?.nombre }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ plan.curso_detalle?.subnivel }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ plan.periodos_pedagogicos_requeridos }}</td>
@@ -55,9 +62,12 @@
                                 <img :src="editIcon" class="w-7 h-7" alt="Editar" />
                               </button>
                             </router-link>
-                            <button @click="confirmarEliminar(plan)"
+                            <button
+                              @click="confirmarEliminar(plan)"
                               class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs focus:outline focus:ring-2 focus:ring-red-400"
-                              title="Eliminar" aria-label="Eliminar plan de estudio">
+                              title="Eliminar" aria-label="Eliminar plan de estudio"
+                              :disabled="loading"
+                            >
                               <img :src="deleteIcon" class="w-7 h-7" alt="Eliminar" />
                             </button>
                           </div>
@@ -81,10 +91,7 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <tr v-if="planesEstudio.length === 0">
-                    <td colspan="4" class="text-center py-6 text-gray-500">No hay planes de estudio para mostrar.</td>
-                  </tr>
-                  <tr v-else v-for="plan in planesEstudio" :key="plan.id" class="text-xs text-gray-800 border-b border-gray-300">
+                  <tr v-for="plan in planesEstudio" :key="plan.id" class="text-xs text-gray-800 border-b border-gray-300">
                     <td class="py-2 px-4">{{ plan.curso_detalle?.nombre }}</td>
                     <td class="py-2 px-4 text-center">{{ plan.curso_detalle?.subnivel }}</td>
                     <td class="py-2 px-4 text-center">{{ plan.periodos_pedagogicos_requeridos }}</td>

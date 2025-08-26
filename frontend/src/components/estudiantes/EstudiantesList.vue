@@ -25,8 +25,18 @@
     </section>
     <!-- Tabla de estudiantes -->
     <section class="w-full px-3 relative z-[1]">
+      <!-- Mensaje visual si no hay datos registrados -->
+      <div v-if="!loading && estudiantes.length === 0" class="bg-white w-full mt-8 max-w-3xl rounded-xl shadow-md border border-gray-200 p-6 text-center mx-auto">
+        <div class="flex justify-center mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-800 mb-2">No existen datos registrados</h3>
+        <p class="text-gray-600 mb-4">No hay estudiantes para mostrar en este momento.</p>
+      </div>
       <!-- Tabla con scroll SOLO en móviles -->
-      <div class="block md:hidden">
+      <div v-else class="block md:hidden">
         <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
           <div class="block w-full py-2 align-middle">
             <div class="overflow-y-auto max-h-[80vh]">
@@ -43,12 +53,7 @@
                   </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
-                  <!-- Mensaje cuando no hay estudiantes -->
-                  <tr v-if="!loading && estudiantes.length === 0">
-                    <td colspan="7" class="text-center py-6 text-gray-500">No hay estudiantes para mostrar.</td>
-                  </tr>
-                  <!-- Fila por cada estudiante -->
-                  <tr v-else v-for="estudiante in estudiantes" :key="estudiante.id" :class="{'bg-gray-100': estudiante.id % 2 === 0}">
+                  <tr v-for="estudiante in estudiantes" :key="estudiante.id" :class="{'bg-gray-100': estudiante.id % 2 === 0}">
                     <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900 border">{{ estudiante.cedula }}</td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border">{{ estudiante.primer_nombre }}</td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border">{{ estudiante.apellido_paterno }}</td>
@@ -84,7 +89,7 @@
         </div>
       </div>
       <!-- Tabla normal en escritorio -->
-      <div class="hidden md:block">
+      <div v-else class="hidden md:block">
         <div class="w-full py-6 px-3 overflow-x-auto">
           <table class="w-full bg-white shadow-xl rounded-lg ">
             <thead class="bg-gray-100 text-sm">
@@ -99,10 +104,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-if="!loading && estudiantes.length === 0">
-                <td colspan="7" class="text-center py-6 text-gray-500">No hay estudiantes para mostrar.</td>
-              </tr>
-              <tr v-else v-for="estudiante in estudiantes" :key="estudiante.id" class="text-xs text-gray-800 border-b border-gray-300">
+              <tr v-for="estudiante in estudiantes" :key="estudiante.id" class="text-xs text-gray-800 border-b border-gray-300">
                 <td class="py-2 px-2">{{ estudiante.cedula }}</td>
                 <td class="py-2 px-2">{{ `${estudiante.primer_nombre} ${estudiante.segundo_nombre ? estudiante.segundo_nombre : ''}` }}</td>
                 <td class="py-2 px-2">{{ `${estudiante.apellido_paterno} ${estudiante.apellido_materno ? estudiante.apellido_materno : ''}` }}</td>
@@ -148,13 +150,19 @@
       @close="cerrarFormulario"
       @saved="() => cargarEstudiantes(currentPage, search)"
     />
-    <!-- Diálogo de confirmación de eliminación -->
-    <EstudiantesDeleteDialog
-      v-if="mostrarEliminar"
-      :estudiante="estudianteSeleccionado"
-      @close="cerrarEliminar"
-      @deleted="() => cargarEstudiantes(currentPage, search)"
-    />
+    <!-- Modal de confirmación de eliminación -->
+    <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <VentanaConfirmacion
+        :message="confirmationMessage"
+        @response="handleConfirmationResponse"
+      />
+    </div>
+    <div v-if="errorDelete" class="fixed inset-0 flex items-center justify-center z-50">
+      <div class="bg-white rounded-lg shadow-lg p-4 max-w-md w-full text-center border border-red-300">
+        <div class="text-xs text-red-600 mb-2">{{ errorDelete }}</div>
+        <button @click="cerrarEliminar" class="mt-2 px-4 py-2 bg-gray-300 rounded">Cerrar</button>
+      </div>
+    </div>
     <!-- Paginación -->
     <div class="flex flex-wrap justify-center items-center gap-2 mt-4">
       <button class="px-3 py-1 rounded" :disabled="currentPage === 1 || loading" @click="prevPage"
@@ -217,7 +225,7 @@ tr:not(:first-child):hover {
 // Importaciones de Vue y componentes
 import { ref, onMounted, watch } from 'vue';
 import EstudiantesForm from './EstudiantesForm.vue';
-import EstudiantesDeleteDialog from './EstudiantesDeleteDialog.vue';
+import VentanaConfirmacion from '@/components/VentanaConfirmacion.vue';
 import estudianteService from '@/services/estudiantes';
 import representantesService from '@/services/representantes';
 import backArrowIcon from '@/assets/icons/back-arrow-icon.ico';
@@ -229,7 +237,9 @@ import deleteIcon from '@/assets/icons/delete-icon.ico';
 const estudiantes = ref([]); // Lista de estudiantes
 const representantes = ref([]); // Lista de representantes (para mapeo de nombres)
 const mostrarFormulario = ref(false); // Controla visibilidad del formulario
-const mostrarEliminar = ref(false); // Controla visibilidad del diálogo de eliminación
+const visibleConfirmationView = ref(false);
+const confirmationMessage = ref('');
+const errorDelete = ref('');
 const estudianteSeleccionado = ref(null); // Estudiante seleccionado para editar/eliminar
 const search = ref(''); // Texto de búsqueda
 const totalPages = ref(1); // Total de páginas de resultados
@@ -248,16 +258,11 @@ function cerrarFormulario() {
   estudianteSeleccionado.value = null;
 }
 
-// Abre el diálogo de confirmación de eliminación
-function abrirEliminar(estudiante) {
-  estudianteSeleccionado.value = estudiante;
-  mostrarEliminar.value = true;
-}
-
 // Cierra el diálogo de eliminación
 function cerrarEliminar() {
-  mostrarEliminar.value = false;
+  visibleConfirmationView.value = false;
   estudianteSeleccionado.value = null;
+  errorDelete.value = '';
 }
 
 // Carga la lista de representantes para mapeo de nombres
@@ -318,4 +323,28 @@ function nextPage() {
 function prevPage() {
   if (currentPage.value > 1) cargarEstudiantes(currentPage.value - 1, search.value);
 }
+
+// Abre el diálogo de confirmación de eliminación
+function abrirEliminar(estudiante) {
+  estudianteSeleccionado.value = estudiante;
+  confirmationMessage.value = `¿Estás seguro de que deseas eliminar el estudiante "${estudiante?.primer_nombre ?? ''} ${estudiante?.apellido_paterno ?? ''}"?`;
+  visibleConfirmationView.value = true;
+  errorDelete.value = '';
+}
+
+// Maneja la respuesta de confirmación de eliminación
+const handleConfirmationResponse = async (response) => {
+  if (!response) {
+    cerrarEliminar();
+    return;
+  }
+  errorDelete.value = '';
+  try {
+    await estudianteService.delete(estudianteSeleccionado.value.id);
+    cerrarEliminar();
+    await cargarEstudiantes(currentPage.value, search.value);
+  } catch (e) {
+    errorDelete.value = e?.message || 'Ocurrió un error al eliminar el estudiante.';
+  }
+};
 </script>

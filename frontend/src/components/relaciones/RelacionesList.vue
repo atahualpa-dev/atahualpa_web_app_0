@@ -19,8 +19,18 @@
       </button>
     </section>
     <section class="min-w-full px-3 relative z-[1]">
+      <!-- Mensaje visual si no hay datos registrados -->
+      <div v-if="!loading && relaciones.length === 0" class="bg-white w-full mt-8 max-w-3xl rounded-xl shadow-md border border-gray-200 p-6 text-center mx-auto">
+        <div class="flex justify-center mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-800 mb-2">No existen datos registrados</h3>
+        <p class="text-gray-600 mb-4">No hay relaciones laborales para mostrar en este momento.</p>
+      </div>
       <!-- Tabla con scroll SOLO en móviles -->
-      <div class="block sm:hidden">
+      <div v-else class="block sm:hidden">
         <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
           <div class="block w-full py-1 align-middle">
             <div class="overflow-y-auto max-h-[80vh]">
@@ -33,10 +43,7 @@
                   </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
-                  <tr v-if="!loading && relaciones.length === 0">
-                    <td colspan="3" class="text-center py-6 text-gray-500">No hay relaciones laborales para mostrar.</td>
-                  </tr>
-                  <tr v-else v-for="relacion in relaciones" :key="relacion.id" :class="{'bg-gray-100': relacion.id % 2 === 0}">
+                  <tr v-for="relacion in relaciones" :key="relacion.id" :class="{'bg-gray-100': relacion.id % 2 === 0}">
                     <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900 border">{{ relacion.nombre }}</td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border">
                       <span :class="relacion.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="px-2 py-1 rounded text-xs font-semibold">
@@ -65,7 +72,7 @@
         </div>
       </div>
       <!-- Tabla normal en escritorio -->
-      <div class="hidden sm:block">
+      <div v-else class="hidden sm:block">
         <div class="w-full mx-auto py-6 px-3 flex justify-center">
           <table class="w-full bg-white shadow-xl rounded-lg overflow-hidden">
             <thead class="bg-gray-100 text-sm">
@@ -76,10 +83,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-if="!loading && relaciones.length === 0">
-                <td colspan="3" class="text-center py-6 text-gray-500">No hay relaciones laborales para mostrar.</td>
-              </tr>
-              <tr v-else v-for="relacion in relaciones" :key="relacion.id" class="text-xs text-gray-800 border-b border-gray-300">
+              <tr v-for="relacion in relaciones" :key="relacion.id" class="text-xs text-gray-800 border-b border-gray-300">
                 <td class="py-2 px-4">{{ relacion.nombre }}</td>
                 <td class="py-2 px-4">
                   <span :class="relacion.activo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'" class="px-2 py-1 rounded text-xs font-semibold">
@@ -117,12 +121,19 @@
       @close="cerrarFormulario"
       @saved="() => cargarRelaciones(currentPage, search)"
     />
-    <RelacionesDeleteDialog
-      v-if="mostrarEliminar"
-      :relacion="relacionSeleccionada"
-      @close="cerrarEliminar"
-      @deleted="() => cargarRelaciones(currentPage, search)"
-    />
+    <!-- Modal de confirmación de eliminación -->
+    <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <VentanaConfirmacion
+        :message="confirmationMessage"
+        @response="handleConfirmationResponse"
+      />
+    </div>
+    <div v-if="errorDelete" class="fixed inset-0 flex items-center justify-center z-50">
+      <div class="bg-white rounded-lg shadow-lg p-4 max-w-md w-full text-center border border-red-300">
+        <div class="text-xs text-red-600 mb-2">{{ errorDelete }}</div>
+        <button @click="cerrarEliminar" class="mt-2 px-4 py-2 bg-gray-300 rounded">Cerrar</button>
+      </div>
+    </div>
     <div class="flex flex-wrap justify-center items-center gap-2 mt-4">
       <button class="px-3 py-1 rounded" :disabled="currentPage === 1 || loading" @click="prevPage"
         :class="{ 'cursor-not-allowed': currentPage === 1 || loading }" aria-label="Página anterior">
@@ -199,7 +210,7 @@ tr:not(:first-child):hover {
 <script setup>
 import { ref, onMounted, watch } from 'vue';
 import RelacionesForm from './RelacionesForm.vue';
-import RelacionesDeleteDialog from './RelacionesDeleteDialog.vue';
+import VentanaConfirmacion from '@/components/VentanaConfirmacion.vue';
 import relacionesService from '@/services/relaciones';
 import backArrowIcon from '@/assets/icons/back-arrow-icon.ico';
 import nextArrowIcon from '@/assets/icons/next-arrow-icon.ico';
@@ -209,13 +220,15 @@ import deleteIcon from '@/assets/icons/delete-icon.ico';
 // Estado reactivo para la lista de relaciones y la UI
 const relaciones = ref([]); // Lista de relaciones laborales
 const mostrarFormulario = ref(false); // Controla la visibilidad del formulario
-const mostrarEliminar = ref(false); // Controla la visibilidad del diálogo de borrado
+const visibleConfirmationView = ref(false);
 const relacionSeleccionada = ref(null); // Relación seleccionada para editar/eliminar
 const search = ref(''); // Término de búsqueda
 const totalPages = ref(1); // Total de páginas para paginación
 const currentPage = ref(1); // Página actual
 const loading = ref(true); // Estado de carga
 const errorApi = ref(''); // Mensaje de error de la API
+const confirmationMessage = ref('');
+const errorDelete = ref('');
 
 // Abre el formulario para crear o editar una relación
 function abrirFormulario(relacion = null) {
@@ -232,13 +245,16 @@ function cerrarFormulario() {
 // Abre el diálogo de confirmación de borrado
 function abrirEliminar(relacion) {
   relacionSeleccionada.value = relacion;
-  mostrarEliminar.value = true;
+  confirmationMessage.value = `¿Estás seguro de que deseas eliminar la relación laboral "${relacion?.nombre ?? ''}"?`;
+  visibleConfirmationView.value = true;
+  errorDelete.value = '';
 }
 
 // Cierra el diálogo de borrado
 function cerrarEliminar() {
-  mostrarEliminar.value = false;
+  visibleConfirmationView.value = false;
   relacionSeleccionada.value = null;
+  errorDelete.value = '';
 }
 
 // Carga la lista de relaciones laborales desde la API, con paginación y búsqueda
@@ -279,4 +295,19 @@ function nextPage() {
 function prevPage() {
   if (currentPage.value > 1) cargarRelaciones(currentPage.value - 1, search.value);
 }
+
+const handleConfirmationResponse = async (response) => {
+  if (!response) {
+    cerrarEliminar();
+    return;
+  }
+  errorDelete.value = '';
+  try {
+    await relacionesService.delete(relacionSeleccionada.value.id);
+    cerrarEliminar();
+    await cargarRelaciones(currentPage.value, search.value);
+  } catch (e) {
+    errorDelete.value = e?.message || 'Ocurrió un error al eliminar la relación.';
+  }
+};
 </script>

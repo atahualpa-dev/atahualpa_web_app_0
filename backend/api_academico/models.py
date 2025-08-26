@@ -167,7 +167,7 @@ class Estudiante(models.Model):
     segundo_nombre = models.CharField(max_length=50, blank=True, null=True)
     apellido_paterno = models.CharField(max_length=50)
     apellido_materno = models.CharField(max_length=50, blank=True, null=True)
-    correo_electronico = models.EmailField()
+    correo_electronico = models.EmailField(blank=True, null=True)
     telefono = models.CharField(max_length=20, blank=True, null=True)
     fecha_nacimiento = models.DateField()
     activo = models.BooleanField(default=True)

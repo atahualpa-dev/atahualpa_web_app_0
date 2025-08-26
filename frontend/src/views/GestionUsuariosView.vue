@@ -1,5 +1,8 @@
 <template>
   <div class="w-full h-full mx-auto p-0 m-0 justify-center">
+    <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <VentanaConfirmacion :message="confirmationMessage" @response="handleConfirmationResponse" />
+    </div>
     <div>
       <SideBarView />
     </div>
@@ -57,7 +60,7 @@
       </section>
       
       <section class="w-full px-3 relative z-[1]">
-        <!-- Tabla con scroll SOLO en móviles -->
+        <!-- Tabla con scroll solo en móviles -->
         <div class="block md:hidden">
           <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
             <div class="block w-full py-1 align-middle">
@@ -216,11 +219,16 @@ const loading = ref(true)
 const error = ref('')
 const usuarioEditar = ref(null)
 const busqueda = ref('')
+// Modal de confirmación para eliminar usuario
+import VentanaConfirmacion from '../components/VentanaConfirmacion.vue';
+const visibleConfirmationView = ref(false);
+const confirmationMessage = ref('');
+const usuarioEliminar = ref(null);
 
 // Paginación
 const currentPage = ref(1)
 const totalPages = ref(1)
-const pageSize = ref(10)
+const pageSize = ref(20)
 
 const solicitudesCount = ref(0);
 
@@ -244,7 +252,7 @@ async function cargarUsuarios(page = 1) {
     const res = await axios.get(url)
     usuarios.value = Array.isArray(res.data.results) ? res.data.results.filter(u => u) : []
     const count = res.data.count || 0
-    totalPages.value = Math.max(1, Math.ceil(count / pageSize.value - 1))
+    totalPages.value = Math.max(1, Math.ceil(count / pageSize.value))
     
     if (usuarios.value.length === 0 && page > 1) {
       cargarUsuarios(page - 1)
@@ -283,14 +291,20 @@ function nuevoUsuario() {
 }
 
 async function eliminarUsuario(usuario) {
-  if (confirm(`¿Seguro que deseas eliminar a ${usuario.username}?`)) {
-    try {
-      await axios.delete(`usuarios/${usuario.id}/`)
-      showNotification(true, 'Usuario eliminado correctamente')
-      cargarUsuarios(currentPage.value)
-    } catch (e) {
-      showNotification(false, e.response?.data?.detail || 'No se pudo eliminar el usuario')
-    }
+  usuarioEliminar.value = usuario;
+  confirmationMessage.value = `¿Seguro que deseas eliminar a ${usuario.username}?`;
+  visibleConfirmationView.value = true;
+}
+
+async function handleConfirmationResponse(response) {
+  visibleConfirmationView.value = false;
+  if (!response) return;
+  try {
+    await axios.delete(`usuarios/${usuarioEliminar.value.id}/`)
+    showNotification(true, 'Usuario eliminado correctamente')
+    cargarUsuarios(currentPage.value)
+  } catch (e) {
+    showNotification(false, e.response?.data?.detail || 'No se pudo eliminar el usuario')
   }
 }
 

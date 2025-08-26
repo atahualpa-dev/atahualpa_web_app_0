@@ -9,40 +9,62 @@
           <h2 class="text-lg font-semibold text-gray-800 text-center w-full">Historial de Asistencia Estudiantil</h2>
         </div>
         <section class="px-4 py-2 overflow-x-auto md:overflow-x-hidden">
-          <div class="flex flex-col sm:flex-row justify-between items-center mb-4 gap-y-2 gap-x-4">
-            <div v-if="nombreDocente" class="text-base text-blue-900 font-semibold text-center sm:text-left">Historial docente: {{ nombreDocente }}</div>
-            <div class="flex items-center gap-3">
-              <label class="font-medium mr-2">Semana:</label>
-              <input type="week" v-model="semana" @change="cambiarSemana" class="border rounded px-2 py-1" />
+          <template v-if="!userStore.docente_primer_nombre || !userStore.docente_apellido_paterno">
+            <!-- Mensaje visual si no existe docente asociado -->
+            <div class="bg-white w-full mt-8 max-w-3xl rounded-xl shadow-md border border-gray-200 p-6 text-center mx-auto">
+              <div class="flex justify-center mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <h3 class="text-xl font-semibold text-gray-800 mb-2">No existen datos registrados</h3>
+              <p class="text-gray-600 mb-4">No existe un docente asociado a este usuario.</p>
             </div>
-          </div>
-          <div v-if="loading" class="text-center py-4">Cargando horario...</div>
-          <div v-else-if="error" class="text-center text-red-500 py-4">{{ error }}</div>
-          <div v-else-if="horario.length === 0" class="text-center py-4">No tienes horario asignado para el periodo lectivo actual.</div>
-          <table v-else class="min-w-full border border-gray-300">
-            <thead class="bg-gray-100">
-              <tr>
-                <th class="py-3 px-4 border border-gray-300 font-medium">Hora</th>
-                <th v-for="(dia, dIdx) in dias" :key="dIdx" class="py-3 px-4 border border-gray-300 font-medium">{{ formatDia(dia) }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(hora, hIdx) in horasUnicas" :key="hIdx" class="hover:bg-gray-50">
-                <td class="py-3 px-4 border border-gray-300 text-center bg-gray-50 font-medium">{{ formatHora(hora) }}</td>
-                <td v-for="(dia, dIdx) in dias" :key="`${hora}-${dIdx}`" class="p-2 border border-gray-300 min-h-[80px] min-w-[150px]">
-                  <div v-for="(item, idx) in horarioPorDiaYHora[dia][hora]" :key="idx" class="mb-1 last:mb-0 bg-blue-50 border-l-4 border-blue-500 p-2 rounded cursor-pointer hover:bg-blue-100"
-                    @click="mostrarHistorial(item)">
-                    <p class="font-medium text-sm text-blue-800">{{ item.asignatura.nombre }}</p>
-                    <p class="text-xs text-gray-700">
-                      {{ item.grado?.curso ? item.grado.curso : 'Sin curso' }}<span v-if="item.grado?.paralelo"> {{ item.grado.paralelo }}</span>
-                    </p>
-                    <p class="text-xs text-gray-500 mt-1">{{ formatHora(item.bloque_horario.hora_inicio) }} - {{ formatHora(item.bloque_horario.hora_fin) }}</p>
-                    <span class="text-xs text-blue-700 font-semibold block mt-1">Ver historial</span>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          </template>
+          <template v-else>
+            <div class="flex flex-col sm:flex-row justify-between items-center mb-4 gap-y-2 gap-x-4">
+              <div v-if="nombreDocente" class="text-base text-blue-900 font-semibold text-center sm:text-left">Historial docente: {{ nombreDocente }}</div>
+              <div class="flex items-center gap-3">
+                <label class="font-medium mr-2">Semana:</label>
+                <input type="week" v-model="semana" @change="cambiarSemana" class="border rounded px-2 py-1" />
+              </div>
+            </div>
+            <div v-if="loading" class="text-center py-4">Cargando horario...</div>
+            <div v-else-if="error" class="text-center text-red-500 py-4">{{ error }}</div>
+            <div v-else-if="horario.length === 0" class="bg-white w-full mt-8 max-w-3xl rounded-xl shadow-md border border-gray-200 p-6 text-center mx-auto">
+              <div class="flex justify-center mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <h3 class="text-xl font-semibold text-gray-800 mb-2">No existen datos registrados</h3>
+              <p class="text-gray-600 mb-4">No tienes horario asignado para el periodo lectivo actual.</p>
+            </div>
+            <table v-else class="min-w-full border border-gray-300">
+              <thead class="bg-gray-100">
+                <tr>
+                  <th class="py-3 px-4 border border-gray-300 font-medium">Hora</th>
+                  <th v-for="(dia, dIdx) in dias" :key="dIdx" class="py-3 px-4 border border-gray-300 font-medium">{{ formatDia(dia) }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="(hora, hIdx) in horasUnicas" :key="hIdx" class="hover:bg-gray-50">
+                  <td class="py-3 px-4 border border-gray-300 text-center bg-gray-50 font-medium">{{ formatHora(hora) }}</td>
+                  <td v-for="(dia, dIdx) in dias" :key="`${hora}-${dIdx}`" class="p-2 border border-gray-300 min-h-[80px] min-w-[150px]">
+                    <div v-for="(item, idx) in horarioPorDiaYHora[dia][hora]" :key="idx" class="mb-1 last:mb-0 bg-blue-50 border-l-4 border-blue-500 p-2 rounded cursor-pointer hover:bg-blue-100"
+                      @click="mostrarHistorial(item)">
+                      <p class="font-medium text-sm text-blue-800">{{ item.asignatura.nombre }}</p>
+                      <p class="text-xs text-gray-700">
+                        {{ item.grado?.curso ? item.grado.curso : 'Sin curso' }}<span v-if="item.grado?.paralelo"> {{ item.grado.paralelo }}</span>
+                      </p>
+                      <p class="text-xs text-gray-500 mt-1">{{ formatHora(item.bloque_horario.hora_inicio) }} - {{ formatHora(item.bloque_horario.hora_fin) }}</p>
+                      <span class="text-xs text-blue-700 font-semibold block mt-1">Ver historial</span>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </template>
         </section>
       </div>
       <div v-if="historialVisible" class="fixed inset-0 z-50 flex items-center justify-center">

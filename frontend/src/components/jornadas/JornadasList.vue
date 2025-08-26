@@ -26,6 +26,16 @@
   <!-- Tabla de jornadas -->
   <section class="mt-2 md:mt-3 min-w-full px-3">
     <div v-if="loading" class="text-center py-8">Cargando jornadas...</div>
+    <!-- Mensaje visual si no hay datos registrados -->
+    <div v-else-if="jornadas.length === 0" class="bg-white w-full mt-8 max-w-3xl rounded-xl shadow-md border border-gray-200 p-6 text-center mx-auto">
+      <div class="flex justify-center mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-800 mb-2">No existen datos registrados</h3>
+      <p class="text-gray-600 mb-4">No hay jornadas para mostrar en este momento.</p>
+    </div>
     <div v-else>
       <div class="block sm:hidden">
         <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
@@ -43,10 +53,7 @@
                   </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
-                  <tr v-if="!loading && jornadas.length === 0">
-                    <td colspan="6" class="text-center py-6 text-gray-500">No hay jornadas para mostrar.</td>
-                  </tr>
-                  <tr v-else v-for="jornada in jornadas" :key="jornada.id" :class="{'bg-gray-100': jornada.id % 2 === 0}">
+                  <tr v-for="jornada in jornadas" :key="jornada.id" :class="{'bg-gray-100': jornada.id % 2 === 0}">
                     <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900 border">{{ jornada.id }}</td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ jornada.nombre }}</td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ jornada.hora_inicio }}</td>
@@ -90,10 +97,7 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-if="!loading && jornadas.length === 0">
-                <td colspan="6" class="text-center py-6 text-gray-500">No hay jornadas para mostrar.</td>
-              </tr>
-              <tr v-else v-for="jornada in jornadas" :key="jornada.id" class="text-xs text-gray-800 border-b border-gray-300">
+              <tr v-for="jornada in jornadas" :key="jornada.id" class="text-xs text-gray-800 border-b border-gray-300">
                 <td class="py-2 px-4 text-center">{{ jornada.nombre }}</td>
                 <td class="py-2 px-4 text-center">{{ jornada.hora_inicio.split(':',[2]).join(':') }}</td>
                 <td class="py-2 px-4 text-center">{{ jornada.hora_fin.split(':',[2]).join(':') }}</td>
@@ -136,13 +140,19 @@
     @close="cerrarFormulario"
     @saved="() => cargarJornadas(currentPage, search)"
   />
-  <!-- Diálogo de confirmación de eliminación -->
-  <JornadasDeleteDialog
-    v-if="mostrarEliminar"
-    :jornada="jornadaSeleccionada"
-    @close="cerrarEliminar"
-    @deleted="() => cargarJornadas(currentPage, search)"
-  />
+  <!-- Modal de confirmación de eliminación -->
+  <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <VentanaConfirmacion
+      :message="confirmationMessage"
+      @response="handleConfirmationResponse"
+    />
+  </div>
+  <div v-if="errorDelete" class="fixed inset-0 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg shadow-lg p-4 max-w-md w-full text-center border border-red-300">
+      <div class="text-xs text-red-600 mb-2">{{ errorDelete }}</div>
+      <button @click="cerrarEliminar" class="mt-2 px-4 py-2 bg-gray-300 rounded">Cerrar</button>
+    </div>
+  </div>
   <!-- Paginación -->
   <div class="flex flex-wrap justify-center items-center gap-2 mt-4">
     <button class="px-3 py-1 rounded" :disabled="currentPage === 1 || loading" @click="prevPage"
@@ -206,8 +216,8 @@ tr:not(:first-child):hover {
 <script setup>
 import { ref, onMounted, watch } from 'vue';
 import JornadasForm from './JornadasForm.vue';
-import JornadasDeleteDialog from './JornadasDeleteDialog.vue';
 import jornadaService from '@/services/jornadaService';
+import VentanaConfirmacion from '@/components/VentanaConfirmacion.vue';
 import backArrowIcon from '@/assets/icons/back-arrow-icon.ico';
 import nextArrowIcon from '@/assets/icons/next-arrow-icon.ico';
 import editIcon from '@/assets/icons/edit-icon.ico';
@@ -215,12 +225,14 @@ import deleteIcon from '@/assets/icons/delete-icon.ico';
 
 const jornadas = ref([]);
 const mostrarFormulario = ref(false);
-const mostrarEliminar = ref(false);
+const visibleConfirmationView = ref(false);
 const jornadaSeleccionada = ref(null);
 const search = ref('');
 const totalPages = ref(1);
 const currentPage = ref(1);
 const loading = ref(true);
+const confirmationMessage = ref('');
+const errorDelete = ref('');
 
 function abrirFormulario(jornada = null) {
   jornadaSeleccionada.value = jornada;
@@ -234,12 +246,15 @@ function cerrarFormulario() {
 
 function abrirEliminar(jornada) {
   jornadaSeleccionada.value = jornada;
-  mostrarEliminar.value = true;
+  confirmationMessage.value = `¿Estás seguro de que deseas eliminar la jornada "${jornada?.nombre ?? ''}"?`;
+  visibleConfirmationView.value = true;
+  errorDelete.value = '';
 }
 
 function cerrarEliminar() {
-  mostrarEliminar.value = false;
+  visibleConfirmationView.value = false;
   jornadaSeleccionada.value = null;
+  errorDelete.value = '';
 }
 
 const cargarJornadas = async (page = 1, query = null) => {
@@ -266,4 +281,20 @@ function nextPage() {
 function prevPage() {
   if (currentPage.value > 1) cargarJornadas(currentPage.value - 1, search.value);
 }
+
+const handleConfirmationResponse = async (response) => {
+  if (!response) {
+    cerrarEliminar();
+    return;
+  }
+  errorDelete.value = '';
+  try {
+    const res = await jornadaService.deleteJornada(jornadaSeleccionada.value.id);
+    if (!res.success) throw new Error(res.message);
+    cerrarEliminar();
+    await cargarJornadas(currentPage.value, search.value);
+  } catch (e) {
+    errorDelete.value = e?.message || 'Ocurrió un error al eliminar la jornada.';
+  }
+};
 </script>

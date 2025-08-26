@@ -77,6 +77,7 @@
               type="email" 
               class="base-input w-full" 
               maxlength="100" 
+              autocomplete="off"
             />
           </div>
           

@@ -46,8 +46,15 @@
     </div>
     <div v-else-if="error" class="text-center text-red-500 py-4">{{ error }}</div>
     <div v-else>
-      <div v-if="asistencias.length === 0" class="text-center text-gray-500 py-8">
-        No hay faltas o atrasos injustificados pendientes.
+      <!-- Mensaje visual si no hay estudiantes por justificar -->
+      <div v-if="asistencias.length === 0 && !loading" class="bg-white w-full mt-8 max-w-3xl rounded-xl shadow-md border border-gray-200 p-6 text-center mx-auto">
+        <div class="flex justify-center mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-800 mb-2">No existen datos registrados</h3>
+        <p class="text-gray-600 mb-4">No hay estudiantes con faltas o atrasos injustificados pendientes para mostrar en este momento.</p>
       </div>
       <div v-else class="overflow-x-auto">
         <table class="justificaciones-table">
