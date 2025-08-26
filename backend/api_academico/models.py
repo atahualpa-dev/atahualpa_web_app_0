@@ -48,13 +48,13 @@ class Docente(models.Model):
     apellido_paterno = models.CharField(max_length=50)
     apellido_materno = models.CharField(max_length=50, blank=True, null=True)
     nivel_educacion = models.CharField(max_length=50)
-    titulo = models.CharField(max_length=150)
+    titulo = models.CharField(max_length=300)
     fecha_nacimiento = models.DateField()
     fecha_ingreso_magisterio = models.DateField()
     fecha_ingreso_ie = models.DateField()
-    direccion = models.CharField(max_length=150)
+    direccion = models.CharField(max_length=300)
     correo_electronico = models.EmailField(unique=True)
-    telefono = models.CharField(max_length=20, blank=True, null=True)
+    telefono = models.CharField(max_length=25, blank=True, null=True)
     class Horario(models.TextChoices):
         AMBOS = 'AMBOS', 'AMBOS'
         MATUTINA = 'MATUTINA', 'MATUTINA'

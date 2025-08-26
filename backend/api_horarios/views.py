@@ -83,7 +83,7 @@ def generar_horarios(request):
                     d.asignaturas.filter(id=asignatura.id).exists()))
             ]
             if not docentes_calificados:
-                logs.append(f"Error: No hay docentes calificados para la asignatura {asignatura.nombre} en grado {grados_dict[grado_id].cursor.nombre} - {grados_dict[grado_id].paralelo}")
+                logs.append(f"Error: No hay docentes calificados para la asignatura {asignatura.nombre} en grado {grados_dict[grado_id].curso.nombre} - {grados_dict[grado_id].paralelo}")
     logs.append(f"Asignaturas encontradas: {len(asignaturas_dict)}")
     for grado_id, detalles in detalles_por_grado.items():
         grado = grados_dict.get(grado_id)
@@ -133,6 +133,43 @@ def generar_horarios(request):
         total_bloques = bloques_horarios.filter(jornada=grado.jornada).count()
         if total_periodos > total_bloques:
             logs.append(f"Error: Grado {grado.curso.nombre} - {grado.paralelo} requiere {total_periodos} periodos pero solo hay {total_bloques} bloques horarios disponibles")
+            
+    #Cada asignatura en cada grado debe ser impartida por un único docente
+    for grado in grados:
+        detalles = detalles_por_grado.get(grado.id, [])
+        for detalle in detalles:
+            asignatura = detalle.asignatura
+            for docente1 in docentes:
+                for docente2 in docentes:
+                    if docente1.id < docente2.id:  # Evitar duplicados
+                        expr_docente1 = []
+                        expr_docente2 = []
+                        
+                        for bloque in bloques_horarios.filter(jornada=grado.jornada):
+                            key1 = (docente1.id, grado.id, asignatura.id, bloque.id)
+                            key2 = (docente2.id, grado.id, asignatura.id, bloque.id)
+                            
+                            if key1 in periodos_pedagogicos:
+                                expr_docente1.append(periodos_pedagogicos[key1])
+                            if key2 in periodos_pedagogicos:
+                                expr_docente2.append(periodos_pedagogicos[key2])
+                        
+                        if expr_docente1 and expr_docente2:
+                            # Variables auxiliares que indican si un docente enseña algo de esta asignatura
+                            docente1_teaches = model.NewBoolVar(
+                                f"docente1_teaches_{docente1.id}_{grado.id}_{asignatura.id}"
+                            )
+                            docente2_teaches = model.NewBoolVar(
+                                f"docente2_teaches_{docente2.id}_{grado.id}_{asignatura.id}"
+                            )
+                            total_docente1 = sum(expr_docente1)
+                            total_docente2 = sum(expr_docente2)
+                            model.Add(total_docente1 > 0).OnlyEnforceIf(docente1_teaches)
+                            model.Add(total_docente1 == 0).OnlyEnforceIf(docente1_teaches.Not())
+                            model.Add(total_docente2 > 0).OnlyEnforceIf(docente2_teaches)
+                            model.Add(total_docente2 == 0).OnlyEnforceIf(docente2_teaches.Not())
+                            model.AddBoolOr([docente1_teaches.Not(), docente2_teaches.Not()]) # solo uno puede impartir la materia
+    
     # Cada clase se imparte el número de veces del plan de estudio
     for grado in grados:
         detalles = detalles_por_grado.get(grado.id, [])
@@ -169,6 +206,7 @@ def generar_horarios(request):
         if expr:
             model.Add(sum(expr) == 1).OnlyEnforceIf(var)
             model.Add(sum(expr) == 0).OnlyEnforceIf(var.Not())
+    """
     # Asegurar que todos los docentes tengan al menos alguna asignación
     for docente in docentes:
         expr = []
@@ -177,6 +215,8 @@ def generar_horarios(request):
                 expr.append(var)
         if expr:
             model.Add(sum(expr) >= 18)  # Mínimo 19 periodos por docente, se puede ajustar
+    """
+    
     # Límites de la carga horario docente
     MAX_PERIODOS_DOCENTES = 25
     MAX_PERIODOS_DIRECTIVOS = 6

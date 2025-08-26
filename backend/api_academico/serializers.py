@@ -82,18 +82,23 @@ class DocenteSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         funciones = validated_data.pop('funciones', [])
         especialidades = validated_data.pop('especialidades', [])
+        asignaturas = validated_data.pop('asignaturas', [])
         docente = super().create(validated_data)
         docente.funciones.set(funciones)
         docente.especialidades.set(especialidades)
+        docente.asignaturas.set(asignaturas)
         return docente
     def update(self, instance, validated_data):
         funciones = validated_data.pop('funciones', None)
         especialidades = validated_data.pop('especialidades', None)
+        asignaturas = validated_data.pop('asignaturas', None)
         instance = super().update(instance, validated_data)
         if funciones is not None:
             instance.funciones.set(funciones)
         if especialidades is not None:
             instance.especialidades.set(especialidades)
+        if asignaturas is not None:
+            instance.asignaturas.set(asignaturas)
         return instance
     
     def get_relacion_laboral_detalle(self, instance):

@@ -132,9 +132,9 @@ const newHorario = async () => {
     if (horarioData.value) {
         mode.value = 'new';
         console.log(horarioData.value);
-        if( horarioData.value.success && 
-            (Object.keys(horarioData.value.horarios_por_grado).length === 0) 
-            || (Object.keys(horarioData.value.periodos_docentes_por_grado).length === 0) ) {
+        if(horarioData.value && horarioData.value.success && 
+            (horarioData.value.horarios_por_grado && Object.keys(horarioData.value.horarios_por_grado).length === 0) 
+            || (horarioData.value.periodos_docentes_por_grado && Object.keys(horarioData.value.periodos_docentes_por_grado).length === 0) ) {
             horarioData.value.success = false;
             horarioData.value.resultado = 'No se pudo generar la carga horaria';
             horarioData.value.status = 'NO VALUES PROVIDED';
