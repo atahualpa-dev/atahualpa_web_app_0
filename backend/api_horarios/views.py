@@ -111,9 +111,6 @@ def generar_horarios(request):
         for detalle in detalles_plan:
             asignatura = asignaturas_dict.get(detalle.asignatura.id)
             for docente in docentes:
-                funciones = [f.nombre.upper() for f in docente.funciones.all()]
-                if "DIRECTIVO" in funciones:
-                    continue
                 if (
                     docente.asignaturas.exists() and 
                     docente.asignaturas.filter(id=asignatura.id).exists()):
@@ -134,6 +131,7 @@ def generar_horarios(request):
         if total_periodos > total_bloques:
             logs.append(f"Error: Grado {grado.curso.nombre} - {grado.paralelo} requiere {total_periodos} periodos pero solo hay {total_bloques} bloques horarios disponibles")
             
+    
     #Cada asignatura en cada grado debe ser impartida por un único docente
     for grado in grados:
         detalles = detalles_por_grado.get(grado.id, [])
@@ -226,20 +224,22 @@ def generar_horarios(request):
             if key[0] == docente.id:
                 expr.append(periodos_pedagogicos[key])
         funciones = [f.nombre.upper() for f in docente.funciones.all()]
-        if "VICERRECTOR" in funciones:
+        if "DIRECTIVO" in funciones:
             model.Add(sum(expr) <= MAX_PERIODOS_DIRECTIVOS)
         else:
             model.Add(sum(expr) <= MAX_PERIODOS_DOCENTES)
+    
     # Definir objetivo de optimización
-    total_carga = model.NewIntVar(0, len(docentes) * MAX_PERIODOS_DOCENTES, "total_carga")
-    model.Add(total_carga == sum(cargas_docentes.values()))
-    total_bloques_usados_sum = sum(bloques_usados.values())
-    model.Maximize(total_carga * 1000 + total_bloques_usados_sum) # Maximizar carga docente y minimizar huecos (priorizando carga)
+    #total_carga = model.NewIntVar(0, len(docentes) * MAX_PERIODOS_DOCENTES, "total_carga")
+    #model.Add(total_carga == sum(cargas_docentes.values()))
+    #total_bloques_usados_sum = sum(bloques_usados.values())
+    #model.Maximize(total_carga * 1000 + total_bloques_usados_sum) # Maximizar carga docente y minimizar huecos (priorizando carga)
+    
     # Resolver modelo
     solver = cp_model.CpSolver()
     solver.parameters.log_search_progress = True
     solver.parameters.num_search_workers = 8 
-    solver.parameters.max_time_in_seconds = 120 
+    solver.parameters.max_time_in_seconds = 240 
     solver_status = solver.Solve(model)
     # output
     if solver_status == cp_model.MODEL_INVALID:
@@ -297,7 +297,7 @@ def generar_horarios(request):
                 "docente_id": docente.id,
                 "docente_nombre": f"{docente.primer_nombre} {docente.apellido_paterno}",
                 "total_periodos": total_periodos,
-                "max_permitido": MAX_PERIODOS_DIRECTIVOS if "VICERRECTOR" in [f.nombre.upper() for f in docente.funciones.all()] else MAX_PERIODOS_DOCENTES
+                #"max_permitido": MAX_PERIODOS_DIRECTIVOS if "VICERRECTOR" in [f.nombre.upper() for f in docente.funciones.all()] else MAX_PERIODOS_DOCENTES
             })
         resumen_docentes_grado = {}
         for (docente_id, grado_id), var in periodos_docentes_por_grado.items():
