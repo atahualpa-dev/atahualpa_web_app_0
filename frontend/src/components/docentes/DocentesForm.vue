@@ -140,6 +140,26 @@
         </div>
 
         <div>
+          <label class="block text-sm font-medium">Asignaturas</label>
+          <div class="flex flex-wrap gap-2 relative items-center">
+            <input class="base-input flex-1" type="text" placeholder="Seleccione funciones" readonly
+              @click="visibleAsignaturaSearch = true" :value="selectedAsignatura ? selectedAsignatura.nombre : ''">
+            <button type="button" class="bg-blue-500 text-white px-2 py-1 rounded" @click="addAsignatura">Agregar</button>
+            <div class="absolute inset-0 z-10" v-if="visibleAsignaturaSearch">
+              <BusquedaAsignaturas @selectedAsignatura="setSelectedAsignatura">
+              </BusquedaAsignaturas>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-2">
+            <span v-for="asig in selectedAsignaturas" :key="asig.id"
+              class="bg-blue-100 text-blue-800 px-2 py-1 rounded flex items-center">
+              {{ asig.nombre }}
+              <button type="button" class="ml-1 text-xl text-red-500" @click="removeAsignatura(asig.id)">&times;</button>
+            </span>
+          </div>
+        </div>
+
+        <div>
           <label class="block text-sm font-medium">Funciones</label>
           <div class="flex flex-wrap gap-2 relative items-center">
             <input class="base-input flex-1" type="text" placeholder="Seleccione funciones" readonly
@@ -186,6 +206,7 @@ import BusquedaUsuarios from '../usuarios/BusquedaUsuarios.vue';
 import BusquedaRelacionesLaborales from '../relaciones/BusquedaRelacionesLaborales.vue';
 import BusquedaEspecialidades from '../especialidades/BusquedaEspecialidades.vue';
 import BusquedaFunciones from '../funciones/BusquedaFunciones.vue';
+import BusquedaAsignaturas from '../asignaturas/BusquedaAsignaturas.vue';
 
 const props = defineProps({
   docente: Object,
@@ -217,14 +238,18 @@ const form = ref({
   relacion_laboral: null,
   especialidades: [],
   funciones: [],
+  asignaturas:[],
 });
 
 const selectedUsuario = ref(null);
 const selectedRelacionLaboral = ref(null);
 const selectedEspecialidad = ref(null);
 const selectedFuncion = ref(null);
+const selectedAsignatura = ref(null);
+
 const selectedEspecialidades = ref([]);
 const selectedFunciones = ref([]);
+const selectedAsignaturas = ref([]);
 const mensaje = reactive({ text: '', exito: true });
 const errorCedula = ref(false);
 const errorPrimerNombre = ref(false);
@@ -236,6 +261,7 @@ const visibleUsuarioSearch = ref(false);
 const visibleRelacionLaboralSearch = ref(false);
 const visibleEspecialidadSearch = ref(false);
 const visibleFuncionSearch = ref(false);
+const visibleAsignaturaSearch = ref(false);
 
 onMounted(async () => {
   if (props.docente) {
@@ -260,6 +286,7 @@ onMounted(async () => {
     selectedFunciones.value = props.docente.funciones_detalle;
     selectedRelacionLaboral.value = props.docente.relacion_laboral_detalle;
     selectedUsuario.value = props.docente.usuario_detalle;
+    selectedAsignaturas.value = props.docente.asignaturas_detalle;
   }
 });
 
@@ -293,6 +320,7 @@ const guardar = async () => {
   form.value.relacion_laboral = selectedRelacionLaboral.value.id;
   form.value.funciones = selectedFunciones.value.map(f => f.id);
   form.value.especialidades = selectedEspecialidades.value.map(e => e.id);
+  form.value.asignaturas = selectedAsignaturas.value.map(a => a.id);
   try {
     switch (props.mode) {
       case 'create':
@@ -346,6 +374,19 @@ const removeFuncion = (id) => {
   selectedFunciones.value = selectedFunciones.value.filter(f => f.id !== id);
 };
 
+const addAsignatura = () => {
+  if (selectedAsignatura.value && !asignaturaAgregada(selectedAsignatura.value)) {
+    selectedAsignaturas.value.push(selectedAsignatura.value);
+    selectedAsignatura.value = null;
+  }
+};
+const asignaturaAgregada = (asig) => {
+  return selectedAsignaturas.value.some(a => a.id === asig.id);
+};
+const removeAsignatura = (id) => {
+  selectedAsignaturas.value = selectedAsignaturas.value.filter(a => a.id !== id);
+}
+
 const setSelectedUser = (user) => {
   visibleUsuarioSearch.value = false;
   if (!user) {
@@ -380,6 +421,15 @@ const setSelectedFuncion = (funcion) => {
     return
   };
   selectedFuncion.value = funcion;
+}
+
+const setSelectedAsignatura = (asignatura) =>{
+  visibleAsignaturaSearch.value = false;
+  if (!asignatura) {
+    selectedAsignatura.value = null;
+    return
+  };
+  selectedAsignatura.value = asignatura;
 }
 </script>
 

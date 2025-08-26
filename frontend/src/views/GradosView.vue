@@ -44,6 +44,7 @@
                         <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Curso</th>
                         <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Periodo</th>
                         <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Jornada</th>
+                        <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Tutor</th>
                         <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">N° Estudiantes</th>
                         <th class="sticky top-0 z-20 bg-gray-200 px-3 py-2 text-center text-xs font-medium text-gray-700 uppercase tracking-wider border">Acciones</th>
                       </tr>
@@ -57,6 +58,11 @@
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ grado.curso_detalle?.nombre }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ grado.periodo_lectivo_detalle?.nombre }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ grado.jornada_detalle?.nombre }}</td>
+                        <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">
+                          <span class="font-semibold bg-gray-200 rounded-xl px-1 py-1">
+                            {{ grado.docente_detalle? `${grado.docente_detalle?.primer_nombre} ${grado.docente_detalle?.apellido_paterno}`:'-'}}
+                          </span>
+                        </td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">{{ grado.nro_estudiantes }}</td>
                         <td class="px-3 py-2 whitespace-nowrap text-sm text-gray-900 border text-center">
                           <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
@@ -88,6 +94,7 @@
                     <th class="py-2 px-4 text-center">Curso</th>
                     <th class="py-2 px-4 text-center">Periodo</th>
                     <th class="py-2 px-4 text-center">Jornada</th>
+                    <th class="py-2 px-4 text-center">Tutor</th>
                     <th class="py-2 px-4 text-center">N° Estudiantes</th>
                     <th class="py-2 px-4 text-center">Acciones</th>
                   </tr>
@@ -101,6 +108,11 @@
                     <td class="py-2 px-4 text-center">{{ grado.curso_detalle?.nombre }}</td>
                     <td class="py-2 px-4 text-center">{{ grado.periodo_lectivo_detalle?.nombre }}</td>
                     <td class="py-2 px-4 text-center">{{ grado.jornada_detalle?.nombre }}</td>
+                    <td class="py-2 px-4 text-center">
+                      <span class="font-semibold bg-gray-200 rounded-xl px-1 py-1">
+                        {{ grado.docente_detalle? `${grado.docente_detalle?.primer_nombre} ${grado.docente_detalle?.apellido_paterno}`:'-'}}
+                      </span>
+                    </td>
                     <td class="py-2 px-4 text-center">{{ grado.nro_estudiantes }}</td>
                     <td class="py-2 px-4 text-center">
                       <div class="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
@@ -204,6 +216,7 @@ const loadGrados = async (page, query = null) => {
     errorLoading.value = true;
   }
   loading.value = false;
+  console.log(grados.value);
 };
 
 const abrirFormularioNuevo = () => {

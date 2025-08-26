@@ -28,19 +28,6 @@
         <input type="checkbox" v-model="dataForm.es_tecnica" />
       </div>
 
-      <div class="relative">
-        <label class="block text-sm font-medium">Especialidad</label>
-        <input class="base-input w-full placeholder:text-gray-800" 
-        readonly
-        placeholder="Seleccione una especialidad"
-        @click="visibleEspecialidadSearch = true"
-        :value="selectedEspecialidad ? selectedEspecialidad.nombre : ''"/>
-        <div class="absolute inset-0 z-10" v-if="visibleEspecialidadSearch">
-          <BusquedaEspecialidades 
-          @selectedEspecialidad="setSelectedEspecialidad" />
-        </div>
-      </div>
-
       <div class="flex justify-end gap-2 pt-4">
         <button type="button" class="base-button py-1 px-3 bg-red-500 text-white hover:bg-red-600" @click="closeForm">
           Cancelar
@@ -64,7 +51,6 @@
 import { ref, watch, computed, onMounted } from 'vue';
 import asignaturaService from '../../services/asignaturaService';
 import VentanaConfirmacion from '../VentanaConfirmacion.vue';
-import BusquedaEspecialidades from '../especialidades/BusquedaEspecialidades.vue';
 
 const props = defineProps({
   mode: {
@@ -102,8 +88,6 @@ const visibleConfirmationView = ref(false);
 const confirmationMessage = ref('');
 const mensaje = ref('');
 const exito = ref(true);
-const visibleEspecialidadSearch = ref(false)
-const selectedEspecialidad = ref(null)
 
 onMounted(() => {
   if (props.asignaturaData && props.mode === 'update') {
@@ -112,9 +96,7 @@ onMounted(() => {
       es_optativa: props.asignaturaData.es_optativa,
       es_tecnica: props.asignaturaData.es_tecnica,
       activo: props.asignaturaData.activo,
-      especialidad: props.asignaturaData.especialidad_detalle?.id
     };
-    selectedEspecialidad.value = props.asignaturaData.especialidad_detalle
   }
 });
 
@@ -125,10 +107,6 @@ watch(() => dataForm.value.es_optativa, (newValue) => {
 watch(() => dataForm.value.es_tecnica, (newValue) => {
   if (newValue) dataForm.value.es_optativa = false;
 });
-
-watch( () => selectedEspecialidad.value, (newValue) => {
-  dataForm.value.especialidad = newValue.id
-})
 
 const clearForm = () => {
   dataForm.value = {
@@ -199,15 +177,6 @@ const saveData = async () => {
     setTimeout(() => mensaje.value = '', 2500);
   }
 };
-
-const setSelectedEspecialidad = (especialidad) => {
-  visibleEspecialidadSearch.value = false;
-  if(!especialidad){
-    selectedEspecialidad.value = null
-    return;
-  };
-  selectedEspecialidad.value = especialidad
-}
 </script>
 
 <style scoped>

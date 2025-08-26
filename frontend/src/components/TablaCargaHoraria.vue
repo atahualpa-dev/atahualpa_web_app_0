@@ -66,6 +66,17 @@
       </div>
     </div>
   </div>
+  <div class="flex justify-end mb-4 mt-5">
+      <button 
+        @click="exportToExcel"
+        class="bg-green-600 hover:bg-green-700 font-medium text-white px-4 py-2 rounded-lg flex items-center gap-2"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        Exportar a Excel
+      </button>
+    </div>
 
   <div v-if="visiblePreviewHorario" class="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50 ">
     <HorarioGradoPreview
@@ -134,6 +145,91 @@ const docentesAgrupados = computed(() => {
 onMounted(async () => {
   grados.value = await gradoService.getGradosByPeriodoLectivo(props.periodoLectivo.id);
 });
+
+import ExcelJS from 'exceljs';
+import { saveAs } from 'file-saver';
+
+const exportToExcel = async () => {
+  if (!grados.value || !props.data) return;
+  const workbook = new ExcelJS.Workbook();
+  const worksheet = workbook.addWorksheet('Carga Horaria');
+
+  worksheet.mergeCells(1, 1, 1, 4 + grados.value.length + 1); // desde la celda A1 hasta la última columna
+  const titleCell = worksheet.getCell('A1');
+  titleCell.value = 'DISTRIBUTIVO DOCENTE - CARGA HORARIA';
+  titleCell.font = { bold: true, size: 16, color: { argb: 'FF2F5496' } };
+  titleCell.alignment = { horizontal: 'center' };
+
+  const headerRow = [
+    '#', 'DOCENTE', 'NIVEL', 'ASIGNATURA',
+    ...grados.value.map(grado => `${grado.curso.nombre} ${grado.paralelo}`.toUpperCase()),
+    'TOTAL'
+  ];
+  const rowHeader = worksheet.addRow(headerRow);
+  rowHeader.eachCell(cell => {
+    cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF2F5496' } };
+    cell.alignment = { horizontal: 'center', vertical: 'middle' };
+    cell.border = {
+      top: { style: 'thin' },
+      left: { style: 'thin' },
+      bottom: { style: 'thin' },
+      right: { style: 'thin' }
+    };
+  });
+
+  docentesAgrupados.value.forEach((docente, index) => {
+    docente.asignaturas.forEach((asignatura, i) => {
+      const rowData = [
+        i === 0 ? index + 1 : '',
+        i === 0 ? docente.nombre.toUpperCase() : '',
+        asignatura.nivel.toUpperCase(),
+        asignatura.nombre,
+        ...grados.value.map(grado => asignatura.grados[grado.id] || ''),
+        asignatura.total
+      ];
+      const row = worksheet.addRow(rowData);
+
+      row.eachCell((cell, colNumber) => {
+        if ((colNumber === 1 || colNumber === 2) && cell.value !== '') cell.font = { bold: true };
+        if (colNumber >= 5) cell.alignment = { horizontal: 'center' };
+        cell.border = {
+          top: { style: 'thin' },
+          left: { style: 'thin' },
+          bottom: { style: 'thin' },
+          right: { style: 'thin' }
+        };
+      });
+    });
+
+    const totalRow = worksheet.addRow([
+      '', '', '', 'TOTAL DOCENTE', ...grados.value.map(() => ''), docente.totalGeneral
+    ]);
+    totalRow.eachCell(cell => {
+      cell.font = { bold: true };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFCC00' } };
+      cell.alignment = { horizontal: 'center' };
+      cell.border = {
+        top: { style: 'thin' },
+        bottom: { style: 'thin' }
+      };
+    });
+    worksheet.addRow([]);
+  });
+
+  worksheet.columns = [
+    { width: 5 },  // #
+    { width: 25 }, // Docente
+    { width: 15 }, // Nivel
+    { width: 30 }, // Asignatura
+    ...grados.value.map(() => ({ width: 12 })), // Grados
+    { width: 10 }  // Total
+  ];
+
+  const buffer = await workbook.xlsx.writeBuffer();
+  saveAs(new Blob([buffer]), `Carga_Horaria_${new Date().toISOString().split('T')[0]}.xlsx`);
+};
+
 </script>
 
 <style scoped>
