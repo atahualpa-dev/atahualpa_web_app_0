@@ -23,7 +23,8 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             'permissions': list(self.user.get_all_permissions()),
             'docente_id': docente.id if docente else None,
             'docente_primer_nombre': docente.primer_nombre if docente else None,
-            'docente_apellido_paterno': docente.apellido_paterno if docente else None
+            'docente_apellido_paterno': docente.apellido_paterno if docente else None,
+            'email': self.user.email if self.user.email else None
         })
         return data
     

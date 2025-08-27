@@ -5,17 +5,37 @@
         <p class="font-bold">¿Está seguro que desea salir?</p>
         <div class="flex justify-end gap-2 md:gap-4 mt-4 flex-wrap">
             <button class="text-red-500 font-medium" @click="logout">Si</button>
-            <button @click="abrirSalirVentana=false">No</button>
+            <button @click="abrirSalirVentana = false">No</button>
         </div>
     </div>
     <aside class="hidden md:flex fixed top-0 left-0 h-full w-3/12 lg:w-1/5 bg-sky-800 rounded-r-xl
             text-white flex-col px-4 py-6 shadow-lg z-10 overflow-y-auto transition-all duration-300 ease-in"
         aria-label="Menú principal">
-        <header class="flex flex-col items-center mb-8">
-            <router-link to="/inicio"><img :src="logoImage" alt="Escudo Unidad Educativa Fiscal Atahualpa"
-                class="w-24 h-24 rounded-xl object-cover p-1"/>
+        <header class="flex flex-col items-center mb-4">
+            <router-link to="/inicio">
+                <img :src="logoImage" alt="Escudo Unidad Educativa Fiscal Atahualpa"
+                    class="w-24 h-24 rounded-xl object-cover p-1" />
             </router-link>
-            <router-link to="/inicio"><h1 class="mt-4 text-xl font-semibold tracking-wide text-center">Atahualpa EDU</h1></router-link> 
+            <router-link to="/inicio">
+                <h1 class="mt-4 text-xl font-semibold tracking-wide text-center">Atahualpa EDU</h1>
+            </router-link>
+            <p class="mt-3 md:mt-5 text-sm font-semibold bg-sky-700 px-2.5 py-0.5 rounded-lg flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                {{ userStore.username }}
+            </p>
+            <p class="mt-2 text-xs font-medium bg-sky-700 px-2.5 py-1 rounded-lg flex items-center gap-1.5"
+                v-if="userStore.email">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                {{ userStore.email }}
+            </p>
         </header>
 
         <nav class="flex-1">
@@ -26,13 +46,17 @@
                             <span v-html="getMenuIcon(menu.title)" class="flex-shrink-0"></span>
                             {{ menu.title }}
                             <span class="details-summary-chevron ml-auto transition-transform duration-200">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20"
+                                    fill="currentColor">
+                                    <path fill-rule="evenodd"
+                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                        clip-rule="evenodd" />
                                 </svg>
                             </span>
                         </summary>
                         <ul class="mt-2 ml-2 space-y-2">
-                            <router-link v-for="(item, itemIndex) in menu.items" :to="item.url" :key="itemIndex" class="menu-item flex items-center gap-2">
+                            <router-link v-for="(item, itemIndex) in menu.items" :to="item.url" :key="itemIndex"
+                                class="menu-item flex items-center gap-2">
                                 <span v-html="getMenuItemIcon(item.name)" class="flex-shrink-0"></span>
                                 {{ item.name }}
                             </router-link>
@@ -43,11 +67,13 @@
             </ul>
         </nav>
         <button class="flex mx-auto hover:scale-105 items-center justify-center gap-1 mt-1 md:mt-3 hover:text-red-400"
-            @click="abrirSalirVentana=true">
-                <span class="font-medium text-base md:text-lg">Salir</span>
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd" />
-                </svg>
+            @click="abrirSalirVentana = true">
+            <span class="font-medium text-base md:text-lg">Salir</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd"
+                    d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z"
+                    clip-rule="evenodd" />
+            </svg>
         </button>
 
     </aside>
@@ -58,13 +84,14 @@
             <div class="flex items-center gap-3">
                 <router-link to="/inicio">
                     <img :src="logoImage" alt="Escudo Unidad Educativa Fiscal Atahualpa"
-                    class="w-10 h-10 object-cover rounded-lg border" />
+                        class="w-10 h-10 object-cover rounded-lg border" />
                 </router-link>
                 <h2 class="text-sm font-medium">Atahualpa EDU</h2>
             </div>
             <button aria-label="Abrir menú" class="p-1 rounded-md hover:bg-sky-700 transition-colors"
                 @click="menuOpen = !menuOpen">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
             </button>
@@ -91,8 +118,12 @@
                                     <span v-html="getMenuIcon(menu.title)" class="flex-shrink-0"></span>
                                     <span>{{ menu.title }}</span>
                                 </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 object-contain transform group-open:rotate-180 transition-transform" viewBox="0 0 20 20" fill="currentColor">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                    class="w-5 h-5 object-contain transform group-open:rotate-180 transition-transform"
+                                    viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd"
+                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                        clip-rule="evenodd" />
                                 </svg>
                             </summary>
                             <ul class="mt-1 ml-4 space-y-1">
@@ -106,17 +137,20 @@
                         <hr class="border-sky-700 my-1">
                     </li>
                 </ul>
-                <button class="flex mx-auto hover:scale-105 items-center justify-center gap-1 mt-2 md:mt-3 hover:text-red-400"
-                    @click="abrirSalirVentana=true">
+                <button
+                    class="flex mx-auto hover:scale-105 items-center justify-center gap-1 mt-2 md:mt-3 hover:text-red-400"
+                    @click="abrirSalirVentana = true">
                     <span class="font-medium text-base md:text-lg">Salir</span>
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd" />
+                        <path fill-rule="evenodd"
+                            d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z"
+                            clip-rule="evenodd" />
                     </svg>
                 </button>
             </div>
-            
+
         </div>
-        
+
     </div>
 
 </template>
@@ -135,32 +169,32 @@ const menuItems = ref([
     {
         title: "Super Usuario",
         items: [
-            {name:"Usuarios", url:"/gestion-usuarios"},
-            {name:"Periodos lectivos", url:"/gestion-periodos-lectivos"},
+            { name: "Usuarios", url: "/gestion-usuarios" },
+            { name: "Periodos lectivos", url: "/gestion-periodos-lectivos" },
         ],
         activo: false,
     },
     {
         title: "Administrativo",
         items: [
-            {name:"Registro de información", url:"/registros-academicos"}, 
-            {name:"Horarios distributivos", url:"/horarios-distributivos"},
-            {name:"Justificaciones de asistencia", url:"/justificaciones-asistencia"}, 
+            { name: "Registro de información", url: "/registros-academicos" },
+            { name: "Horarios distributivos", url: "/horarios-distributivos" },
+            { name: "Justificaciones de asistencia", url: "/justificaciones-asistencia" },
         ],
         activo: false
     },
     {
         title: "Docente",
         items: [
-            {name:"Historial de asistencia", url:"/historial-asistencia"}, 
-            {name:"Consulta de horarios", url:"/mi-horario"},
+            { name: "Historial de asistencia", url: "/historial-asistencia" },
+            { name: "Consulta de horarios", url: "/mi-horario" },
         ],
         activo: false
     },
     {
         title: "General",
         items: [
-            {name:"Notificaciones", url:"/notificaciones"}, ],
+            { name: "Notificaciones", url: "/notificaciones" },],
         activo: false
     }
 ]);
@@ -221,7 +255,7 @@ const menusActivos = computed(() => {
     }).filter(menu => menu.activo);
 });
 
-const logout = async () =>{
+const logout = async () => {
     await authService.logout();
     window.localStorage.clear();
     userStore.clearUser();
