@@ -30,7 +30,7 @@
         <p class="text-gray-600 mb-4">No hay funciones para mostrar en este momento.</p>
       </div>
       <!-- Tabla con scroll SOLO en móviles -->
-      <div v-else class="block sm:hidden">
+      <div v-if="funciones.length > 0" class="block sm:hidden">
         <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
           <div class="block w-full py-1 align-middle">
             <div class="overflow-y-auto max-h-[80vh]">
@@ -72,7 +72,7 @@
         </div>
       </div>
       <!-- Tabla normal en escritorio -->
-      <div v-else class="hidden sm:block">
+      <div v-if="funciones.length > 0" class="hidden sm:block">
         <div class="w-full mx-auto py-6 px-3 flex justify-center">
           <table class="w-full bg-white shadow-xl rounded-lg overflow-hidden">
             <thead class="bg-gray-100 text-sm">

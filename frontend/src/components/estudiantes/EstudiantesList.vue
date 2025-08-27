@@ -36,7 +36,7 @@
         <p class="text-gray-600 mb-4">No hay estudiantes para mostrar en este momento.</p>
       </div>
       <!-- Tabla con scroll SOLO en móviles -->
-      <div v-else class="block md:hidden">
+      <div v-if="estudiantes.length > 0" class="block md:hidden">
         <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
           <div class="block w-full py-2 align-middle">
             <div class="overflow-y-auto max-h-[80vh]">
@@ -89,7 +89,7 @@
         </div>
       </div>
       <!-- Tabla normal en escritorio -->
-      <div v-else class="hidden md:block">
+      <div v-if="estudiantes.length > 0" class="hidden md:block">
         <div class="w-full py-6 px-3 overflow-x-auto">
           <table class="w-full bg-white shadow-xl rounded-lg ">
             <thead class="bg-gray-100 text-sm">
