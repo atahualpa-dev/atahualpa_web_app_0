@@ -11,7 +11,7 @@
         {{ mensaje }}
       </div>
       
-      <form class="space-y-4 p-6" @submit.prevent="guardar" @keydown.enter.prevent>
+      <form class="space-y-4 p-6" @submit.prevent="onSubmit" @keydown.enter.prevent>
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium obligatorio">Cédula</label>
@@ -141,17 +141,28 @@
         </div>
       </form>
     </div>
+    <!-- Modal de confirmación -->
+    <Teleport to="body">
+      <div v-if="showConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
+        <VentanaConfirmacion
+          :message="confirmationMessage"
+          confirmText="Guardar"
+          cancelText="Cancelar"
+          @response="handleConfirmationResponse"
+        />
+      </div>
+    </Teleport>
   </div>
 </template>
 
 <script setup>
-import { reactive, watch, ref, onMounted } from 'vue';
+import { reactive, ref, onMounted } from 'vue';
 import estudianteService from '@/services/estudiantes';
-import representantesService from '@/services/representantes';
 import BusquedaRepresentantes from '../representantes/BusquedaRepresentantes.vue';
+import VentanaConfirmacion from '../VentanaConfirmacion.vue';
 
 const props = defineProps({ estudiante: Object });
-const emit = defineEmits(['close', 'saved']);
+const emit = defineEmits(['close', 'saved', 'confirm-save']);
 
 const form = reactive({
   id: null,
@@ -212,38 +223,8 @@ function validarRepresentante() {
 }
 
 const guardar = async () => {
-  validarCedula();
-  validarPrimerNombre();
-  validarApellidoPaterno();
-  validarRepresentante();
-  
-  if (errorCedula.value || errorPrimerNombre.value || errorApellidoPaterno.value || errorRepresentante.value) return;
-  
   loading.value = true;
   errorApi.value = '';
-  
-  try {
-    if (form.id) {
-      await estudianteService.update(form.id, form);
-      mensaje.value = 'Estudiante actualizado correctamente.';
-    } else {
-      await estudianteService.create(form);
-      mensaje.value = 'Estudiante creado correctamente.';
-    }
-    exito.value = true;
-    emit('saved');
-    setTimeout(() => {
-      mensaje.value = '';
-      emit('close');
-    }, 1200);
-  } catch (e) {
-    errorApi.value = e?.message || 'Ocurrió un error al guardar el estudiante.';
-    mensaje.value = errorApi.value;
-    exito.value = false;
-    setTimeout(() => mensaje.value = '', 2500);
-  } finally {
-    loading.value = false;
-  }
 };
 
 const setSelectedRepresentante = (representante) => {
@@ -256,6 +237,23 @@ const setSelectedRepresentante = (representante) => {
   form.representante = representante.id;
   selectedRepresentante.value = representante;
 };
+
+// Cambia aquí: solo emite confirm-save si es edición, si es nuevo guarda directo
+function onSubmit() {
+  validarCedula();
+  validarPrimerNombre();
+  validarApellidoPaterno();
+  validarRepresentante();
+  if (errorCedula.value || errorPrimerNombre.value || errorApellidoPaterno.value || errorRepresentante.value) return;
+
+  if (form.id) {
+    // Edición: pide confirmación al padre
+    emit('confirm-save', { ...form });
+  } else {
+    // Nuevo: guarda directo
+    guardar();
+  }
+}
 </script>
 
 <style scoped>

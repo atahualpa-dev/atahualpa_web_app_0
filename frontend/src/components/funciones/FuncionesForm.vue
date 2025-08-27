@@ -15,7 +15,7 @@
         {{ mensaje.text }}
       </div>
       
-      <form class="space-y-4 p-6" @submit.prevent="guardar" @keydown.enter.prevent>
+      <form class="space-y-4 p-6" @submit.prevent="onSubmit" @keydown.enter.prevent>
         <div>
           <label class="block text-sm font-medium obligatorio">Nombre</label>
           <input 
@@ -60,7 +60,7 @@ import { reactive, watch, ref } from 'vue';
 import funcionesService from '@/services/funciones';
 
 const props = defineProps({ funcion: Object });
-const emit = defineEmits(['close', 'saved']);
+const emit = defineEmits(['close', 'saved', 'confirm-save']);
 
 const form = reactive({
   id: null,
@@ -95,13 +95,8 @@ const guardar = async () => {
   loading.value = true;
   errorApi.value = '';
   try {
-    if (form.id) {
-      await funcionesService.update(form.id, form);
-      mensaje.text = 'Función actualizada correctamente.';
-    } else {
-      await funcionesService.create(form);
-      mensaje.text = 'Función creada correctamente.';
-    }
+    await funcionesService.create(form);
+    mensaje.text = 'Función creada correctamente.';
     mensaje.exito = true;
     emit('saved');
     setTimeout(() => {
@@ -117,6 +112,17 @@ const guardar = async () => {
     loading.value = false;
   }
 };
+
+function onSubmit() {
+  validarNombre();
+  if (errorNombre.value) return;
+  if (form.id) {
+    // Edición: pide confirmación al padre
+    emit('confirm-save', { id: form.id, nombre: form.nombre, activo: form.activo });
+    return;
+  }
+  guardar();
+}
 </script>
 
 <style scoped>

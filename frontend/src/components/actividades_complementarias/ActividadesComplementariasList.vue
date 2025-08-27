@@ -119,6 +119,7 @@
       :actividad="actividadSeleccionada"
       @close="cerrarFormulario"
       @saved="() => cargarActividades(currentPage, search)"
+      @confirm-save="onConfirmSave"
     />
     <!-- Modal de confirmación de eliminación -->
     <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -144,6 +145,13 @@
         :class="{ 'cursor-not-allowed': currentPage >= totalPages || actividades.length === 0 || loading }">
         <img :src="nextArrowIcon" alt="next page" class="w-9 h-9 hover:scale-110" />
       </button>
+    </div>
+    <!-- --- NUEVO: Modal de confirmación para guardar cambios --- -->
+    <div v-if="visibleSaveConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <VentanaConfirmacion
+        :message="saveConfirmationMessage"
+        @response="handleSaveConfirmationResponse"
+      />
     </div>
   </div>
 </template>
@@ -211,6 +219,11 @@ const visibleConfirmationView = ref(false);
 const confirmationMessage = ref('');
 const errorDelete = ref('');
 
+// --- NUEVO: Modal de confirmación para guardar cambios ---
+const visibleSaveConfirmation = ref(false);
+const saveConfirmationMessage = ref('');
+let pendingSaveData = null;
+
 function abrirFormulario(actividad = null) {
   actividadSeleccionada.value = actividad;
   mostrarFormulario.value = true;
@@ -270,5 +283,29 @@ function nextPage() {
 
 function prevPage() {
   if (currentPage.value > 1) cargarActividades(currentPage.value - 1, search.value);
+}
+
+// --- NUEVO: Modal de confirmación para guardar cambios ---
+function onConfirmSave(data) {
+  pendingSaveData = data;
+  saveConfirmationMessage.value = '¿Deseas guardar los cambios realizados en la actividad complementaria?';
+  visibleSaveConfirmation.value = true;
+}
+
+async function handleSaveConfirmationResponse(response) {
+  visibleSaveConfirmation.value = false;
+  if (!response) {
+    pendingSaveData = null;
+    return;
+  }
+  try {
+    const { id, ...payload } = pendingSaveData;
+    const res = await actividadesService.update(id, payload);
+    mostrarFormulario.value = false;
+    pendingSaveData = null;
+    await cargarActividades(currentPage.value, search.value);
+  } catch (e) {
+    // Puedes mostrar el error si lo deseas
+  }
 }
 </script>

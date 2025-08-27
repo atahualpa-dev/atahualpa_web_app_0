@@ -10,7 +10,7 @@
         class="px-6 py-2 text-center font-semibold">
         {{ mensaje.text }}
       </div>
-      <form class="space-y-4 p-6" @submit.prevent="guardar" @keydown.enter.prevent>
+      <form class="space-y-4 p-6" @submit.prevent="onSubmit" @keydown.enter.prevent>
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium obligatorio">Cédula</label>
@@ -207,6 +207,17 @@
         </div>
       </form>
     </div>
+     <!-- Modal de confirmación -->
+    <Teleport to="body">
+      <div v-if="showConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
+        <VentanaConfirmacion
+          :message="confirmationMessage"
+          confirmText="Guardar"
+          cancelText="Cancelar"
+          @response="handleConfirmationResponse"
+        />
+      </div>
+    </Teleport>
   </div>
 
 </template>
@@ -219,6 +230,8 @@ import BusquedaRelacionesLaborales from '../relaciones/BusquedaRelacionesLaboral
 import BusquedaEspecialidades from '../especialidades/BusquedaEspecialidades.vue';
 import BusquedaFunciones from '../funciones/BusquedaFunciones.vue';
 import BusquedaAsignaturas from '../asignaturas/BusquedaAsignaturas.vue';
+import VentanaConfirmacion from '../VentanaConfirmacion.vue';
+
 
 const props = defineProps({
   docente: Object,
@@ -230,6 +243,7 @@ const props = defineProps({
 const emit = defineEmits(['close', 'saved']);
 
 const form = ref({
+  id: null, // <-- agrega esto
   cedula: '',
   categoria: '',
   primer_nombre: '',
@@ -274,6 +288,7 @@ const visibleAsignaturaSearch = ref(false);
 
 onMounted(async () => {
   if (props.docente) {
+    form.value.id = props.docente.id; // <-- agrega esto
     form.value.apellido_materno = props.docente.apellido_materno;
     form.value.apellido_paterno = props.docente.apellido_paterno;
     form.value.primer_nombre = props.docente.primer_nombre;
@@ -432,6 +447,30 @@ const setSelectedRelacionLaboral = (relacion) => {
     return
   };
   selectedRelacionLaboral.value = relacion;
+}
+function onSubmit() {
+  validarCedula();
+  validarPrimerNombre();
+  validarApellidoPaterno();
+  validarCorreo();
+
+  if (errorCedula.value || errorPrimerNombre.value || errorApellidoPaterno.value || errorCorreo.value) return;
+
+  // Prepara el payload limpio
+  const cleanPayload = {
+    ...form.value,
+    usuario: selectedUsuario.value ? selectedUsuario.value.id : null,
+    relacion_laboral: selectedRelacionLaboral.value ? selectedRelacionLaboral.value.id : null,
+    funciones: selectedFunciones.value.map(f => f.id),
+    especialidades: selectedEspecialidades.value.map(e => e.id),
+    asignaturas: selectedAsignaturas.value.map(a => a.id),
+  };
+
+  if (props.mode === 'update') {
+    emit('confirm-save', cleanPayload);
+  } else {
+    guardar();
+  }
 }
 
 </script>

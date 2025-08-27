@@ -141,12 +141,14 @@
     @saved="() => cargarJornadas(currentPage, search)"
   />
   <!-- Modal de confirmación de eliminación -->
-  <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-    <VentanaConfirmacion
-      :message="confirmationMessage"
-      @response="handleConfirmationResponse"
-    />
-  </div>
+  <div v-if="visibleSaveConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+  <VentanaConfirmacion
+    :message="saveConfirmationMessage"
+    confirmText="Guardar"
+    cancelText="Cancelar"
+    @response="handleSaveConfirmationResponse"
+  />
+</div>
   <div v-if="errorDelete" class="fixed inset-0 flex items-center justify-center z-50">
     <div class="bg-white rounded-lg shadow-lg p-4 max-w-md w-full text-center border border-red-300">
       <div class="text-xs text-red-600 mb-2">{{ errorDelete }}</div>

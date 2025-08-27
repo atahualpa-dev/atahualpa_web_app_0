@@ -149,6 +149,7 @@
       :estudiante="estudianteSeleccionado"
       @close="cerrarFormulario"
       @saved="() => cargarEstudiantes(currentPage, search)"
+      @confirm-save="onConfirmSave"
     />
     <!-- Modal de confirmación de eliminación -->
     <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -162,6 +163,15 @@
         <div class="text-xs text-red-600 mb-2">{{ errorDelete }}</div>
         <button @click="cerrarEliminar" class="mt-2 px-4 py-2 bg-gray-300 rounded">Cerrar</button>
       </div>
+    </div>
+    <!-- Modal de confirmación de guardado -->
+    <div v-if="visibleSaveConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <VentanaConfirmacion
+        :message="saveConfirmationMessage"
+        confirmText="Guardar"
+        cancelText="Cancelar"
+        @response="handleSaveConfirmationResponse"
+      />
     </div>
     <!-- Paginación -->
     <div class="flex flex-wrap justify-center items-center gap-2 mt-4">
@@ -245,6 +255,9 @@ const search = ref(''); // Texto de búsqueda
 const totalPages = ref(1); // Total de páginas de resultados
 const currentPage = ref(1); // Página actual
 const loading = ref(true); // Estado de carga
+const visibleSaveConfirmation = ref(false);
+const saveConfirmationMessage = ref('');
+let pendingSaveData = null;
 
 // Abre el formulario para crear o editar un estudiante
 function abrirFormulario(estudiante = null) {
@@ -347,4 +360,26 @@ const handleConfirmationResponse = async (response) => {
     errorDelete.value = e?.message || 'Ocurrió un error al eliminar el estudiante.';
   }
 };
+
+function onConfirmSave(data) {
+  pendingSaveData = data;
+  saveConfirmationMessage.value = '¿Deseas guardar los cambios realizados en el estudiante?';
+  visibleSaveConfirmation.value = true;
+}
+
+async function handleSaveConfirmationResponse(response) {
+  visibleSaveConfirmation.value = false;
+  if (!response) {
+    pendingSaveData = null;
+    return;
+  }
+  try {
+    await estudianteService.update(pendingSaveData.id, pendingSaveData);
+    mostrarFormulario.value = false;
+    pendingSaveData = null;
+    await cargarEstudiantes(currentPage.value, search.value);
+  } catch (e) {
+    // Maneja el error si lo deseas
+  }
+}
 </script>

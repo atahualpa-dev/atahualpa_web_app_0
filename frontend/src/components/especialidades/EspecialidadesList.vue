@@ -119,6 +119,7 @@
       :especialidad="especialidadSeleccionada"
       @close="cerrarFormulario"
       @saved="() => cargarEspecialidades(currentPage, search)"
+      @confirm-save="onConfirmSave"
     />
     <!-- Modal de confirmación de eliminación -->
     <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -144,6 +145,15 @@
         :class="{ 'cursor-not-allowed': currentPage >= totalPages || especialidades.length === 0 || loading }">
         <img :src="nextArrowIcon" alt="next page" class="w-9 h-9 hover:scale-110" />
       </button>
+    </div>
+    <!-- Modal de confirmación para guardar cambios -->
+    <div v-if="visibleSaveConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <VentanaConfirmacion
+        :message="saveConfirmationMessage"
+        confirmText="Guardar"
+        cancelText="Cancelar"
+        @response="handleSaveConfirmationResponse"
+      />
     </div>
   </div>
 </template>
@@ -211,6 +221,11 @@ const loading = ref(true);
 const confirmationMessage = ref('');
 const errorDelete = ref('');
 
+// --- NUEVO: Modal de confirmación para guardar cambios ---
+const visibleSaveConfirmation = ref(false);
+const saveConfirmationMessage = ref('');
+let pendingSaveData = null;
+
 function abrirFormulario(especialidad = null) {
   especialidadSeleccionada.value = especialidad;
   mostrarFormulario.value = true;
@@ -275,4 +290,28 @@ const handleConfirmationResponse = async (response) => {
     errorDelete.value = e?.message || 'Ocurrió un error al eliminar la especialidad.';
   }
 };
+
+// --- NUEVO: Modal de confirmación para guardar cambios ---
+function onConfirmSave(data) {
+  pendingSaveData = data;
+  saveConfirmationMessage.value = '¿Deseas guardar los cambios realizados en la especialidad?';
+  visibleSaveConfirmation.value = true;
+}
+
+async function handleSaveConfirmationResponse(response) {
+  visibleSaveConfirmation.value = false;
+  if (!response) {
+    pendingSaveData = null;
+    return;
+  }
+  try {
+    const { id, ...payload } = pendingSaveData;
+    const res = await especialidadesService.update(id, payload);
+    mostrarFormulario.value = false;
+    pendingSaveData = null;
+    await cargarEspecialidades(currentPage.value, search.value);
+  } catch (e) {
+    // Puedes mostrar el error si lo deseas
+  }
+}
 </script>

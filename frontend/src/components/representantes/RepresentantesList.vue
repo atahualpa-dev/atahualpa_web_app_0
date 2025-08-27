@@ -125,12 +125,15 @@
       :representante="representanteSeleccionado"
       @close="cerrarFormulario"
       @saved="() => cargarRepresentantes(currentPage, search)"
+      @confirm-save="onConfirmSave"
     />
     <!-- Modal de confirmación de eliminación -->
-    <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+     <div v-if="visibleSaveConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <VentanaConfirmacion
-        :message="confirmationMessage"
-        @response="handleConfirmationResponse"
+        :message="saveConfirmationMessage"
+        confirmText="Guardar"
+        cancelText="Cancelar"
+        @response="handleSaveConfirmationResponse"
       />
     </div>
     <div v-if="errorDelete" class="fixed inset-0 flex items-center justify-center z-50">
@@ -217,6 +220,9 @@ const loading = ref(true);
 const error = ref('');
 const confirmationMessage = ref('');
 const errorDelete = ref('');
+const visibleSaveConfirmation = ref(false);
+const saveConfirmationMessage = ref('');
+let pendingSaveData = null;
 
 function abrirFormulario(representante = null) {
   representanteSeleccionado.value = representante;
@@ -286,5 +292,26 @@ function nextPage() {
 
 function prevPage() {
   if (currentPage.value > 1) cargarRepresentantes(currentPage.value - 1, search.value);
+}
+function onConfirmSave(data) {
+  pendingSaveData = data;
+  saveConfirmationMessage.value = '¿Deseas guardar los cambios realizados en el representante?';
+  visibleSaveConfirmation.value = true;
+}
+
+async function handleSaveConfirmationResponse(response) {
+  visibleSaveConfirmation.value = false;
+  if (!response) {
+    pendingSaveData = null;
+    return;
+  }
+  try {
+    await representantesService.update(pendingSaveData.id, pendingSaveData);
+    mostrarFormulario.value = false;
+    pendingSaveData = null;
+    await cargarRepresentantes(currentPage.value, search.value);
+  } catch (e) {
+    // Maneja el error si lo deseas
+  }
 }
 </script>

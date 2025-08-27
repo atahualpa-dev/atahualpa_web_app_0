@@ -119,12 +119,22 @@
       :funcion="funcionSeleccionada"
       @close="cerrarFormulario"
       @saved="() => cargarFunciones(currentPage, search)"
+      @confirm-save="onConfirmSave"
     />
     <!-- Modal de confirmación de eliminación -->
     <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <VentanaConfirmacion
         :message="confirmationMessage"
         @response="handleConfirmationResponse"
+      />
+    </div>
+    <!-- Modal de confirmación de guardado (actualización) -->
+    <div v-if="visibleSaveConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <VentanaConfirmacion
+        :message="saveConfirmationMessage"
+        confirmText="Guardar"
+        cancelText="Cancelar"
+        @response="handleSaveConfirmationResponse"
       />
     </div>
     <div v-if="errorDelete" class="fixed inset-0 flex items-center justify-center z-50">
@@ -211,6 +221,11 @@ const visibleConfirmationView = ref(false);
 const confirmationMessage = ref('');
 const errorDelete = ref('');
 
+// Modal de confirmación de guardado
+const visibleSaveConfirmation = ref(false);
+const saveConfirmationMessage = ref('');
+let pendingSaveData = null;
+
 function abrirFormulario(funcion = null) {
   funcionSeleccionada.value = funcion;
   mostrarFormulario.value = true;
@@ -275,4 +290,28 @@ const handleConfirmationResponse = async (response) => {
     errorDelete.value = e?.message || 'Ocurrió un error al eliminar la función.';
   }
 };
+
+// --- NUEVO: Modal de confirmación para guardar cambios ---
+function onConfirmSave(data) {
+  pendingSaveData = data;
+  saveConfirmationMessage.value = '¿Deseas guardar los cambios realizados en la función?';
+  visibleSaveConfirmation.value = true;
+}
+
+async function handleSaveConfirmationResponse(response) {
+  visibleSaveConfirmation.value = false;
+  if (!response) {
+    pendingSaveData = null;
+    return;
+  }
+  try {
+    const { id, ...payload } = pendingSaveData;
+    await funcionesService.update(id, payload);
+    mostrarFormulario.value = false;
+    pendingSaveData = null;
+    await cargarFunciones(currentPage.value, search.value);
+  } catch (e) {
+    // Puedes mostrar el error si lo deseas
+  }
+}
 </script>

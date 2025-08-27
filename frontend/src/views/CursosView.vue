@@ -125,9 +125,14 @@
     </section>
 
     <Teleport to="body">
-      <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[10000]">
-        <VentanaConfirmacion :message="confirmationMessage" @response="handleConfirmationResponse" />
-      </div>
+     <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <VentanaConfirmacion
+        :message="confirmationMessage"
+        confirmText="Eliminar"
+        cancelText="Cancelar"
+        @response="handleConfirmationResponse"
+      />
+    </div>
     </Teleport>
 
     <Teleport to="body">

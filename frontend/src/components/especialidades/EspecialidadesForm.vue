@@ -65,7 +65,7 @@ import { ref, watch } from 'vue';
 import especialidadesService from '@/services/especialidades';
 
 const props = defineProps({ especialidad: Object });
-const emit = defineEmits(['close', 'saved']);
+const emit = defineEmits(['close', 'saved', 'confirm-save']); // <-- agrega 'confirm-save'
 
 const nombre = ref('');
 const activo = ref(true);
@@ -93,21 +93,20 @@ function validarNombre() {
   errorNombre.value = !nombre.value.trim();
 }
 
+// Cambia la función guardar para emitir confirm-save si es edición
 const guardar = async () => {
   validarNombre();
   if (errorNombre.value) return;
-  loading.value = true;
   errorApi.value = '';
+  if (props.especialidad && props.especialidad.id) {
+    emit('confirm-save', { id: props.especialidad.id, nombre: nombre.value, activo: activo.value });
+    return;
+  }
+  loading.value = true;
   try {
     const data = { nombre: nombre.value, activo: activo.value };
-    let res;
-    if (props.especialidad && props.especialidad.id) {
-      res = await especialidadesService.update(props.especialidad.id, data);
-      mensaje.value = 'Especialidad actualizada correctamente.';
-    } else {
-      res = await especialidadesService.create(data);
-      mensaje.value = 'Especialidad creada correctamente.';
-    }
+    const res = await especialidadesService.create(data);
+    mensaje.value = 'Especialidad creada correctamente.';
     if (!res.success) throw new Error(res.message);
     exito.value = true;
     emit('saved');

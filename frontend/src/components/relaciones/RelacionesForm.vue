@@ -62,7 +62,7 @@ import { reactive, watch, ref } from 'vue';
 import relacionesService from '@/services/relaciones';
 
 const props = defineProps({ relacion: Object });
-const emit = defineEmits(['close', 'saved']);
+const emit = defineEmits(['close', 'saved', 'confirm-save']);
 
 // Estado reactivo del formulario
 const form = reactive({
@@ -98,17 +98,16 @@ function validarNombre() {
 const guardar = async () => {
   validarNombre();
   if (errorNombre.value) return;
-  loading.value = true;
   errorApi.value = '';
-  
+  if (form.id) {
+    // Edición: pide confirmación al padre
+    emit('confirm-save', { id: form.id, nombre: form.nombre, activo: form.activo });
+    return;
+  }
+  loading.value = true;
   try {
-    if (form.id) {
-      await relacionesService.update(form.id, form);
-      mensaje.text = 'Relación laboral actualizada correctamente.';
-    } else {
-      await relacionesService.create(form);
-      mensaje.text = 'Relación laboral creada correctamente.';
-    }
+    await relacionesService.create({ nombre: form.nombre, activo: form.activo });
+    mensaje.text = 'Relación laboral creada correctamente.';
     mensaje.exito = true;
     emit('saved');
     setTimeout(() => {

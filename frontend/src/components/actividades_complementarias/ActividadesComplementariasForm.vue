@@ -65,7 +65,7 @@ import { ref, watch } from 'vue';
 import actividadesService from '@/services/actividades_complementarias';
 
 const props = defineProps({ actividad: Object });
-const emit = defineEmits(['close', 'saved']);
+const emit = defineEmits(['close', 'saved', 'confirm-save']); // <-- agrega 'confirm-save'
 
 const nombre = ref('');
 const activo = ref(true);
@@ -96,18 +96,16 @@ function validarNombre() {
 const guardar = async () => {
   validarNombre();
   if (errorNombre.value) return;
-  loading.value = true;
   errorApi.value = '';
+  if (props.actividad && props.actividad.id) {
+    emit('confirm-save', { id: props.actividad.id, nombre: nombre.value, activo: activo.value });
+    return;
+  }
+  loading.value = true;
   try {
     const data = { nombre: nombre.value, activo: activo.value };
-    let res;
-    if (props.actividad && props.actividad.id) {
-      res = await actividadesService.update(props.actividad.id, data);
-      mensaje.value = 'Actividad complementaria actualizada correctamente.';
-    } else {
-      res = await actividadesService.create(data);
-      mensaje.value = 'Actividad complementaria creada correctamente.';
-    }
+    const res = await actividadesService.create(data);
+    mensaje.value = 'Actividad complementaria creada correctamente.';
     if (!res.success) throw new Error(res.message);
     exito.value = true;
     emit('saved');

@@ -7,25 +7,28 @@
             <h3 class="text-lg font-semibold text-gray-800 mb-2">Confirmar acción</h3>
             <p class="text-gray-600 mb-6">{{ message }}</p>
             <div class="flex gap-4 justify-center w-full">
-                <button @click="$emit('response', true)"
-                    class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 text-base border border-red-600 focus:outline focus:ring-2 focus:ring-red-400"
-                    style="border-radius: 0.25rem; min-width: 2.5rem; min-height: 2.5rem; display: flex; align-items: center; justify-content: center;"
-                >Eliminar</button>
-                <button @click="$emit('response', false)"
-                    class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded focus:outline focus:ring-2 focus:ring-gray-400"
-                >Cancelar</button>
+                <button
+        class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded"
+        @click="$emit('response', true)"
+      >
+        {{ confirmText || 'Confirmar' }}
+      </button>
+      <button
+        class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded"
+        @click="$emit('response', false)"
+      >
+        {{ cancelText || 'Cancelar' }}
+      </button>
             </div>
         </div>
     </div>
 </template>
 <script setup>
-const props = defineProps({
-    message: {
-        type: String,
-        required: true
-    }
+defineProps({
+  message: String,
+  confirmText: String,
+  cancelText: String,
 });
-const emit = defineEmits(['response']);
 </script>
 
 <style scoped>

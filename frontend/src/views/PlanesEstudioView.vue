@@ -131,8 +131,13 @@
         </button>
       </div>
     </main>
-    <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <VentanaConfirmacion :message="confirmationMessage" @response="handleConfirmationResponse" />
+   <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <VentanaConfirmacion
+        :message="confirmationMessage"
+        confirmText="Eliminar"
+        cancelText="Cancelar"
+        @response="handleConfirmationResponse"
+      />
     </div>
     <div v-if="visibleNotification" class="fixed top-3 right-3 z-50">
       <Notificacion :message="notificationMessage" :type="notificationType" @close-notification="visibleNotification = false" />

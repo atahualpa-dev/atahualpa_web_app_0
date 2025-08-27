@@ -149,6 +149,7 @@
     :mode="docenteSeleccionado ? 'update' : 'create'"
     @close="cerrarFormulario"
     @saved="() => cargarDocentes(currentPage, search)"
+    @confirm-save="onConfirmSave"
   />
   <!-- Modal de confirmación de eliminación -->
   <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -162,6 +163,15 @@
       <div class="text-xs text-red-600 mb-2">{{ errorDelete }}</div>
       <button @click="cerrarEliminar" class="mt-2 px-4 py-2 bg-gray-300 rounded">Cerrar</button>
     </div>
+  </div>
+  <!-- Modal de confirmación de guardado (actualización) -->
+  <div v-if="visibleSaveConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <VentanaConfirmacion
+      :message="saveConfirmationMessage"
+      confirmText="Guardar"
+      cancelText="Cancelar"
+      @response="handleSaveConfirmationResponse"
+    />
   </div>
   <!-- Paginación -->
   <div class="flex flex-wrap justify-center items-center gap-2 mt-4">
@@ -241,6 +251,9 @@ const currentPage = ref(1);
 const loading = ref(true);
 const confirmationMessage = ref('');
 const errorDelete = ref('');
+const visibleSaveConfirmation = ref(false);
+const saveConfirmationMessage = ref('');
+let pendingSaveData = null;
 
 function abrirFormulario(docente = null) {
   docenteSeleccionado.value = docente;
@@ -306,4 +319,27 @@ const handleConfirmationResponse = async (response) => {
     errorDelete.value = e?.message || 'Ocurrió un error al eliminar el docente.';
   }
 };
+function onConfirmSave(data) {
+  pendingSaveData = data;
+  saveConfirmationMessage.value = '¿Deseas guardar los cambios realizados en el docente?';
+  visibleSaveConfirmation.value = true;
+}
+
+async function handleSaveConfirmationResponse(response) {
+  visibleSaveConfirmation.value = false;
+  if (!response) {
+    pendingSaveData = null;
+    return;
+  }
+  try {
+    // Elimina el campo id del payload antes de enviar
+    const { id, ...payload } = pendingSaveData;
+    await docenteService.update(docenteSeleccionado.value.id, payload);
+    mostrarFormulario.value = false;
+    pendingSaveData = null;
+    await cargarDocentes(currentPage.value, search.value);
+  } catch (e) {
+    // Maneja el error si lo deseas
+  }
+}
 </script>

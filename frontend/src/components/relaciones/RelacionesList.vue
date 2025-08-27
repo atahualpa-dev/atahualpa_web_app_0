@@ -120,6 +120,7 @@
       :relacion="relacionSeleccionada"
       @close="cerrarFormulario"
       @saved="() => cargarRelaciones(currentPage, search)"
+      @confirm-save="onConfirmSave"
     />
     <!-- Modal de confirmación de eliminación -->
     <div v-if="visibleConfirmationView" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -145,6 +146,15 @@
         :class="{ 'cursor-not-allowed': currentPage >= totalPages || relaciones.length === 0 || loading }" aria-label="Página siguiente">
         <img :src="nextArrowIcon" alt="next page" class="w-9 h-9 hover:scale-110" />
       </button>
+    </div>
+    <!-- Modal de confirmación de guardado (actualización) -->
+    <div v-if="visibleSaveConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <VentanaConfirmacion
+        :message="saveConfirmationMessage"
+        confirmText="Guardar"
+        cancelText="Cancelar"
+        @response="handleSaveConfirmationResponse"
+      />
     </div>
   </div>
 </template>
@@ -229,6 +239,9 @@ const loading = ref(true); // Estado de carga
 const errorApi = ref(''); // Mensaje de error de la API
 const confirmationMessage = ref('');
 const errorDelete = ref('');
+const visibleSaveConfirmation = ref(false);
+const saveConfirmationMessage = ref('');
+let pendingSaveData = null;
 
 // Abre el formulario para crear o editar una relación
 function abrirFormulario(relacion = null) {
@@ -310,4 +323,27 @@ const handleConfirmationResponse = async (response) => {
     errorDelete.value = e?.message || 'Ocurrió un error al eliminar la relación.';
   }
 };
+
+function onConfirmSave(data) {
+  pendingSaveData = data;
+  saveConfirmationMessage.value = '¿Deseas guardar los cambios realizados en la relación laboral?';
+  visibleSaveConfirmation.value = true;
+}
+
+async function handleSaveConfirmationResponse(response) {
+  visibleSaveConfirmation.value = false;
+  if (!response) {
+    pendingSaveData = null;
+    return;
+  }
+  try {
+    const { id, ...payload } = pendingSaveData;
+    await relacionesService.update(id, payload);
+    mostrarFormulario.value = false;
+    pendingSaveData = null;
+    await cargarRelaciones(currentPage.value, search.value);
+  } catch (e) {
+    // Puedes mostrar el error si lo deseas
+  }
+}
 </script>
