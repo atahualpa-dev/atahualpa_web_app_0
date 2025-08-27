@@ -107,9 +107,27 @@
                 <img :src="logoImage" alt="Escudo Unidad Educativa Fiscal Atahualpa"
                     class="w-10 h-10 object-cover rounded-lg border" />
                 <h2 class="text-base font-medium tracking-wide">Atahualpa EDU</h2>
+                
             </div>
 
             <div class="overflow-y-auto h-[calc(100%-60px)]">
+                <p class="mt-3 md:mt-5 text-sm font-semibold bg-sky-700 px-2.5 py-0.5 rounded-lg flex items-center gap-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                {{ userStore.username }}
+            </p>
+            <p class="mt-2 text-xs font-medium bg-sky-700 px-2.5 py-1 rounded-lg flex items-center gap-1.5"
+                v-if="userStore.email">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+                {{ userStore.email }}
+            </p>
                 <ul class="space-y-1 p-2">
                     <li v-for="(menu, index) in menusActivos" :key="index" class="mb-2">
                         <details class="group" open>
