@@ -111,7 +111,7 @@
                 <td class="py-2 px-2">{{ estudiante.correo_electronico }}</td>
                 <td class="py-2 px-2">{{ estudiante.telefono }}</td>
                 <td class="py-2 px-2">
-                  <span v-if="estudiante.representante_detalle">
+                  <span v-if="estudiante.representante_detalle"  class="font-semibold bg-gray-200 rounded-xl px-1 py-1">
                     {{ estudiante.representante_detalle.primer_nombre }} {{ estudiante.representante_detalle.apellido_paterno }}
                   </span>
                   <span v-else>
