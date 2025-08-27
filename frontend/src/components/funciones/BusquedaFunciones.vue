@@ -5,7 +5,7 @@
     <form id="buscador">
       <button
         class="absolute top-0 right-2 text-gray-500 text-3xl hover:text-gray-700"
-        @click.prevent="selectFuncion(null)"
+        @click.prevent="emit('close')"
       >
         &times;
       </button>
@@ -24,7 +24,8 @@
       >
         No se encontraron funciones
       </p>
-      <ul v-else class="px-2 mt-2">
+      
+      <ul v-else-if="mode === 'single-selection'" class="px-2 mt-2">
         <li
           v-for="funcion in funciones"
           :key="funcion.id"
@@ -35,6 +36,28 @@
           <span v-if="funcion.descripcion" class="text-xs text-gray-400">({{ funcion.descripcion }})</span>
         </li>
       </ul>
+
+      <div v-else-if="mode === 'multiple-selection'" class="px-2 mt-2">
+        <ul>
+          <li
+            v-for="funcion in funciones"
+            :key="funcion.id"
+            class="text-sm text-gray-500 font-medium m-0.5 py-0.5 hover:bg-amber-100 rounded-lg hover:cursor-pointer"
+          >
+            <input type="checkbox" class="mr-2" :value="funcion" v-model="selectedFuncionesMulti">
+            {{ funcion.nombre }}
+            <span v-if="funcion.descripcion" class="text-xs text-gray-400">({{ funcion.descripcion }})</span>
+          </li>
+        </ul>
+        <div class="flex flex-wrap w-full justify-end">
+          <button
+            class="text-base bg-emerald-500 text-white hover:bg-emerald-600 font-medium px-3 py-0.5 rounded-lg"
+            @click="selectFuncionesMulti"
+          >
+            Ok
+          </button>
+        </div>
+      </div>
 
       <div class="flex justify-start gap-1 mt-1">
         <button
@@ -68,8 +91,10 @@ const funciones = ref([]);
 const totalPages = ref(0);
 const currentPage = ref(1);
 const search = ref('');
+const mode = ref('single-selection');
+const selectedFuncionesMulti = ref([]);
 
-const emit = defineEmits(['selectedFuncion']);
+const emit = defineEmits(['selectedFuncion', 'selectedFuncionesMulti', 'close']);
 
 const props = defineProps({
   extraFilters: {
@@ -77,10 +102,18 @@ const props = defineProps({
     default: null,
     required: false,
   },
+  mode: {
+    type: String,
+    default: 'single-selection', // multiple-selection
+    required: false,
+  },
 });
 
 onMounted(() => {
   loadFunciones(1);
+  if (props.mode) {
+    mode.value = props.mode;
+  }
 });
 
 let debouncerTimer = null;
@@ -116,7 +149,17 @@ const loadFunciones = async (page, query = null) => {
 };
 
 const selectFuncion = (funcion) => {
-  emit('selectedFuncion', funcion);
+  if (mode.value === 'single-selection') {
+    emit('selectedFuncion', funcion);
+    emit('close');
+  }
+};
+
+const selectFuncionesMulti = () => {
+  if (mode.value === 'multiple-selection') {
+    emit('selectedFuncionesMulti', selectedFuncionesMulti.value);
+    emit('close');
+  }
 };
 
 function nextPage() {

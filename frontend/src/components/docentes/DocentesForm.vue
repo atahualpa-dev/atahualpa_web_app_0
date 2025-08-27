@@ -97,7 +97,11 @@
             <input class="base-input w-full" type="text" placeholder="Seleccione un usuario" readonly
               @click="visibleUsuarioSearch = true" :value="selectedUsuario ? selectedUsuario.username : ''">
             <div class="absolute inset-0 z-10" v-if="visibleUsuarioSearch">
-              <BusquedaUsuarios @selectedUser="setSelectedUser">
+              <BusquedaUsuarios 
+              @selectedUser="setSelectedUser"
+              @selectedUsersMulti=""
+              :mode="'single-selection'"
+              @close="visibleUsuarioSearch = false">
               </BusquedaUsuarios>
             </div>
           </div>
@@ -121,11 +125,13 @@
           <div class="flex flex-wrap gap-2 relative items-center">
             <input class="base-input flex-1" type="text" placeholder="Seleccione especialidades" readonly
               @click="visibleEspecialidadSearch = true"
-              :value="selectedEspecialidad ? selectedEspecialidad.nombre : ''">
-            <button type="button" class="bg-blue-500 text-white px-2 py-1 rounded"
-              @click="addEspecialidad">Agregar</button>
+              :value="'Seleccione especialidades'">
             <div class="absolute inset-0 z-10" v-if="visibleEspecialidadSearch">
-              <BusquedaEspecialidades @selectedEspecialidad="setSelectedEspecialidad">
+              <BusquedaEspecialidades 
+              @selectedEspecialidad=""
+              @selectedEspecialidadesMulti="setSelectedEspecialidadesMulti"
+              @close="visibleEspecialidadSearch = false"
+              :mode="'multiple-selection'">
               </BusquedaEspecialidades>
             </div>
           </div>
@@ -143,10 +149,13 @@
           <label class="block text-sm font-medium">Asignaturas</label>
           <div class="flex flex-wrap gap-2 relative items-center">
             <input class="base-input flex-1" type="text" placeholder="Seleccione funciones" readonly
-              @click="visibleAsignaturaSearch = true" :value="selectedAsignatura ? selectedAsignatura.nombre : ''">
-            <button type="button" class="bg-blue-500 text-white px-2 py-1 rounded" @click="addAsignatura">Agregar</button>
+              @click="visibleAsignaturaSearch = true" :value="'Seleccione asignaturas'">
             <div class="absolute inset-0 z-10" v-if="visibleAsignaturaSearch">
-              <BusquedaAsignaturas @selectedAsignatura="setSelectedAsignatura">
+              <BusquedaAsignaturas 
+              @selectedAsignatura="" 
+              @selectedAsignaturasMulti="setSelectedAsignaturasMulti"
+              @close="visibleAsignaturaSearch = false"
+              :mode="'multiple-selection'">
               </BusquedaAsignaturas>
             </div>
           </div>
@@ -163,10 +172,13 @@
           <label class="block text-sm font-medium">Funciones</label>
           <div class="flex flex-wrap gap-2 relative items-center">
             <input class="base-input flex-1" type="text" placeholder="Seleccione funciones" readonly
-              @click="visibleFuncionSearch = true" :value="selectedFuncion ? selectedFuncion.nombre : ''">
-            <button type="button" class="bg-blue-500 text-white px-2 py-1 rounded" @click="addFuncion">Agregar</button>
+              @click="visibleFuncionSearch = true" :value="'Seleccione funciones'">
             <div class="absolute inset-0 z-10" v-if="visibleFuncionSearch">
-              <BusquedaFunciones @selectedFuncion="setSelectedFuncion">
+              <BusquedaFunciones 
+              @selectedFuncion=""
+              @selectedFuncionesMulti="setSelectedFuncionesMulti"
+              @close="visibleFuncionSearch = false"
+              :mode="'multiple-selection'">
               </BusquedaFunciones>
             </div>
           </div>
@@ -243,9 +255,6 @@ const form = ref({
 
 const selectedUsuario = ref(null);
 const selectedRelacionLaboral = ref(null);
-const selectedEspecialidad = ref(null);
-const selectedFuncion = ref(null);
-const selectedAsignatura = ref(null);
 
 const selectedEspecialidades = ref([]);
 const selectedFunciones = ref([]);
@@ -348,10 +357,17 @@ const guardar = async () => {
   }
 }
 
-const addEspecialidad = () => {
-  if (selectedEspecialidad.value && !especialidadAgregada(selectedEspecialidad.value)) {
-    selectedEspecialidades.value.push(selectedEspecialidad.value);
-    selectedEspecialidad.value = null;
+
+const setSelectedEspecialidadesMulti = (especialidades) => {
+  if (!especialidades) return
+  especialidades.forEach(esp => {
+    addEspecialidad(esp);
+  })
+}
+
+const addEspecialidad = (especialidad) => {
+  if (especialidad && !especialidadAgregada(especialidad)) {
+    selectedEspecialidades.value.push(especialidad);
   }
 };
 const especialidadAgregada = (esp) => {
@@ -361,10 +377,15 @@ const removeEspecialidad = (id) => {
   selectedEspecialidades.value = selectedEspecialidades.value.filter(e => e.id !== id);
 };
 
-const addFuncion = () => {
-  if (selectedFuncion.value && !funcionAgregada(selectedFuncion.value)) {
-    selectedFunciones.value.push(selectedFuncion.value);
-    selectedFuncion.value = null;
+const setSelectedFuncionesMulti = (funciones) => {
+  if (!funciones) return
+  funciones.forEach(fun => {
+    addFuncion(fun);
+  })
+}
+const addFuncion = (funcion) => {
+  if (funcion && !funcionAgregada(funcion)) {
+    selectedFunciones.value.push(funcion);
   }
 };
 const funcionAgregada = (fun) => {
@@ -374,10 +395,18 @@ const removeFuncion = (id) => {
   selectedFunciones.value = selectedFunciones.value.filter(f => f.id !== id);
 };
 
-const addAsignatura = () => {
-  if (selectedAsignatura.value && !asignaturaAgregada(selectedAsignatura.value)) {
-    selectedAsignaturas.value.push(selectedAsignatura.value);
-    selectedAsignatura.value = null;
+const setSelectedAsignaturasMulti = (asignaturas) => {
+  if (!asignaturas) {
+    return
+  };
+  asignaturas.forEach(asignatura => {
+    addAsignatura(asignatura);
+  })
+}
+
+const addAsignatura = (asignatura) => {
+  if (asignatura && !asignaturaAgregada(asignatura)) {
+    selectedAsignaturas.value.push(asignatura);
   }
 };
 const asignaturaAgregada = (asig) => {
@@ -405,32 +434,6 @@ const setSelectedRelacionLaboral = (relacion) => {
   selectedRelacionLaboral.value = relacion;
 }
 
-const setSelectedEspecialidad = (especialidad) => {
-  visibleEspecialidadSearch.value = false;
-  if (!especialidad) {
-    selectedEspecialidad.value = null
-    return;
-  };
-  selectedEspecialidad.value = especialidad;
-}
-
-const setSelectedFuncion = (funcion) => {
-  visibleFuncionSearch.value = false;
-  if (!funcion) {
-    selectedFuncion.value = null;
-    return
-  };
-  selectedFuncion.value = funcion;
-}
-
-const setSelectedAsignatura = (asignatura) =>{
-  visibleAsignaturaSearch.value = false;
-  if (!asignatura) {
-    selectedAsignatura.value = null;
-    return
-  };
-  selectedAsignatura.value = asignatura;
-}
 </script>
 
 <style scoped>

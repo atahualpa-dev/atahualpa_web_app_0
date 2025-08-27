@@ -65,28 +65,28 @@
                                 readonly
                                 placeholder="Buscar usuarios..."
                                 @click="visibleUsuarioSearch = true"
-                                :value="(selectedDestinatario && notificationForm.tipo === 'INTERNO' ? selectedDestinatario.username : '') || 
-                                (selectedDestinatario && notificationForm.tipo === 'EXTERNO' ? selectedDestinatario : '')"/>
+                                :value="(notificationForm.tipo === 'INTERNO' ? 'Buscar usuarios' : '') || 
+                                ( notificationForm.tipo === 'EXTERNO' ? 'Buscar correos' : '')"/>
                                 <div class="absolute inset-y-0 left-0 pl-3 flex items-center">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                                     </svg>
                                 </div>
                                 <div class="absolute inset-0 z-10" v-if="visibleUsuarioSearch && notificationForm.tipo === 'INTERNO' && !props.notificacionData.id">
-                                    <BusquedaUsuarios @selected-user="setSelectedDestinatario" />
+                                    <BusquedaUsuarios 
+                                    @selected-user=""
+                                    @selectedUsersMulti="setSelectedDestinatariosMulti"
+                                    :mode="'multiple-selection'"
+                                    @close="visibleUsuarioSearch = false"/>
                                 </div>
                                 <div class="absolute inset-0 z-10" v-if="visibleUsuarioSearch && notificationForm.tipo === 'EXTERNO' && !props.notificacionData.id">
-                                    <BusquedaEmails @selectedEmail="setSelectedDestinatario" />
+                                    <BusquedaEmails 
+                                    @selectedEmail="" 
+                                    @selectedEmailsMulti="setSelectedDestinatariosMulti"
+                                    :mode="'multiple-selection'"
+                                    @close="visibleUsuarioSearch = false"/>
                                 </div>
                             </div>
-                            <button class="flex items-center gap-1 self-start text-white bg-blue-600 py-1 px-3 rounded-lg text-xs font-medium hover:bg-blue-700 transition-colors"
-                            v-if="!props.notificacionData.id"
-                            @click.prevent="addSelectedDestinatario">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                                </svg>
-                                Agregar
-                            </button>
                         </div>
                         <div class="mt-2 flex flex-wrap gap-2">
                             <span class="inline-flex items-center gap-1 bg-gray-100 px-2 py-1 rounded-full text-xs font-medium"
@@ -219,7 +219,6 @@ const props = defineProps({
 });
 const selectedDestinatariosInternos = ref([]);
 const selectedDestinatariosExternos = ref([]);
-const selectedDestinatario = ref(null);
 const visibleUsuarioSearch = ref(false);
 const periodoStore = usePeriodoLectivoStore();
 const mensaje = ref('');
@@ -255,18 +254,15 @@ watch(selectedDestinatariosExternos, (newValue) => {
     notificationForm.value.destinatarios_externos = newValue;
 }, { deep: true });
 
-const setSelectedDestinatario = (item) =>{
-    visibleUsuarioSearch.value = false;
-    if (!item){
-        selectedDestinatario.value = null;
-        return;
-    }
-    selectedDestinatario.value = item;
-    console.log('Selected User:', selectedDestinatario.value);
+const setSelectedDestinatariosMulti = (items) =>{
+    if (!items) return
+    items.forEach(item => {
+        addSelectedDestinatario(item);
+    })
 }
 
-const addSelectedDestinatario = () =>{
-    const value = selectedDestinatario.value;
+const addSelectedDestinatario = (item) =>{
+    const value = item
     if(value){
         switch(notificationForm.value.tipo){
             case 'INTERNO':
@@ -299,7 +295,6 @@ const removeDestinatarioExterno = (email) => {
     selectedDestinatariosExternos.value = selectedDestinatariosExternos.value.filter(d => d !== email);
 };
 watch( () => notificationForm.value.tipo, (newTipo) => { //limpiar al cambiar tipo de notificación
-    selectedDestinatario.value = null;
     if (props.notificacionData.id) return //no borrar en vista previa
     selectedDestinatariosInternos.value = [];
     selectedDestinatariosExternos.value = [];
@@ -309,7 +304,6 @@ watch( () => notificationForm.value.tipo, (newTipo) => { //limpiar al cambiar ti
 
 onMounted(async () =>{
     if(props.notificacionData && props.notificacionData.id){
-        console.log('Cargando datos de notificación:', props.notificacionData);
         notificationForm.value.id = props.notificacionData.id;
         notificationForm.value.tipo = props.notificacionData.tipo.toUpperCase();
         notificationForm.value.asunto = props.notificacionData.asunto;
@@ -380,7 +374,6 @@ const clearForm = () => {
     };
     selectedDestinatariosInternos.value = [];
     selectedDestinatariosExternos.value = [];
-    selectedDestinatario.value = null;
 };
 const closeForm = () => {
     clearForm();

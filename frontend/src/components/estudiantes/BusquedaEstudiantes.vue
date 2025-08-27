@@ -5,7 +5,7 @@
     <form id="buscador">
       <button
         class="absolute top-0 right-2 text-gray-500 text-3xl hover:text-gray-700"
-        @click.prevent="selectEstudiante(null)"
+        @click.prevent="emit('close')"
       >
         &times;
       </button>
@@ -26,7 +26,7 @@
         No se encontraron estudiantes
       </p>
 
-      <ul v-else class="px-2 mt-2">
+      <ul v-else-if="mode === 'single-selection'" class="px-2 mt-2">
         <li
           v-for="estudiante in estudiantes"
           :key="estudiante.id"
@@ -39,6 +39,30 @@
           </span>
         </li>
       </ul>
+
+      <div v-else-if="mode === 'multiple-selection'" class="px-2 mt-2">
+        <ul>
+          <li
+            v-for="estudiante in estudiantes"
+            :key="estudiante.id"
+            class="text-sm text-gray-500 font-medium m-0.5 py-0.5 hover:bg-amber-100 rounded-lg hover:cursor-pointer"
+          >
+            <input type="checkbox" class="mr-2" :value="estudiante" v-model="selectedEstudiantesMulti">
+            {{ getNombreCompleto(estudiante) }}
+            <span class="text-xs text-emerald-700">
+              ({{ estudiante.cedula }})
+            </span>
+          </li>
+        </ul>
+        <div class="flex flex-wrap w-full justify-end">
+          <button
+            class="text-base bg-emerald-500 text-white hover:bg-emerald-600 font-medium px-3 py-0.5 rounded-lg"
+            @click="selectEstudiantesMulti"
+          >
+            Ok
+          </button>
+        </div>
+      </div>
 
       <div class="flex justify-start gap-1 mt-1">
         <button
@@ -73,19 +97,28 @@ const estudiantes = ref([]);
 const totalPages = ref(0);
 const currentPage = ref(1);
 const search = ref('');
+const mode = ref('single-selection');
+const selectedEstudiantesMulti = ref([]);
 
-
-const emit = defineEmits(['selected-estudiante']);
+const emit = defineEmits(['selected-estudiante', 'selected-estudiantes-multi', 'close']);
 
 const props = defineProps({
   extraFilters: {
     type: Object,
     default: () => ({}),
   },
+  mode: {
+    type: String,
+    default: 'single-selection', // multiple-selection
+    required: false,
+  },
 });
 
 onMounted(() => {
   loadEstudiantes(1);
+  if (props.mode) {
+    mode.value = props.mode;
+  }
 });
 
 let debounceTimer = null;
@@ -112,7 +145,17 @@ const loadEstudiantes = async (page, query = null) => {
 };
 
 const selectEstudiante = (estudiante) => {
-  emit('selected-estudiante', estudiante);
+  if (mode.value === 'single-selection') {
+    emit('selected-estudiante', estudiante);
+    emit('close');
+  }
+};
+
+const selectEstudiantesMulti = () => {
+  if (mode.value === 'multiple-selection') {
+    emit('selected-estudiantes-multi', selectedEstudiantesMulti.value);
+    emit('close');
+  }
 };
 
 const getNombreCompleto = (e) => {

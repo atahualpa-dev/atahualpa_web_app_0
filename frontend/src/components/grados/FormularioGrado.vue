@@ -75,11 +75,13 @@
             placeholder="Click para buscar estudiantes" 
             readonly
             @click="visibleEstudianteSearch = true"
-            :value="selectedEstudiante ? selectedEstudiante.primer_nombre + ' ' + selectedEstudiante.apellido_paterno : ''"/>
-            <button class="mt-2 base-button bg-emerald-600 text-white hover:bg-emerald-700 py-1 px-3 text-xs" @click.prevent="addEstudiante(selectedEstudiante)">Agregar</button>
+            :value="'Click para buscar estudiantes'"/>
             <div class="absolute inset-0 z-10" v-if="visibleEstudianteSearch">
               <BusquedaEstudiantes 
-                @selected-estudiante="setSelectedEstudiante">
+                @selected-estudiante=""
+                @selected-estudiantes-multi="setSelectedEstudiantesMulti"
+                @close="visibleEstudianteSearch = false"
+                :mode="'multiple-selection'">
               </BusquedaEstudiantes>
             </div>
           </div>
@@ -239,10 +241,16 @@ const setSelectedEstudiante = (estudiante) => {
   selectedEstudiante.value = estudiante;
 };
 
-const addEstudiante = () => {
-  if (selectedEstudiante.value && !estudianteAdded(selectedEstudiante.value.id)) {
-    selectedEstudiantes.value.push(selectedEstudiante.value);
-    selectedEstudiante.value = null; 
+const setSelectedEstudiantesMulti = (estudiantes) => {
+  if(!estudiantes) return;
+  estudiantes.forEach(estudiante => {
+    addEstudiante(estudiante);
+  })
+};
+
+const addEstudiante = (estudiante) => {
+  if (estudiante && !estudianteAdded(estudiante.id)) {
+    selectedEstudiantes.value.push(estudiante);
   }
 };
 

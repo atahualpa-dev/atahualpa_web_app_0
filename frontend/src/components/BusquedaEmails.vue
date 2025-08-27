@@ -5,7 +5,7 @@
     <form id="buscador">
       <button
         class="absolute top-0 right-2 text-gray-500 text-3xl hover:text-gray-700"
-        @click.prevent="selectEmail(null)"
+        @click.prevent="emit('close')"
       >
         &times;
       </button>
@@ -24,7 +24,8 @@
       >
         No se encontraron correos electrónicos
       </p>
-      <ul v-else class="px-2 mt-2">
+      
+      <ul v-else-if="mode === 'single-selection'" class="px-2 mt-2">
         <li
           v-for="email in emails"
           :key="email"
@@ -34,6 +35,27 @@
           {{ email }}
         </li>
       </ul>
+
+      <div v-else-if="mode === 'multiple-selection'" class="px-2 mt-2">
+        <ul>
+          <li
+            v-for="email in emails"
+            :key="email"
+            class="text-sm text-gray-500 font-medium m-0.5 py-0.5 hover:bg-amber-100 rounded-lg hover:cursor-pointer"
+          >
+            <input type="checkbox" class="mr-2" :value="email" v-model="selectedEmailsMulti">
+            {{ email }}
+          </li>
+        </ul>
+        <div class="flex flex-wrap w-full justify-end">
+          <button
+            class="text-base bg-emerald-500 text-white hover:bg-emerald-600 font-medium px-3 py-0.5 rounded-lg"
+            @click="selectEmailsMulti"
+          >
+            Ok
+          </button>
+        </div>
+      </div>
 
       <div class="flex justify-start gap-1 mt-1">
         <button
@@ -67,8 +89,10 @@ const emails = ref([]);
 const totalPages = ref(0);
 const currentPage = ref(1);
 const search = ref('');
+const mode = ref('single-selection');
+const selectedEmailsMulti = ref([]);
 
-const emit = defineEmits(['selectedEmail']);
+const emit = defineEmits(['selectedEmail', 'selectedEmailsMulti', 'close']);
 
 const props = defineProps({
   extraFilters: {
@@ -76,10 +100,18 @@ const props = defineProps({
     default: null,
     required: false,
   },
+  mode: {
+    type: String,
+    default: 'single-selection', // multiple-selection
+    required: false,
+  },
 })
 
 onMounted(() => {
   loadEmails(1);
+  if (props.mode) {
+    mode.value = props.mode;
+  }
 });
 
 let debouncerTimer = null;
@@ -107,7 +139,17 @@ const loadEmails = async (page, query = null) => {
 };
 
 const selectEmail = (email) => {
-  emit('selectedEmail', email);
+  if (mode.value === 'single-selection') {
+    emit('selectedEmail', email);
+    emit('close');
+  }
+};
+
+const selectEmailsMulti = () => {
+  if (mode.value === 'multiple-selection') {
+    emit('selectedEmailsMulti', selectedEmailsMulti.value);
+    emit('close');
+  }
 };
 
 function nextPage() {

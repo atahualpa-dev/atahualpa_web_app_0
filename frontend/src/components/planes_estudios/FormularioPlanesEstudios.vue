@@ -53,16 +53,17 @@
               placeholder="Click para buscar asignaturas" 
               readonly
               @click="visibleAsignaturaSearch = true"
-              :value="selectedAsignatura ? selectedAsignatura.nombre : ''"
+              :value="'Click para buscar asignaturas'"
               :disabled="!selectedCurso"/>
               <div class="absolute inset-0 z-10 " v-if="visibleAsignaturaSearch">
                 <BusquedaAsignaturas 
-                  @selected-asignatura="setSelectedAsignatura"
-                  :extra-filters="asignaturaExtraFilters">
+                  @selected-asignatura=""
+                  @selectedAsignaturasMulti="setSelectedAsignaturasMulti"
+                  @close="visibleAsignaturaSearch = false"
+                  :extra-filters="asignaturaExtraFilters"
+                  :mode="'multiple-selection'">
                 </BusquedaAsignaturas>
               </div>
-              <button class="text-white bg-emerald-600 hover:bg-emerald-700 rounded-md text-xs p-1 font-medium mt-2"
-              @click.prevent="addAsignatura(selectedAsignatura)">Agregar</button>
             </div>
             <div class="col-span-1 md:col-span-2 flex flex-col items-center gap-2">
               <span class="text-xs font-medium text-red-500" v-if="selectedAsignaturas.length > 0 && !verifySelectedAsignaturas()">Datos de tabla inválidos/incompletos</span>
@@ -222,10 +223,12 @@ const setSelectedCurso = (curso) => {
   }
   selectedAsignaturas.value = [];
 }
-const setSelectedAsignatura = (asignatura) => {
-  visibleAsignaturaSearch.value = false;
-  if(!asignatura ) return;
-  selectedAsignatura.value = asignatura;
+
+const setSelectedAsignaturasMulti = (asignaturas) =>{
+  if(!asignaturas) return;
+  asignaturas.forEach(asignatura => {
+    addAsignatura(asignatura);
+  })
 }
 
 const addAsignatura = (asignatura) =>{

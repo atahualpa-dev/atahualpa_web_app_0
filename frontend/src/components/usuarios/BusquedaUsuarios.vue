@@ -5,7 +5,7 @@
     <form id="buscador">
       <button
         class="absolute top-0 right-2 text-gray-500 text-3xl hover:text-gray-700"
-        @click.prevent="selectUser(null)"
+        @click.prevent="emit('close')"
       >
         &times;
       </button>
@@ -24,7 +24,8 @@
       >
         No se encontraron usuarios
       </p>
-      <ul v-else class="px-2 mt-2">
+      
+      <ul v-else-if="mode === 'single-selection'" class="px-2 mt-2">
         <li
           v-for="user in usuarios"
           :key="user.id"
@@ -34,6 +35,27 @@
           {{ user.username }} — {{ user.first_name }} {{ user.last_name }}
         </li>
       </ul>
+
+      <div v-else-if="mode === 'multiple-selection'" class="px-2 mt-2">
+        <ul>
+          <li
+            v-for="user in usuarios"
+            :key="user.id"
+            class="text-sm text-gray-500 font-medium m-0.5 py-0.5 hover:bg-amber-100 rounded-lg hover:cursor-pointer"
+          >
+            <input type="checkbox" class="mr-2" :value="user" v-model="selectedUsersMulti">
+            {{ user.username }} — {{ user.first_name }} {{ user.last_name }}
+          </li>
+        </ul>
+        <div class="flex flex-wrap w-full justify-end">
+          <button
+            class="text-base bg-emerald-500 text-white hover:bg-emerald-600 font-medium px-3 py-0.5 rounded-lg"
+            @click="selectUsersMulti"
+          >
+            Ok
+          </button>
+        </div>
+      </div>
 
       <div class="flex justify-start gap-1 mt-1">
         <button
@@ -67,11 +89,28 @@ const usuarios = ref([]);
 const totalPages = ref(0);
 const currentPage = ref(1);
 const search = ref('');
+const mode = ref('single-selection');
+const selectedUsersMulti = ref([]);
 
-const emit = defineEmits(['selectedUser']);
+const emit = defineEmits(['selectedUser', 'selectedUsersMulti', 'close']);
+
+const props = defineProps({
+  extraFilters: {
+    type: Object,
+    default: () => ({}),
+  },
+  mode: {
+    type: String,
+    default: 'single-selection', // multiple-selection
+    required: false,
+  },
+});
 
 onMounted(() => {
   loadUsuarios(1);
+  if (props.mode) {
+    mode.value = props.mode;
+  }
 });
 
 let debouncerTimer = null;
@@ -83,7 +122,7 @@ watch(search, async () => {
 });
 
 const loadUsuarios = async (page = 1, query = null, extraFilters = {}) => {
-  const result = await userService.getUsersCustom(page, search.value, extraFilters);
+  const result = await userService.getUsersCustom(page, search.value, {...props.extraFilters, ...extraFilters});
   usuarios.value = result.users;
   totalPages.value = result.totalPages;
   currentPage.value = page;
@@ -91,7 +130,17 @@ const loadUsuarios = async (page = 1, query = null, extraFilters = {}) => {
 };
 
 const selectUser = (user) => {
-  emit('selectedUser', user);
+  if (mode.value === 'single-selection') {
+    emit('selectedUser', user);
+    emit('close');
+  }
+};
+
+const selectUsersMulti = () => {
+  if (mode.value === 'multiple-selection') {
+    emit('selectedUsersMulti', selectedUsersMulti.value);
+    emit('close');
+  }
 };
 
 const nextPage = () => {
