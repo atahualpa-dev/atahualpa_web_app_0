@@ -154,6 +154,14 @@
         <img :src="nextArrowIcon" alt="next page" class="w-9 h-9 hover:scale-110" />
       </button>
     </div>
+
+    <!-- Notificación de éxito/error -->
+    <Notificacion
+      v-if="visibleNotification"
+      :message="notificationMessage"
+      :type="notificationType"
+      @close-notification="visibleNotification = false"
+    />
   </div>
 </template>
 
@@ -208,6 +216,7 @@ import backArrowIcon from '@/assets/icons/back-arrow-icon.ico';
 import nextArrowIcon from '@/assets/icons/next-arrow-icon.ico';
 import editIcon from '@/assets/icons/edit-icon.ico';
 import deleteIcon from '@/assets/icons/delete-icon.ico';
+import Notificacion from '../Notificacion.vue';
 
 const representantes = ref([]);
 const mostrarFormulario = ref(false);
@@ -223,6 +232,10 @@ const errorDelete = ref('');
 const visibleSaveConfirmation = ref(false);
 const saveConfirmationMessage = ref('');
 let pendingSaveData = null;
+
+const visibleNotification = ref(false);
+const notificationMessage = ref('');
+const notificationType = ref('');
 
 function abrirFormulario(representante = null) {
   representanteSeleccionado.value = representante;
@@ -255,8 +268,10 @@ const handleConfirmationResponse = async (response) => {
     await representantesService.delete(representanteSeleccionado.value.id);
     cerrarEliminar();
     await cargarRepresentantes(currentPage.value, search.value);
+    handleNotification(true, 'Representante eliminado correctamente');
   } catch (e) {
     errorDelete.value = e?.message || 'Ocurrió un error al eliminar el representante.';
+    handleNotification(false, 'Error al eliminar el representante');
   }
 };
 
@@ -310,8 +325,22 @@ async function handleSaveConfirmationResponse(response) {
     mostrarFormulario.value = false;
     pendingSaveData = null;
     await cargarRepresentantes(currentPage.value, search.value);
+    handleNotification(true, 'Datos guardados correctamente');
   } catch (e) {
-    // Maneja el error si lo deseas
+    handleNotification(false, 'Error al guardar los datos');
+  }
+}
+
+function handleNotification(result, message) {
+  visibleNotification.value = true;
+  if (result) {
+    notificationType.value = 'success';
+    notificationMessage.value = message || 'Datos guardados correctamente';
+  } else if (result === false) {
+    notificationType.value = 'error';
+    notificationMessage.value = message || 'Error al guardar los datos';
+  } else {
+    visibleNotification.value = false;
   }
 }
 </script>

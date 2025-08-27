@@ -156,6 +156,12 @@
         @response="handleSaveConfirmationResponse"
       />
     </div>
+    <Notificacion
+      v-if="visibleNotification"
+      :message="notificationMessage"
+      :type="notificationType"
+      @close-notification="visibleNotification = false"
+    />
   </div>
 </template>
 
@@ -226,6 +232,7 @@ import backArrowIcon from '@/assets/icons/back-arrow-icon.ico';
 import nextArrowIcon from '@/assets/icons/next-arrow-icon.ico';
 import editIcon from '@/assets/icons/edit-icon.ico';
 import deleteIcon from '@/assets/icons/delete-icon.ico';
+import Notificacion from '../Notificacion.vue';
 
 // Estado reactivo para la lista de relaciones y la UI
 const relaciones = ref([]); // Lista de relaciones laborales
@@ -242,6 +249,10 @@ const errorDelete = ref('');
 const visibleSaveConfirmation = ref(false);
 const saveConfirmationMessage = ref('');
 let pendingSaveData = null;
+
+const visibleNotification = ref(false);
+const notificationMessage = ref('');
+const notificationType = ref('');
 
 // Abre el formulario para crear o editar una relación
 function abrirFormulario(relacion = null) {
@@ -319,8 +330,10 @@ const handleConfirmationResponse = async (response) => {
     await relacionesService.delete(relacionSeleccionada.value.id);
     cerrarEliminar();
     await cargarRelaciones(currentPage.value, search.value);
+    handleNotification(true, 'Relación eliminada correctamente');
   } catch (e) {
     errorDelete.value = e?.message || 'Ocurrió un error al eliminar la relación.';
+    handleNotification(false, 'Error al eliminar la relación');
   }
 };
 
@@ -342,8 +355,22 @@ async function handleSaveConfirmationResponse(response) {
     mostrarFormulario.value = false;
     pendingSaveData = null;
     await cargarRelaciones(currentPage.value, search.value);
+    handleNotification(true, 'Datos guardados correctamente');
   } catch (e) {
-    // Puedes mostrar el error si lo deseas
+    handleNotification(false, 'Error al guardar los datos');
+  }
+}
+
+function handleNotification(result, message) {
+  visibleNotification.value = true;
+  if (result) {
+    notificationType.value = 'success';
+    notificationMessage.value = message || 'Datos guardados correctamente';
+  } else if (result === false) {
+    notificationType.value = 'error';
+    notificationMessage.value = message || 'Error al guardar los datos';
+  } else {
+    visibleNotification.value = false;
   }
 }
 </script>

@@ -186,6 +186,12 @@
         <img :src="nextArrowIcon" alt="next page" class="w-9 h-9 hover:scale-110" />
       </button>
     </div>
+    <Notificacion
+      v-if="visibleNotification"
+      :message="notificationMessage"
+      :type="notificationType"
+      @close-notification="visibleNotification = false"
+    />
   </div>
 </template>
 
@@ -242,22 +248,26 @@ import backArrowIcon from '@/assets/icons/back-arrow-icon.ico';
 import nextArrowIcon from '@/assets/icons/next-arrow-icon.ico';
 import editIcon from '@/assets/icons/edit-icon.ico';
 import deleteIcon from '@/assets/icons/delete-icon.ico';
+import Notificacion from '../Notificacion.vue'; 
 
 // Estado reactivo principal
-const estudiantes = ref([]); // Lista de estudiantes
-const representantes = ref([]); // Lista de representantes (para mapeo de nombres)
-const mostrarFormulario = ref(false); // Controla visibilidad del formulario
+const estudiantes = ref([]); 
+const representantes = ref([]); 
+const mostrarFormulario = ref(false); 
 const visibleConfirmationView = ref(false);
 const confirmationMessage = ref('');
 const errorDelete = ref('');
-const estudianteSeleccionado = ref(null); // Estudiante seleccionado para editar/eliminar
-const search = ref(''); // Texto de búsqueda
-const totalPages = ref(1); // Total de páginas de resultados
-const currentPage = ref(1); // Página actual
-const loading = ref(true); // Estado de carga
+const estudianteSeleccionado = ref(null); 
+const search = ref(''); 
+const totalPages = ref(1); 
+const currentPage = ref(1); 
+const loading = ref(true); 
 const visibleSaveConfirmation = ref(false);
 const saveConfirmationMessage = ref('');
 let pendingSaveData = null;
+const visibleNotification = ref(false);
+const notificationMessage = ref('');
+const notificationType = ref('');
 
 // Abre el formulario para crear o editar un estudiante
 function abrirFormulario(estudiante = null) {
@@ -356,8 +366,10 @@ const handleConfirmationResponse = async (response) => {
     await estudianteService.delete(estudianteSeleccionado.value.id);
     cerrarEliminar();
     await cargarEstudiantes(currentPage.value, search.value);
+    handleNotification(true, 'Estudiante eliminado correctamente');
   } catch (e) {
     errorDelete.value = e?.message || 'Ocurrió un error al eliminar el estudiante.';
+    handleNotification(false, 'Error al eliminar el estudiante');
   }
 };
 
@@ -378,8 +390,22 @@ async function handleSaveConfirmationResponse(response) {
     mostrarFormulario.value = false;
     pendingSaveData = null;
     await cargarEstudiantes(currentPage.value, search.value);
+    handleNotification(true, 'Datos guardados correctamente');
   } catch (e) {
     // Maneja el error si lo deseas
+  }
+}
+
+function handleNotification(result, message) {
+  visibleNotification.value = true;
+  if (result) {
+    notificationType.value = 'success';
+    notificationMessage.value = message || 'Datos guardados correctamente';
+  } else if (result === false) {
+    notificationType.value = 'error';
+    notificationMessage.value = message || 'Error al guardar los datos';
+  } else {
+    visibleNotification.value = false;
   }
 }
 </script>

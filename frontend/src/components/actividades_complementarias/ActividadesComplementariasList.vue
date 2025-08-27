@@ -153,6 +153,12 @@
         @response="handleSaveConfirmationResponse"
       />
     </div>
+    <Notificacion
+      v-if="visibleNotification"
+      :message="notificationMessage"
+      :type="notificationType"
+      @close-notification="visibleNotification = false"
+    />
   </div>
 </template>
 
@@ -207,6 +213,7 @@ import backArrowIcon from '@/assets/icons/back-arrow-icon.ico';
 import nextArrowIcon from '@/assets/icons/next-arrow-icon.ico';
 import editIcon from '@/assets/icons/edit-icon.ico';
 import deleteIcon from '@/assets/icons/delete-icon.ico';
+import Notificacion from '../Notificacion.vue';
 
 const actividades = ref([]);
 const mostrarFormulario = ref(false);
@@ -223,6 +230,10 @@ const errorDelete = ref('');
 const visibleSaveConfirmation = ref(false);
 const saveConfirmationMessage = ref('');
 let pendingSaveData = null;
+
+const visibleNotification = ref(false);
+const notificationMessage = ref('');
+const notificationType = ref('');
 
 function abrirFormulario(actividad = null) {
   actividadSeleccionada.value = actividad;
@@ -255,8 +266,10 @@ const handleConfirmationResponse = async (response) => {
     await actividadesService.delete(actividadSeleccionada.value.id);
     cerrarEliminar();
     await cargarActividades(currentPage.value, search.value);
+    handleNotification(true, 'Actividad eliminada correctamente');
   } catch (e) {
     errorDelete.value = e?.message || 'Ocurrió un error al eliminar la actividad.';
+    handleNotification(false, 'Error al eliminar la actividad');
   }
 };
 
@@ -300,12 +313,26 @@ async function handleSaveConfirmationResponse(response) {
   }
   try {
     const { id, ...payload } = pendingSaveData;
-    const res = await actividadesService.update(id, payload);
+    await actividadesService.update(id, payload);
     mostrarFormulario.value = false;
     pendingSaveData = null;
     await cargarActividades(currentPage.value, search.value);
+    handleNotification(true, 'Datos guardados correctamente');
   } catch (e) {
-    // Puedes mostrar el error si lo deseas
+    handleNotification(false, 'Error al guardar los datos');
+  }
+}
+
+function handleNotification(result, message) {
+  visibleNotification.value = true;
+  if (result) {
+    notificationType.value = 'success';
+    notificationMessage.value = message || 'Datos guardados correctamente';
+  } else if (result === false) {
+    notificationType.value = 'error';
+    notificationMessage.value = message || 'Error al guardar los datos';
+  } else {
+    visibleNotification.value = false;
   }
 }
 </script>

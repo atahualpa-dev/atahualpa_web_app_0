@@ -155,6 +155,12 @@
         @response="handleSaveConfirmationResponse"
       />
     </div>
+    <Notificacion
+      v-if="visibleNotification"
+      :message="notificationMessage"
+      :type="notificationType"
+      @close-notification="visibleNotification = false"
+    />
   </div>
 </template>
 
@@ -209,6 +215,7 @@ import backArrowIcon from '@/assets/icons/back-arrow-icon.ico';
 import nextArrowIcon from '@/assets/icons/next-arrow-icon.ico';
 import editIcon from '@/assets/icons/edit-icon.ico';
 import deleteIcon from '@/assets/icons/delete-icon.ico';
+import Notificacion from '../Notificacion.vue';
 
 const especialidades = ref([]);
 const mostrarFormulario = ref(false);
@@ -225,6 +232,10 @@ const errorDelete = ref('');
 const visibleSaveConfirmation = ref(false);
 const saveConfirmationMessage = ref('');
 let pendingSaveData = null;
+
+const visibleNotification = ref(false);
+const notificationMessage = ref('');
+const notificationType = ref('');
 
 function abrirFormulario(especialidad = null) {
   especialidadSeleccionada.value = especialidad;
@@ -276,6 +287,24 @@ function prevPage() {
   if (currentPage.value > 1) cargarEspecialidades(currentPage.value - 1, search.value);
 }
 
+async function handleSaveConfirmationResponse(response) {
+  visibleSaveConfirmation.value = false;
+  if (!response) {
+    pendingSaveData = null;
+    return;
+  }
+  try {
+    const { id, ...payload } = pendingSaveData;
+    await especialidadesService.update(id, payload);
+    mostrarFormulario.value = false;
+    pendingSaveData = null;
+    await cargarEspecialidades(currentPage.value, search.value);
+    handleNotification(true, 'Datos guardados correctamente');
+  } catch (e) {
+    handleNotification(false, 'Error al guardar los datos');
+  }
+}
+
 const handleConfirmationResponse = async (response) => {
   if (!response) {
     cerrarEliminar();
@@ -286,8 +315,10 @@ const handleConfirmationResponse = async (response) => {
     await especialidadesService.delete(especialidadSeleccionada.value.id);
     cerrarEliminar();
     await cargarEspecialidades(currentPage.value, search.value);
+    handleNotification(true, 'Especialidad eliminada correctamente');
   } catch (e) {
     errorDelete.value = e?.message || 'Ocurrió un error al eliminar la especialidad.';
+    handleNotification(false, 'Error al eliminar la especialidad');
   }
 };
 
@@ -298,20 +329,16 @@ function onConfirmSave(data) {
   visibleSaveConfirmation.value = true;
 }
 
-async function handleSaveConfirmationResponse(response) {
-  visibleSaveConfirmation.value = false;
-  if (!response) {
-    pendingSaveData = null;
-    return;
-  }
-  try {
-    const { id, ...payload } = pendingSaveData;
-    const res = await especialidadesService.update(id, payload);
-    mostrarFormulario.value = false;
-    pendingSaveData = null;
-    await cargarEspecialidades(currentPage.value, search.value);
-  } catch (e) {
-    // Puedes mostrar el error si lo deseas
+function handleNotification(result, message) {
+  visibleNotification.value = true;
+  if (result) {
+    notificationType.value = 'success';
+    notificationMessage.value = message || 'Datos guardados correctamente';
+  } else if (result === false) {
+    notificationType.value = 'error';
+    notificationMessage.value = message || 'Error al guardar los datos';
+  } else {
+    visibleNotification.value = false;
   }
 }
 </script>

@@ -350,14 +350,16 @@ const guardar = async () => {
       case 'create':
         await docenteService.create(form.value);
         mensaje.text = 'Docente creado correctamente.';
+        mensaje.exito = true;
+        emit('saved', { success: true, message: mensaje.text });
         break;
       case 'update':
         await docenteService.update(props.docente.id, form.value);
         mensaje.text = 'Docente actualizado correctamente.';
+        mensaje.exito = true;
+        emit('saved', { success: true, message: mensaje.text });
         break;
     }
-    mensaje.exito = true;
-    emit('saved');
     setTimeout(() => {
       mensaje.text = '';
       emit('close');
@@ -366,6 +368,7 @@ const guardar = async () => {
     errorApi.value = e?.message || 'Ocurrió un error al guardar el docente.';
     mensaje.text = errorApi.value;
     mensaje.exito = false;
+    emit('saved', { success: false, message: mensaje.text });
     setTimeout(() => mensaje.text = '', 2500);
   } finally {
     loading.value = false;
