@@ -122,17 +122,6 @@
         </div>
       </form>
     </div>
-     <!-- Modal de confirmación -->
-    <Teleport to="body">
-      <div v-if="showConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
-        <VentanaConfirmacion
-          :message="confirmationMessage"
-          confirmText="Guardar"
-          cancelText="Cancelar"
-          @response="handleConfirmationResponse"
-        />
-      </div>
-    </Teleport>
   </div>
 </template>
 
@@ -203,17 +192,42 @@ const guardar = async () => {
   validarCedula();
   validarPrimerNombre();
   validarApellidoPaterno();
-  
+
   if (errorCedula.value || errorPrimerNombre.value || errorApellidoPaterno.value) return;
-  
+
   loading.value = true;
   errorApi.value = '';
+  mensaje.text = '';
+  mensaje.exito = true;
+  try {
+    if (form.id) {
+      await representantesService.update(form.id, { ...form });
+      mensaje.text = 'Representante actualizado correctamente.';
+    } else {
+      await representantesService.create({ ...form });
+      mensaje.text = 'Representante creado correctamente.';
+    }
+    mensaje.exito = true;
+    emit('saved', { success: true, message: mensaje.text });
+    setTimeout(() => {
+      mensaje.text = '';
+      emit('close');
+    }, 1200);
+  } catch (e) {
+    errorApi.value = e?.message || 'Ocurrió un error al guardar el representante.';
+    mensaje.text = errorApi.value;
+    mensaje.exito = false;
+    emit('saved', { success: false, message: mensaje.text });
+    setTimeout(() => mensaje.text = '', 2500);
+  } finally {
+    loading.value = false;
+  }
 };
 function onSubmit() {
   validarCedula();
   validarPrimerNombre();
   validarApellidoPaterno();
-  
+
   if (errorCedula.value || errorPrimerNombre.value || errorApellidoPaterno.value) return;
 
   if (form.id) {

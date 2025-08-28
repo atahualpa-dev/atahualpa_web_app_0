@@ -141,17 +141,6 @@
         </div>
       </form>
     </div>
-    <!-- Modal de confirmación -->
-    <Teleport to="body">
-      <div v-if="showConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[9999]">
-        <VentanaConfirmacion
-          :message="confirmationMessage"
-          confirmText="Guardar"
-          cancelText="Cancelar"
-          @response="handleConfirmationResponse"
-        />
-      </div>
-    </Teleport>
   </div>
 </template>
 
@@ -225,6 +214,31 @@ function validarRepresentante() {
 const guardar = async () => {
   loading.value = true;
   errorApi.value = '';
+  mensaje.value = '';
+  exito.value = true;
+  try {
+    // Prepara el payload
+    const payload = { ...form };
+    // Si el backend espera solo el id del representante:
+    payload.representante = form.representante;
+    // Llama al servicio
+    await estudianteService.create(payload);
+    mensaje.value = 'Estudiante creado correctamente.';
+    exito.value = true;
+    emit('saved', { success: true, message: mensaje.value });
+    setTimeout(() => {
+      mensaje.value = '';
+      emit('close');
+    }, 1200);
+  } catch (e) {
+    errorApi.value = e?.message || 'Ocurrió un error al guardar el estudiante.';
+    mensaje.value = errorApi.value;
+    exito.value = false;
+    emit('saved', { success: false, message: mensaje.value });
+    setTimeout(() => mensaje.value = '', 2500);
+  } finally {
+    loading.value = false;
+  }
 };
 
 const setSelectedRepresentante = (representante) => {
