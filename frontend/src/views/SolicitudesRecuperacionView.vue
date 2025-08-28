@@ -8,13 +8,26 @@
                 class="base-h2 text-lg md:text-xl text-center capitalize p-1 md:p-2 bg-blanco mx-auto w-4/5 rounded-md border-4 border-b-azul-oscuro">
                 Solicitudes de recuperación de cuenta</h2>
             <section id="listado-solicitudes" class="mt-3 md:mt-6 min-w-full px-1 md:px-3">
-                <details v-for="(solicitud, index) in solicitudes" :key="solicitud.id" class="bg-blanco border-gray-300 rounded-md p-2 mt-3 shadow-md 
-                transition-all duration-200 group border-2 hover:border-sky-700">
+                <details v-for="(solicitud, index) in solicitudes" :key="solicitud.id" class="bg-blanco border-gray-300 rounded-xl p-2 mt-3 shadow-md 
+                group hover:shadow-lg transition-all duration-200 ">
                     <summary
                         class="px-1 list-none flex flex-wrap gap-2 justify-between items-center hover:cursor-pointer">
                         <div class="text-sm text-gray-700">
-                            <span class="font-bold">{{ index + 1 }}. Correo:</span>
-                            {{ solicitud.user_detalle.email }}
+                            <span class="flex items-center gap-2 font-bold">
+                                <!-- Ícono de correo -->
+                                <svg xmlns="http://www.w3.org/2000/svg" 
+                                    fill="none" 
+                                    viewBox="0 0 24 24" 
+                                    stroke="currentColor" 
+                                    class="w-6 h-6 text-amber-500">
+                                    <path stroke-linecap="round" 
+                                        stroke-linejoin="round" 
+                                        stroke-width="2" 
+                                        d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8m-18 8h18a2 2 0 002-2V6a2 2 0 00-2-2H3a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                </svg>
+                                Correo:
+                            </span>
+                                {{ solicitud.user_detalle.email }}
                             <span class="text-sm" :class="solicitud.aprobado ? 'text-green-600' : 'text-red-600'"
                                 v-if="solicitud.admin_detalle">
                                 {{ solicitud.aprobado ? '(Aprobado)' : '(Rechazado)' }}
