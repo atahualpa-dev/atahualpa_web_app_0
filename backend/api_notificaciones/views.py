@@ -15,6 +15,7 @@ import os
 from datetime import datetime
 from django.http import FileResponse
 from .tasks import enviar_notificacion_externa
+from api_notificaciones.firebase_utlis import get_firebase_bucket
 class NotificacionViewSet(viewsets.ModelViewSet):
     queryset = models.Notificacion.objects.all()
     serializer_class = serializers.NotificacionSerializer
@@ -46,7 +47,7 @@ class NotificacionViewSet(viewsets.ModelViewSet):
         if archivo and archivo.size > 10 * 1024 * 1024:  #10mb
             raise serializers.ValidationError("El archivo no puede exceder los 10MB.")
         if archivo:
-            bucket = storage.bucket()
+            bucket = get_firebase_bucket()
             blob = bucket.blob(f"notificaciones/{datetime.now().strftime('%Y%m%d%H%M%S')}_{archivo.name}")
             blob.upload_from_file(archivo.file, content_type=archivo.content_type)
             archivo_url = blob.name 
@@ -69,7 +70,7 @@ def obtener_archivo(request):
     if not archivo_url:
         return Response({'error': 'No se proporcionó archivo_url'}, status=status.HTTP_400_BAD_REQUEST)
     try:
-        bucket = storage.bucket()
+        bucket = get_firebase_bucket()
         blob = bucket.blob(archivo_url)
         
         if not blob.exists():
