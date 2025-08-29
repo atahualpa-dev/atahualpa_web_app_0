@@ -6,6 +6,7 @@ from datetime import timedelta
 
 class CustomUser(AbstractUser):
     borrado = models.BooleanField(default=False)
+    fecha_contrasena_cambiada = models.DateTimeField(null=True, blank=True)
     
 class SolicitudRecuperacionCuenta(models.Model):
     admin = models.ForeignKey(CustomUser, on_delete=models.PROTECT, null=True, blank=True, related_name='admin')

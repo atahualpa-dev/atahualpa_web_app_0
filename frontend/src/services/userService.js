@@ -89,13 +89,62 @@ const getUsersCustom = async(page = 1, search=null, extraFilters={}) =>{
   return results || {users: [], count: 0, totalPages: 1, success: false};
 }
 
+const me = async () => {
+  let result = null;
+  try {
+    const response = await api.get("/usuarios/user-profile/me/");
+    if (response.status === 200) {
+      result = response.data;
+    } else {
+      throw new Error("Fallo al obtener el usuario");
+    }
+  } catch (error) {
+    console.error("Error al obtener el usuario:", error);
+  }
+  return result;
+}
+
+const updateUserProfile = async (id, userData) => {
+  let results = null
+  try {
+    const response = await api.put(`/usuarios/user-profile/${id}/`, userData);
+    if (response.status !== 200) {
+      throw new Error("Failed to update user profile");
+    }
+    results = {
+      success: true,
+      data: response.data
+    }
+  } catch (error) {
+    console.error("Error updating user profile:", error);
+  }
+  return results || {success: false, data: {}};
+};
+
+const getGroups = async () => {
+  let results = null;
+  try {
+    const response = await api.get('/usuarios/groups');
+    if (response.status !== 200) {
+      throw new Error("Fallo al obtener los grupos");
+    }
+    results = response.data;
+  } catch (error) {
+    console.error("Error al obtener los grupos:", error);
+  }
+  return results || [];
+}
+
 const userService = {
   createUser,
   existsUsername,
   updateUser,
   existsUserEmail,
   list,
-  getUsersCustom
+  getUsersCustom,
+  me,
+  updateUserProfile,
+  getGroups
 };
 
 export default userService;

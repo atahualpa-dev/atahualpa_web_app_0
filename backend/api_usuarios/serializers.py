@@ -88,7 +88,38 @@ class UserSerializer(serializers.ModelSerializer):
         if groups_data is not None:
             instance.groups.set(groups_data)
         return instance
+
+from django.utils import timezone
+class UserProfileSerializer(serializers.ModelSerializer):
+    cambio_contrasena_autorizado = serializers.SerializerMethodField()
+    password = serializers.CharField(write_only=True, required=False, allow_blank=True) 
+    class Meta:
+        model = CustomUser
+        fields = ['id', 
+                    'username', 
+                    'first_name', 
+                    'last_name', 
+                    'email', 
+                    'password',
+                    'fecha_contrasena_cambiada',
+                    'cambio_contrasena_autorizado']
+        
+    def get_cambio_contrasena_autorizado(self, obj):
+        if not obj.fecha_contrasena_cambiada:
+            return True
+        dias_transcurridos = (timezone.now() - obj.fecha_contrasena_cambiada).days
+        return dias_transcurridos >= 30
     
+    def update(self, instance, validated_data):
+        password = validated_data.pop('password', None)
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        current_password = instance.password
+        if password and password != current_password:
+            instance.set_password(password)
+        instance.save()
+        return instance
+
 class SolicitudRecuperacionSerializer(serializers.ModelSerializer):
     class Meta:
         model = SolicitudRecuperacionCuenta

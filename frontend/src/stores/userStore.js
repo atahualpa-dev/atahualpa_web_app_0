@@ -30,6 +30,13 @@ export const useUserStore = defineStore('user', {
             this.docente_apellido_paterno = '';
             this.email = '';
         }
+        ,
+        setUserDataNew(data){
+            this.id = data.id;
+            this.username = data.username;
+            this.groups = data.groups || [];
+            this.email = data.email || '';
+        }
     },
     persist:{
         storage: window.localStorage

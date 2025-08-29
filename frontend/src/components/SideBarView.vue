@@ -19,7 +19,7 @@
             <router-link to="/inicio">
                 <h1 class="mt-4 text-xl font-semibold tracking-wide text-center">Atahualpa EDU</h1>
             </router-link>
-            <p class="mt-3 md:mt-5 text-sm font-semibold bg-sky-700 px-2.5 py-0.5 rounded-lg flex items-center gap-1.5">
+            <p class="mt-3 md:mt-5 text-sm font-semibold bg-sky-700 px-2.5 py-0.5 rounded-lg flex items-center gap-1.5 hover:cursor-pointer hover:bg-sky-600" @click="openUpdateUserInfo = true">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -171,6 +171,11 @@
 
     </div>
 
+    <div v-if="openUpdateUserInfo"  class="absolute inset-0 z-40 bg-black bg-opacity-50 flex items-center justify-center">
+        <PerfilUsuarioView
+        @closeForm="openUpdateUserInfo = false" />
+    </div>
+
 </template>
 
 <script setup>
@@ -178,10 +183,12 @@ import { computed, ref } from 'vue';
 import LogoImg from '../assets/logo.jpg';
 import { useUserStore } from '../stores/userStore.js';
 import authService from '../services/auth.js';
+import PerfilUsuarioView from '../views/PerfilUsuarioView.vue';
 const userStore = useUserStore();
 const logoImage = ref(LogoImg);
 const menuOpen = ref(false);
 const abrirSalirVentana = ref(false);
+const openUpdateUserInfo = ref(false);
 
 const menuItems = ref([
     {

@@ -12,7 +12,7 @@ from rest_framework.decorators import action
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView
-from .serializers import CustomTokenObtainPairSerializer
+from .serializers import CustomTokenObtainPairSerializer, UserProfileSerializer
 from rest_framework import viewsets
 from . models import CustomUser
 from rest_framework import filters, generics
@@ -95,6 +95,17 @@ class UserViewSet(viewsets.ModelViewSet):
             qs = qs.filter(is_active=True)
         exists = qs.exists()
         return Response({'exists': exists}, status=status.HTTP_200_OK)
+    
+class ProfileUserViewSet(viewsets.ModelViewSet):
+    queryset = CustomUser.objects.all()
+    serializer_class = serializers.UserProfileSerializer
+    permission_classes = [IsAuthenticated]
+    
+    @action(detail=False, methods=['GET'])
+    def me(self, request):
+        user = request.user
+        serializer = UserProfileSerializer(user)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])

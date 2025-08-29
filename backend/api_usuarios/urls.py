@@ -7,7 +7,8 @@ from rest_framework_simplejwt.views import (
 
 
 router = DefaultRouter()
-router.register(r'', views.UserViewSet)
+router.register(r'', views.UserViewSet, basename='users')
+router.register(r'user-profile', views.ProfileUserViewSet, basename='profile')
 
 urlpatterns = [
     path('auth/login/', views.CustomTokenObtainPairView.as_view(), name='token_obtain_pair'),
