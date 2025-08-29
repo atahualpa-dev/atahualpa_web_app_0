@@ -234,9 +234,10 @@ import { ref, onMounted } from 'vue';
 import SideBarView from '../components/SideBarView.vue';
 import { useRoute } from 'vue-router';
 import asistenciaService from '../services/asistenciaService';
-import estudiantesService from '../services/estudiantes'; 
+import gradoService from '../services/gradoService';
 import asignaturaService from '../services/asignaturaService';
 import bloquesService from '../services/bloquesService';
+import horariosService from '../services/horariosService';
 import { useUserStore } from '../stores/userStore';
 
 const route = useRoute();
@@ -248,7 +249,7 @@ const estudiantes = ref([]);
 const asistencia = ref({});
 const asignatura = ref(null);
 const bloqueHorario = ref(null);
-// Obtener la fecha local en formato YYYY-MM-DD
+
 const getFechaLocal = () => {
   const hoy = new Date();
   const year = hoy.getFullYear();
@@ -267,7 +268,6 @@ const modoVer = ref(false);
 let registrosExistentes = ref([]);
 
 const cargarAsistenciaExistente = async () => {
-  // Consulta si ya existe asistencia para este bloque, asignatura, fecha y docente
   try {
     const params = {
       asignatura: asignaturaId,
@@ -276,14 +276,10 @@ const cargarAsistenciaExistente = async () => {
       docente: userStore.id
     };
     const resp = await asistenciaService.list(params);
-    // Soporta tanto respuesta paginada (results) como lista directa
-    const registros = Array.isArray(resp.data)
-      ? resp.data
-      : (resp.data.results || []);
+    const registros = Array.isArray(resp.data) ? resp.data : (resp.data.results || []);
     if (registros.length > 0) {
       asistenciaRegistrada.value = true;
       registrosExistentes.value = registros;
-      // Prellenar los selects si se va a editar
       registros.forEach(reg => {
         asistencia.value[reg.estudiante] = reg.estado;
       });
@@ -294,11 +290,6 @@ const cargarAsistenciaExistente = async () => {
   } catch (e) {
     error.value = 'Error al consultar asistencia existente';
   }
-};
-
-const activarEdicion = () => {
-  modoEdicion.value = true;
-  // Los selects ya están prellenados en cargarAsistenciaExistente
 };
 
 const verAsistencia = () => {
@@ -313,22 +304,38 @@ onMounted(async () => {
   loading.value = true;
   error.value = '';
   try {
-    // Obtener datos de asignatura y bloque
     const asigResp = await asignaturaService.getAsignaturaById(asignaturaId);
     asignatura.value = asigResp;
     const bloqueResp = await bloquesService.retrieve(bloqueId);
     bloqueHorario.value = bloqueResp.data;
-    // Obtener estudiantes inscritos en la asignatura y bloque usando el servicio centralizado
-    const resp = await estudiantesService.getEstudiantes(1, null, { asignatura: asignaturaId, bloque_horario: bloqueId });
-    estudiantes.value = resp.estudiantes;
-    // Inicializar asistencia
+
+    const horarioResp = await horariosService.getMiHorarioDocente();
+    const horarioDocente = horarioResp?.horario || [];
+
+    const horarioActual = horarioDocente.find(h => 
+      h.asignatura.id == asignaturaId && h.bloque_horario.id == bloqueId
+    );
+
+    if (!horarioActual || !horarioActual.grado) {
+      throw new Error('No se pudo encontrar el grado para este horario.');
+    }
+
+    const gradoId = horarioActual.grado.id;
+    const gradoResp = await gradoService.getGradoById(gradoId);
+
+    if (!gradoResp || !gradoResp.estudiantes_detalle) {
+      throw new Error('No se pudieron cargar los estudiantes para este grado.');
+    }
+
+    estudiantes.value = gradoResp.estudiantes_detalle.map(detalle => detalle.estudiante);
+
     estudiantes.value.forEach(est => {
       asistencia.value[est.id] = 'presente';
     });
-    // Consultar si ya existe asistencia
+
     await cargarAsistenciaExistente();
   } catch (e) {
-    error.value = e?.response?.data?.error || 'Error al cargar los estudiantes';
+    error.value = e?.message || e?.response?.data?.error || 'Error al cargar los datos de asistencia';
   }
   loading.value = false;
 });
@@ -337,33 +344,35 @@ const enviarAsistencia = async () => {
   success.value = false;
   error.value = '';
   try {
-    if (asistenciaRegistrada.value && modoEdicion.value) {
-      // Editar los registros existentes
-      for (const reg of registrosExistentes.value) {
-        await asistenciaService.update(reg.id, {
-          ...reg,
-          estado: asistencia.value[reg.estudiante]
-        });
-      }
-      success.value = true;
-      modoEdicion.value = false;
-      await cargarAsistenciaExistente();
-    } else {
-      // Crear nuevos registros
-      const registros = estudiantes.value.map(est => ({
-        docente: userStore.id,
-        estudiante: est.id,
-        asignatura: asignaturaId,
-        bloque_horario: bloqueId,
-        fecha: fechaActual,
-        estado: asistencia.value[est.id],
-      }));
-      for (const reg of registros) {
+    const registros = estudiantes.value.map(est => ({
+      docente: userStore.id,
+      estudiante: est.id,
+      asignatura: asignaturaId,
+      bloque_horario: bloqueId,
+      fecha: fechaActual,
+      estado: asistencia.value[est.id],
+    }));
+
+    for (const reg of registros) {
+      // Se busca si ya existe un registro para evitar duplicados
+      const existente = registrosExistentes.value.find(r => r.estudiante === reg.estudiante);
+      if (existente) {
+        // Si el estado no ha cambiado, no se hace nada
+        if (existente.estado === reg.estado) continue;
+        // Si cambió, se actualiza
+        await asistenciaService.update(existente.id, { ...existente, estado: reg.estado });
+      } else {
+        // Si no existe, se crea
         await asistenciaService.create(reg);
       }
-      success.value = true;
-      await cargarAsistenciaExistente();
     }
+
+    success.value = true;
+    setTimeout(async () => {
+        await cargarAsistenciaExistente();
+        success.value = false; // Opcional: ocultar mensaje de éxito
+    }, 2000);
+
   } catch (e) {
     error.value = e?.response?.data?.error || 'Error al registrar la asistencia';
   }

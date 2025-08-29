@@ -141,6 +141,7 @@ import { ref, onMounted, computed } from 'vue';
 import SideBarView from '../components/SideBarView.vue';
 import horarioService from '../services/horariosService';
 import asistenciaService from '../services/asistenciaService';
+import gradoService from '../services/gradoService';
 import { useUserStore } from '../stores/userStore';
 
 const horario = ref([]);
@@ -223,22 +224,35 @@ function cambiarSemana() {
   // Este ejemplo asume que el horario es fijo y solo la consulta de historial cambia con la semana
 }
 
-import estudiantesService from '../services/estudiantes';
-
 async function mostrarHistorial(item) {
   cargandoHistorial.value = true;
   errorHistorial.value = '';
   estudiantesHistorial.value = [];
 
   const fechaConsulta = fechaDeSemanaDia(semana.value, item.bloque_horario.dia);
-  infoBloque.value = `${item.asignatura.nombre} - ${formatDia(item.bloque_horario.dia)} ${formatHora(item.bloque_horario.hora_inicio)} a ${formatHora(item.bloque_horario.hora_fin)} | Semana ${semana.value} | Fecha ${fechaConsulta}`;
   headerAsignatura.value = item.asignatura.nombre;
   headerDiaHora.value = `${formatDia(item.bloque_horario.dia)} ${formatHora(item.bloque_horario.hora_inicio)} a ${formatHora(item.bloque_horario.hora_fin)}`;
   headerSemana.value = semana.value;
   headerFecha.value = fechaConsulta;
   historialVisible.value = true;
+
   try {
-    // Consultar registros de asistencia
+    if (!item.grado || !item.grado.id) {
+      throw new Error('Información del grado no disponible en el horario.');
+    }
+    const gradoId = item.grado.id;
+    const gradoResp = await gradoService.getGradoById(gradoId);
+
+    if (!gradoResp || !gradoResp.estudiantes_detalle) {
+      throw new Error('No se pudieron cargar los estudiantes para este grado.');
+    }
+
+    const estudianteMap = {};
+    gradoResp.estudiantes_detalle.forEach(detalle => {
+      const est = detalle.estudiante;
+      estudianteMap[est.id] = `${est.primer_nombre || ''} ${est.apellido_paterno || ''}`.trim();
+    });
+
     const params = {
       bloque_horario: item.bloque_horario.id,
       asignatura: item.asignatura.id,
@@ -248,47 +262,33 @@ async function mostrarHistorial(item) {
     const resp = await asistenciaService.list(params);
     const registros = Array.isArray(resp.data) ? resp.data : (resp.data.results || []);
 
-    // Consultar info de estudiantes de este bloque/asignatura
-    const estudiantesResp = await estudiantesService.getEstudiantes(1, null, { asignatura: item.asignatura.id, bloque_horario: item.bloque_horario.id });
-    const estudiantesLista = estudiantesResp.estudiantes || [];
-    const estudianteMap = {};
-    estudiantesLista.forEach(est => {
-      estudianteMap[est.id] = `${est.primer_nombre || ''} ${est.apellido_paterno || ''}`.trim();
-    });
-
     estudiantesHistorial.value = registros.map(reg => ({
       id: reg.estudiante,
-      nombre: estudianteMap[reg.estudiante] || reg.estudiante || 'Desconocido',
+      primer_nombre: (estudianteMap[reg.estudiante] || ' ').split(' ')[0],
+      apellido_paterno: (estudianteMap[reg.estudiante] || ' ').split(' ')[1],
       estado: reg.estado,
       justificacion: reg.justificacion,
       observaciones: reg.observaciones
     }));
+
   } catch (e) {
-    errorHistorial.value = 'Error al consultar historial de asistencia';
+    errorHistorial.value = e.message || 'Error al consultar historial de asistencia';
     estudiantesHistorial.value = [];
   }
   cargandoHistorial.value = false;
 }
-// Dado un string semana (Año-Wxx) y nombre día, obtiene la fecha real (aaaa-mm-dd) correspondiente
+
 function fechaDeSemanaDia(semanaStr, dia) {
-  // semanaStr formato YYYY-WXX (ej: 2025-W33), ISO-8601
-  // El input week se basa en ISO 8601: semana 1 es la que contiene el primer jueves del año
-  // Encontrar el lunes de la semana ISO
   const [year, weekStr] = semanaStr.split('-W');
   const week = parseInt(weekStr, 10);
-  // Crear una fecha al 4 de enero para asegurar estar en la semana 1 o 2
   const jan4 = new Date(Number(year), 0, 4);
-  // Obtener el día de la semana (0=domingo, 1=lunes, ...)
-  const dayOfWeek = jan4.getDay() || 7; // domingo=7
-  // El lunes de la semana 1 ISO del año
+  const dayOfWeek = jan4.getDay() || 7;
   const mondayOfWeek1 = new Date(jan4);
   mondayOfWeek1.setDate(jan4.getDate() - (dayOfWeek - 1));
 
-  // Calcular el lunes de la semana seleccionada
   const mondayOfTargetWeek = new Date(mondayOfWeek1);
   mondayOfTargetWeek.setDate(mondayOfTargetWeek.getDate() + (week - 1) * 7);
 
-  // day indices para sumar al lunes (0=lunes, 1=martes,...)
   const diasIdx = { 'LUNES': 0, 'MARTES': 1, 'MIÉRCOLES': 2, 'JUEVES': 3, 'VIERNES': 4 };
   const dayOffset = diasIdx[dia.toUpperCase()] || 0;
   const fecha = new Date(mondayOfTargetWeek);

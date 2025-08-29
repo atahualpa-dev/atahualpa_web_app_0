@@ -68,7 +68,7 @@
                       <!-- Solo el día actual: muestra mensaje y boton -->
                       <template v-if="esDiaActual(dia)">
                         <span v-if="!asistenciaRegistradaPorBloque[item.bloque_horario.id]" class="text-xs text-blue-700 font-semibold block mt-1">Tomar asistencia</span>
-                        <span v-else class="text-xs text-green-700 font-semibold block mt-1">Ver asistencia registrada</span>
+                        <span v-else class="text-xs text-green-700 font-semibold block mt-1">Asistencia registrada</span>
                       </template>
                     </div>
                   </td>
