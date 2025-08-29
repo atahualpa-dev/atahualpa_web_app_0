@@ -88,6 +88,7 @@
                   <tr>
                     <th>Estudiante</th>
                     <th>Estado</th>
+                    <th>Observaciones</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -108,15 +109,22 @@
                       </span>
                     </td>
                     <td>
-                      <span :class="{
+                      <span v-if="estudiante.justificacion"
+                        class="px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                        Justificado
+                      </span>
+                      <span v-else :class="{
                         'text-green-700 font-semibold': estudiante.estado=='presente',
                         'text-red-700 font-semibold': estudiante.estado=='ausente',
                         'text-yellow-600 font-semibold': estudiante.estado=='atraso'
                       }">{{ estudiante.estado }}</span>
                     </td>
+                    <td>
+                      <span class="text-sm text-gray-600">{{ estudiante.observaciones }}</span>
+                    </td>
                   </tr>
                   <tr v-if="estudiantesHistorial.length===0">
-                    <td colspan="2" class="text-center py-2">No se ha registrado asistencia para este bloque y fecha.</td>
+                    <td colspan="3" class="text-center py-2">No se ha registrado asistencia para este bloque y fecha.</td>
                   </tr>
                 </tbody>
               </table>
@@ -251,7 +259,9 @@ async function mostrarHistorial(item) {
     estudiantesHistorial.value = registros.map(reg => ({
       id: reg.estudiante,
       nombre: estudianteMap[reg.estudiante] || reg.estudiante || 'Desconocido',
-      estado: reg.estado
+      estado: reg.estado,
+      justificacion: reg.justificacion,
+      observaciones: reg.observaciones
     }));
   } catch (e) {
     errorHistorial.value = 'Error al consultar historial de asistencia';
