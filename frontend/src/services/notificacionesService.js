@@ -35,7 +35,6 @@ const getGlobalEmails = async (page = 1, search = null, extraFilters = {}) => {
 };
 
 const createNotificacion = async (data) => {
-    console.log("📤 Data to send:", data);
     let result = false;
     try {
         const formData = new FormData();
@@ -48,26 +47,17 @@ const createNotificacion = async (data) => {
         if (data.destinatarios_internos && Array.isArray(data.destinatarios_internos) && data.destinatarios_internos.length > 0) {
             const idsString = data.destinatarios_internos.map(id => id.toString()).join(',');
             formData.append("destinatarios_internos", idsString);
-            console.log("📧 Destinatarios internos:", idsString);
         } 
         
         // Destinatarios externos - enviar como string separada por comas
         if (data.destinatarios_externos && Array.isArray(data.destinatarios_externos) && data.destinatarios_externos.length > 0) {
             const emailsString = data.destinatarios_externos.join(',');
             formData.append("destinatarios_externos", emailsString);
-            console.log("📧 Destinatarios externos:", emailsString);
         }
         
         // Archivo
         if (data.archivo && data.archivo instanceof File) {
             formData.append("archivo", data.archivo);
-            console.log("📎 Archivo:", data.archivo.name);
-        }
-
-        // Debug: ver qué se está enviando
-        console.log("📦 FormData contents:");
-        for (let [key, value] of formData.entries()) {
-            console.log(`${key}:`, value);
         }
 
         const response = await api.post("/notificaciones/", formData, {
@@ -78,15 +68,9 @@ const createNotificacion = async (data) => {
         
         if (response.status === 201 || response.status === 200) {
             result = true;
-            console.log("✅ Notificación creada exitosamente");
-        } else {
-            console.error("❌ Fallo al crear notificación:", response.data);
-        }
+        } 
     } catch (error) {
-        console.error("❌ Error al crear notificación:", error);
-        if (error.response) {
-            console.error("📋 Detalles del error:", error.response.data);
-        }
+        console.error(" Error al crear notificación:", error);
     }
     return result;
 };
